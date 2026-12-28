@@ -1,8 +1,8 @@
-# Пакеты Apogee
+# Apogee packages
 
-Склад обновлений [Apogee](https://github.com/babyycoded), дистрибутива на основе Arch Linux. Система скачивает пакеты отсюда сама, руками брать ничего не нужно.
+The update repository of [Apogee](https://github.com/babyycoded), an Arch Linux based distribution. The system downloads packages from here by itself; there is nothing to fetch by hand.
 
-- **Пакеты** лежат в выпуске [`packages`](../../releases/tag/packages), списки для pacman в [последнем выпуске](../../releases/latest).
-- **Подпись.** Пакеты и списки подписаны ключом `3CE2C7785876FC3F68EEDF40313EC783512C16ED`. Открытая часть приходит с системой, в пакете `apogee-keyring`.
-- **Исходники.** В папке `recipes` рецепты и правки пакетов, которые собраны из чужого кода: ядра, планировщика, модуля анимаций и загрузочных хуков. Адрес исходного кода и контрольные суммы стоят в каждом `PKGBUILD`, лицензия там же.
-- **Связь:** apogee.os@proton.me
+- **Packages** are in the [`packages`](../../releases/tag/packages) release, the pacman databases in the [latest release](../../releases/latest).
+- **Signatures.** Packages and databases are signed with the key `3CE2C7785876FC3F68EEDF40313EC783512C16ED`. Its public part comes with the system, in the `apogee-keyring` package.
+- **Sources.** The `recipes` directory holds build recipes and patches for the packages based on other people's code: the kernel, the CPU scheduler, the animation plugin and the boot hooks. Each `PKGBUILD` lists the source address, checksums and license.
+- **Contact:** apogee.os@proton.me

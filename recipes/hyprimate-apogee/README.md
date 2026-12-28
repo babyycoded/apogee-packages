@@ -1,92 +1,92 @@
-# Hyprimate с правками Apogee
+# Hyprimate with Apogee changes
 
-Модуль для Hyprland: восемь эффектов окон («Жидкость», «Ткань», «Бумага», «Пузырь», «Дым», «Огонь», «Рой», «Стройка») и четыре перехода между рабочими столами («Поворот», «Куб», «Планеты», «Лава»). Автор Justin Bacher, лицензия Apache 2.0, исходники <https://github.com/JustinBacher/hyprimate>, взят коммит `0845353d`.
+A Hyprland plugin with eight window effects (Liquid, Cloth, Paper, Bubble, Smoke, Fire, Swarm, Construction) and four workspace transitions (Rotation, Cube, Planets, Lava). Written by Justin Bacher, Apache 2.0, source at <https://github.com/JustinBacher/hyprimate>, taken at commit `0845353d`.
 
-Настройками он не занимается: что и с какой скоростью играть, говорит `APOGEE_MOVES` в `ui/shell/hypr/hyprland.lua`.
+The plugin has no settings of its own here: `APOGEE_MOVES` in `ui/shell/hypr/hyprland.lua` tells it what to play and how fast.
 
-## Что меняет заплатка
-Наши места в коде помечены словом `Apogee`, чистые исправления идут без пометки.
+## What the patch changes
+Our own behaviour is marked with the word `Apogee` in the code; plain fixes are not marked.
 
-**Слушается системы**
-- «Без анимации» (`animations:enabled = 0`) и выключенный лист `workspaces` выключают и его. Правило окна `no_anim` тоже: игры, полноэкранные окна и старые меню X11 он не трогает.
-- Потайной стол выезжает по-своему, весь экран из-за него не поворачивается.
-- Вышел новый Hyprland, а модуль старый: он молчит, а не показывает красную плашку. Окна в это время двигает `ui/motion`.
-- `duration = 0` значит «своё время»: через `hl.config` значение нельзя убрать, только заменить.
-- Одновременно играют не больше 16 окон: предел автора. Семнадцатое появится или закроется без эффекта.
-- Выбор стиля не останавливает стол. Эффект это программа WebAssembly, её переводят в машинный код в главном потоке Hyprland, и «Бумага» держала весь стол полсекунды. Теперь перевод идёт на всех ядрах, а готовое хранится в `~/.cache/wasmtime` (около 2 МБ): в первый раз 127 мс, потом 12.
+**It follows the system**
+- "No animation" (`animations:enabled = 0`) and a disabled `workspaces` leaf switch it off too. So does the `no_anim` window rule: games, fullscreen windows and old X11 menus are left alone.
+- The special workspace slides in its own way and does not rotate the whole screen.
+- When Hyprland is newer than the plugin, the plugin stays silent instead of showing a red banner. Meanwhile `ui/motion` moves the windows.
+- `duration = 0` means "use your own time": `hl.config` can replace a value but not remove it.
+- At most 16 windows play at once, which is the author's limit. The seventeenth opens or closes without an effect.
+- Choosing a style does not freeze the desktop. An effect is a WebAssembly program that used to be compiled on Hyprland's main thread, and Paper held the whole desktop for half a second. Compilation now uses all cores and the result is kept in `~/.cache/wasmtime` (about 2 MB): 127 ms the first time, 12 ms after that.
 
-**Место окна остаётся за Hyprland**
-- Эффект по ходу дела меняет рамку самого окна, у «Жидкости» она сжимается до капли. Раньше эта рамка записывалась и как цель, а по цели Hyprland двигает окно на другой стол и экран, ставит в середину, на точное место и до точного размера, сверяет с наименьшим размером и сообщает размер программе. Окно, которое в этот миг отправили на другой экран или в карман, оставалось где попало, часто за нижним краем, а окно с наименьшим размером застревало каплей.
-- Теперь эффект меняет только то, что нарисовано, цель всегда настоящая. Правка одна, в `HyprWindowPort::drive_body`, отдельных обходов больше нет.
-- Окно, которое подвинули и вернули на прежнее место, пока эффект его держит, там и остаётся. Раньше через секунду оно отпрыгивало назад: своё место плагин узнавал по числам и путал с заданным. Теперь об этом говорит `layout_goal`.
+**Hyprland stays in charge of window placement**
+- An effect changes the window's own box as it plays; Liquid shrinks it to a drop. That box used to be written as the goal as well, and Hyprland uses the goal to move a window to another workspace or monitor, to centre it, to place and size it exactly, to check its minimum size and to report the size to the program. A window sent to another monitor or to the special workspace at that moment ended up anywhere, often below the bottom edge, and a window with a minimum size got stuck as a drop.
+- An effect now changes only what is drawn, and the goal is always the real one. It is a single change in `HyprWindowPort::drive_body`; the separate workarounds are gone.
+- A window that was moved and put back while an effect held it stays there. It used to jump away a second later: the plugin recognised its own position by the numbers and confused it with the requested one. `layout_goal` now tells them apart.
 
-**Окно с нашей шапкой**
-- Шапка окна (`ui/motion`) рисуется отдельно от окна, поэтому эффект рвал их друг от друга. Теперь телом окна для всех эффектов считается окно вместе с шапкой, а тень меряется до первого кадра.
-- Окно с тенью или шапкой закрывается эффектом, а не гаснет. То же для окна, которое свисает за край экрана или стоит в плитке.
-- Размытие за окном держится до конца закрытия, под шапкой тоже и с первого же кадра.
+**Windows with our title bar**
+- The title bar (`ui/motion`) is drawn separately from the window, so effects tore them apart. All effects now treat the window and its title bar as one body, and the shadow is measured before the first frame.
+- A window with a shadow or a title bar closes with the effect instead of fading. So does a window that hangs over the screen edge or is tiled.
+- Blur behind the window lasts until the end of closing, under the title bar too and from the very first frame.
 
-**Закрыли, пока открывалось**
-- Эффект идёт дальше с того места, размера и картинки, что на экране. Раньше на 1–4 кадра вспыхивало целое окно, «Дым» за один кадр менял плотные места с дымными, а «Огонь» перескакивал на край тени.
-- «Огонь» тлеет только там, где окно уже появилось, его кромка переходит в пламя плавно. «Стройка» роняет только поставленные куски. «Дым» расходится в том же порядке, в каком собирался, а уже собранное окно закрывает как обычно, даже если рядом ещё тает последний дымок. «Пузырь» не теряет размытие.
-- Осталось: «Ткань», закрытая в последней десятой доле появления, два кадра рябит по нижнему краю.
+**Closed while still opening**
+- The effect carries on from the position, size and picture on screen. The whole window used to flash for 1-4 frames, Smoke swapped solid and smoky areas within one frame, and Fire jumped to the edge of the shadow.
+- Fire smoulders only where the window has already appeared, and its edge turns into flame smoothly. Construction drops only the pieces already placed. Smoke disperses in the order it gathered, and a fully gathered window closes as usual even if the last wisp is still fading nearby. Bubble keeps its blur.
+- Known issue: Cloth, closed in the last tenth of opening, ripples along the bottom edge for two frames.
 
-**Плитка подвинула окно, пока оно открывалось**
-- Эффект доигрывает на новом месте. Раньше «Огонь», «Стройка» и «Дым» обрывались готовым окном, а у «Жидкости» окно прыгало или оставалось срезанным.
-- «Ткань» и «Бумага» начинают открытие заново: так у автора, их рабочий поток считает полотно одного размера.
+**Tiling moved the window while it was opening**
+- The effect finishes in the new place. Fire, Construction and Smoke used to cut to the finished window, and with Liquid the window jumped or stayed clipped.
+- Cloth and Paper start opening again. That is the author's design: their worker thread computes a sheet of one size.
 
-**Стол поехал посреди эффекта**
-- Открытие на этом заканчивается, а закрывающееся окно гасит сам Hyprland. Раньше опоздавшее открытие играло на окне, которое уже стоит на месте, а закрытое во время «Поворота» окно появлялось снова и закрывалось второй раз. Ключ `during_workspace_switch` этого не лечит.
+**The workspace moved during an effect**
+- Opening ends there, and Hyprland itself fades a closing window. A late opening effect used to play on a window already in place, and a window closed during Rotation reappeared and closed a second time. The `during_workspace_switch` option does not cure this.
 
-**«Жидкость»**
-- Капля берёт цвет самого окна (прозрачный `color`), круглая, без ободка; готовое окно рисуется как есть, без лишней работы для видеокарты.
+**Liquid**
+- The drop takes the colour of the window itself (transparent `color`), is round and has no rim. A finished window is drawn as is, with no extra work for the graphics card.
 
-**«Дым»**
-- Облако тает и поверх тени окна. Раньше в конце открытия оно стиралось сразу до края тени, и вокруг окна на мгновение проступал светлый прямоугольник.
-- Размываются только краски внутри окна. Раньше вместе с ними расползались контур и тень, и вокруг собирающегося окна проступала лесенка из его копий. На светлой теме она хорошо видна.
+**Smoke**
+- The cloud also fades over the window's shadow. It used to be wiped up to the edge of the shadow at the end of opening, and a light rectangle flashed around the window.
+- Only the colours inside the window are blurred. The outline and the shadow used to spread with them, and a staircase of window copies showed around a gathering window, clearly visible on a light theme.
 
-**«Огонь»**
-- Горит само окно, от своего края и по своим скруглённым углам. Раньше пламя занималось по краю тени, в 60 точках от окна.
-- Играет при дробном масштабе экрана (125 %).
-- Пепел остаётся и от больших окон, и от свисающих за край: счёт поля стал дешевле и укладывается в предел WebAssembly.
-- Пепел тает плавно, чей бы он ни был. Раньше конец одного пожара стирал все следы на экране за один кадр и обрывал соседние горящие окна, а окно, закрытое сразу после перетаскивания, уносило свой след с собой.
-- Играет, сколько бы окон ни прошло. Раньше примерно после 128 открытых и закрытых окон эффект замолкал до перезагрузки модуля: места в таблице следов не возвращались. Если места всё же нет, окно горит без следа на обоях.
-- Отпущенное окно снова обычное. Раньше однажды сдвинутое окно перерисовывалось без конца, и композитор не засыпал: 5 % ядра на 60 Гц.
-- Потащить окно можно, пока летят последние искры открытия: они долетают, а край уже горит.
-- Стол чист через 2,7 с после закрытия вместо 3,9: срок жизни пепла задаёт `APOGEE_MOVES`, умолчания автора не тронуты.
+**Fire**
+- The window itself burns, from its own edge and along its rounded corners. The flame used to start at the edge of the shadow, 60 points away.
+- It plays with fractional scaling (125%).
+- Large windows and windows hanging over the edge leave ash too: computing the field became cheaper and fits the WebAssembly limit.
+- Ash fades smoothly, whoever left it. The end of one fire used to wipe every trace on the screen in one frame and cut off other burning windows, and a window closed right after dragging took its trace with it.
+- It keeps playing however many windows come and go. After about 128 opened and closed windows it used to go silent until the plugin was reloaded, because slots in the trace table were never returned. If there is still no slot, the window burns without leaving a trace on the wallpaper.
+- A released window is an ordinary window again. A window moved once used to be redrawn forever and the compositor never went idle: 5% of a core at 60 Hz.
+- A window can be dragged while the last sparks of opening are flying: they finish, and the edge is already burning.
+- The desktop is clean 2.7 s after closing instead of 3.9 s. `APOGEE_MOVES` sets how long ash lives; the author's defaults are untouched.
 
-**Экран 4K и масштаб 200 %**
-- Окно во весь экран 4K получает все восемь эффектов: пределы видеопамяти подняты со 128 и 64 до 256 и 256 МиБ (ключ сборки `HYPRIMATE_LARGE_WINDOWS`), без этого отказывали «Дым», «Огонь», «Бумага» и «Рой». Тесты собираются без ключа: они сверяют сами числа.
-- Углы у «Огня» и «Жидкости» той же круглоты, что у окна: радиус приходит шейдеру в физических точках, размер в логических, и на 200 % угол срезался вдвое сильнее.
-- «Дым» при закрытии не обрывается на середине, «Ткань» не отказывает на 144 Гц: с пределом размера сверяется то, что видно на экране.
-- Осталось: «Огонь» на 4K, если открыть окно, пока светится пепел прошлого, задерживает один кадр до 0,55 с (RTX 3050, всё это время занят драйвер). На 1440p и меньше такого нет.
+**4K and 200% scaling**
+- A window filling a 4K screen gets all eight effects: the video memory limits were raised from 128 and 64 MiB to 256 and 256 MiB (build option `HYPRIMATE_LARGE_WINDOWS`). Without it Smoke, Fire, Paper and Swarm refused to play. Tests are built without the option because they check the numbers themselves.
+- Corners in Fire and Liquid are as round as the window's. The radius reached the shader in physical pixels and the size in logical ones, so at 200% corners were cut twice as much.
+- Smoke does not stop halfway through closing and Cloth does not refuse to play at 144 Hz: the size limit is compared with what is visible on screen.
+- Known issue: on 4K, opening a window with Fire while the previous window's ash still glows delays one frame by up to 0.55 s (RTX 3050, the driver is busy all that time). It does not happen at 1440p and below.
 
-## Обновить
+## Updating
 ```bash
 git clone https://github.com/JustinBacher/hyprimate && cd hyprimate
 git checkout 0845353d && git apply ../apogee.patch && git add -A && git commit -m apogee
-git rebase --onto <новый коммит> 0845353d
-git diff --src-prefix=a/ --dst-prefix=b/ <новый коммит> > ../apogee.patch
+git rebase --onto <new commit> 0845353d
+git diff --src-prefix=a/ --dst-prefix=b/ <new commit> > ../apogee.patch
 ```
-Затем поднять `_commit` и `pkgver` в `PKGBUILD` и собрать: `tools/build pkgs/hyprimate-apogee`.
+Then raise `_commit` and `pkgver` in `PKGBUILD` and build: `tools/build pkgs/hyprimate-apogee`.
 
-Закрытие посреди появления сторожит `shadowed-close-tests`: он прогоняет шесть эффектов на окне с тенью и сравнивает последний кадр открытия с первым кадром закрытия, картинку и размытие. «Ткань» и «Бумага» считают в отдельном потоке и в нём не участвуют, их смотреть глазами.
+`shadowed-close-tests` guards closing in the middle of opening: it runs six effects on a window with a shadow and compares the last opening frame with the first closing frame, both picture and blur. Cloth and Paper compute on a separate thread and are not covered; check them by eye.
 
-Тесты автора и наши: та же команда CMake с `-DBUILD_TESTING=ON` и без `HYPRIMATE_LARGE_WINDOWS`. Тестам GLES2 нужны glslang, SPIRV-Cross и PicoSHA2: версии и суммы записаны в `cmake/HyprimateShaderToolchain.cmake` и `cmake/PicoSHA2.cmake`, распакованные каталоги передать через `-DFETCHCONTENT_SOURCE_DIR_GLSLANG`, `_SPIRV_CROSS`, `_PICOSHA2`. Собрать `all` и отдельно `shader-paper-resize-package-replay`: он исключён из общей сборки.
+To run the author's tests and ours, use the same CMake command with `-DBUILD_TESTING=ON` and without `HYPRIMATE_LARGE_WINDOWS`. The GLES2 tests need glslang, SPIRV-Cross and PicoSHA2: versions and checksums are in `cmake/HyprimateShaderToolchain.cmake` and `cmake/PicoSHA2.cmake`; pass the unpacked directories with `-DFETCHCONTENT_SOURCE_DIR_GLSLANG`, `_SPIRV_CROSS` and `_PICOSHA2`. Build `all` and, separately, `shader-paper-resize-package-replay`, which is excluded from the default build.
 
-Потом `EGL_PLATFORM=surfaceless XDG_CACHE_HOME=<пустой каталог> ctest -j4` без переменных `WAYLAND_DISPLAY`, `DISPLAY` и `HYPRLAND_INSTANCE_SIGNATURE`, иначе тесты увидят живой стол. Тест установки не любит коротких путей через ссылку: настраивать и запускать из настоящего каталога. На 28.12.2026 проходят все 181. На занятой машине могут упасть два теста «Бумаги» (`shader-paper-resize-package-replay` и он же `-es30`) и `shader-window-lifecycle-es30-tests`: рабочий поток в них обязан ответить за 200–250 мс. Такие запустить ещё раз отдельно.
+Then run `EGL_PLATFORM=surfaceless XDG_CACHE_HOME=<empty directory> ctest -j4` without `WAYLAND_DISPLAY`, `DISPLAY` and `HYPRLAND_INSTANCE_SIGNATURE`, otherwise the tests will see the live desktop. The install test dislikes short paths through a symlink: configure and run from the real directory. As of 2026-12-28 all 181 pass. On a busy machine two Paper tests (`shader-paper-resize-package-replay` and its `-es30` variant) and `shader-window-lifecycle-es30-tests` may fail, because their worker thread has to answer within 200-250 ms. Run those again on their own.
 
-Проверить без установки: собрать той же командой CMake, что в `PKGBUILD`, с `-DCMAKE_INSTALL_PREFIX=<каталог>`, и дать путь в `APOGEE_HYPRIMATE`. `tools/try` ищет модуль в `build/hyprimate/out/lib/hyprimate.so`. Ошибки в шейдерах видны только при запуске, красной плашкой справа вверху.
+To try it without installing, build with the CMake command from `PKGBUILD` plus `-DCMAKE_INSTALL_PREFIX=<directory>` and pass the path in `APOGEE_HYPRIMATE`. `tools/try` looks for the plugin in `build/hyprimate/out/lib/hyprimate.so`. Shader errors show up only at run time, as a red banner in the top right corner.
 
-## Что смотреть после обновления
-- Закрыть окно через 8, 35, 70, 120, 200 и 340 мс после появления: целое окно не должно вспыхнуть ни разу. Свободно и в плитке.
-- Закрыть окно через 0,3–1,3 с, пока эффект ещё собирает его: ни край, ни картинка не должны перескочить. «Дым» ещё и через 1,5–2,2 с. И на светлой теме: там видно то, что на тёмной теряется.
-- В плитке открыть второе окно через 0,4 с после первого и закрыть любое из них на ходу: ни прыжка, ни среза.
-- Окно без шапки и с ней, полупрозрачное и белое, свисающее за край, с наименьшим размером больше того, что даёт плитка.
-- Масштаб экрана 100, 125, 150 и 200 %; экран 4K на 60 и 144 Гц.
-- Углы окна крупно, в конце открытия и в начале закрытия: ни квадратика тени у скругления, ни второй дуги.
-- Открыть и закрыть окно, пока едет стол; уйти со стола посреди эффекта и сразу вернуться; закрыть единственное окно потайного стола. Ничего не должно вернуться или сыграть второй раз.
-- Док и обратно, перетаскивание, смена интерфейса посреди движения.
-- Пока окно открывается: отправить его на другой экран, на другой стол, в карман, в середину, развернуть, задать точное место и размер. Оно должно встать туда же, куда встаёт спокойное. То же, если подвинуть его и через полсекунды вернуть: через три секунды оно должно стоять на месте.
-- «Огонь»: потащить окно через 1,1–2 с после открытия; закрыть его сразу после перетаскивания; закрыть два окна с разницей в секунду и смотреть на пепел, пока не растает; открыть и закрыть больше 150 окон.
-- Отпустить окно и через пять секунд посмотреть, сколько процессора берёт Hyprland: у каждого стиля 0 %.
-- Выбрать каждый стиль в настройках: стол не замирает.
+## What to check after an update
+- Close a window 8, 35, 70, 120, 200 and 340 ms after it appears: the whole window must never flash. Floating and tiled.
+- Close a window after 0.3-1.3 s, while the effect is still assembling it: neither the edge nor the picture may jump. For Smoke also after 1.5-2.2 s. Repeat on a light theme, which shows what a dark one hides.
+- When tiled, open a second window 0.4 s after the first and close either of them on the move: no jump, no clipping.
+- A window with and without a title bar, translucent and white, hanging over the edge, and with a minimum size larger than its tile.
+- Scaling at 100, 125, 150 and 200%; a 4K screen at 60 and 144 Hz.
+- Window corners up close, at the end of opening and the start of closing: no square shadow at the rounding and no second arc.
+- Open and close a window while the workspace is moving; leave the workspace in the middle of an effect and come straight back; close the only window of the special workspace. Nothing may come back or play twice.
+- To the dock and back, dragging, switching the interface in the middle of a movement.
+- While a window is opening: send it to another monitor, another workspace, the special workspace or the centre, maximize it, set an exact position and size. It must end up where a window at rest does. The same goes for moving it and putting it back half a second later: after three seconds it must still be there.
+- Fire: drag a window 1.1-2 s after opening; close it right after dragging; close two windows a second apart and watch the ash until it is gone; open and close more than 150 windows.
+- Release a window and check Hyprland's CPU use five seconds later: 0% for every style.
+- Choose every style in the settings: the desktop does not freeze.

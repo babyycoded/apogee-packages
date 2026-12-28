@@ -1,5 +1,5 @@
-# Сборка scx_apogee. Заголовки sched_ext лежат рядом, в include/: это tools/sched_ext/include ядра 7.3.11 без правок (GPL-2.0).
-# Описание структур ядра берётся из работающего ядра или готовым файлом: VMLINUX_H=/usr/lib/modules/<ядро>/build/vmlinux.h.
+# Builds scx_apogee. The sched_ext headers are in include/: tools/sched_ext/include of kernel 7.3.11, unmodified (GPL-2.0).
+# Kernel type definitions come from the running kernel or from a file: VMLINUX_H=/usr/lib/modules/<kernel>/build/vmlinux.h.
 SCX_INC ?= include
 VMLINUX_H ?=
 VMLINUX_BTF ?= /sys/kernel/btf/vmlinux

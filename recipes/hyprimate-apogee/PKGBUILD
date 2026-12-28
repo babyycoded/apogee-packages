@@ -1,18 +1,18 @@
 # Maintainer: Apogee Packages <packages@apogee.invalid>
-# Hyprimate: эффекты окон и рабочих столов («Жидкость», «Ткань», «Поворот» и другие), модуль для Hyprland.
-# Берём исходники автора на одном коммите и кладём сверху свою заплатку. Что она меняет, зачем и как её обновлять: README.md рядом.
-# Модуль собран под нынешний Hyprland, как и ui/motion. Вышел новый Hyprland — пакет пересобрать: до тех пор этот модуль молчит,
-# окна и столы двигает наш (ui/motion), а в настройках остаются все варианты, только эффекты играют как «Воронка» и «Сдвиг».
+# Hyprimate: window and workspace effects (Liquid, Cloth, Rotation and others), a plugin for Hyprland.
+# The author's source at one commit with our patch on top. What the patch changes, why, and how to update it: README.md next to this file.
+# The plugin is built for the current Hyprland, like ui/motion. After a Hyprland update the package has to be rebuilt; until then the plugin
+# stays silent, ui/motion moves windows and workspaces, and all options remain in the settings but play as Funnel and Slide.
 pkgname=hyprimate-apogee
 pkgver=0.1.0.20261226
-pkgrel=1
-pkgdesc='Эффекты окон и рабочих столов для Hyprland (Hyprimate с правками Apogee)'
+pkgrel=2
+pkgdesc='Window and workspace effects for Hyprland (Hyprimate with Apogee changes)'
 arch=('x86_64')
 url='https://github.com/JustinBacher/hyprimate'
 license=('Apache-2.0')
 depends=('hyprland' 'hyprgraphics' 'hyprutils' 'libglvnd' 'libpng' 'lua')
 makedepends=('cmake' 'git' 'ninja' 'nlohmann-json' 'python')
-options=('!debug' '!buildflags')                           # тем же набором флагов собрано то, что проверяли на экране
+options=('!debug' '!buildflags')                           # the same set of flags as the build checked on screen
 _commit=0845353d20ec24eba9c307acd233f352ad15636d
 _wasi=wasi-sdk-25.0-x86_64-linux
 _wasmtime=wasmtime-v51.0.0-x86_64-linux-c-api
@@ -30,18 +30,18 @@ sha256sums=('SKIP'
 
 prepare() {
   patch -d hyprimate -Np1 -i "$srcdir/apogee.patch"
-  # Лицензия просит назвать изменённые файлы: дописываем их к NOTICE, он ставится вместе с модулем.
+  # The license asks to name the changed files: append them to NOTICE, which is installed with the plugin.
   { printf '\nModified by Apogee, 2026: adapted to the Apogee desktop. Changed files:\n'; sed -n 's#^+++ b/#  #p' apogee.patch; } >> hyprimate/NOTICE
 }
 
 build() {
-  # Свои копии WASI SDK, Wasmtime и musl: сам CMake ничего не докачивает. LARGE_WINDOWS: пределы под экран 4K.
+  # Our own copies of WASI SDK, Wasmtime and musl: CMake downloads nothing itself. LARGE_WINDOWS: limits for a 4K screen.
   WASI_SDK_PATH=$srcdir/$_wasi WASMTIME_ROOT=$srcdir/$_wasmtime cmake -S hyprimate -B build -G Ninja \
     -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_FLAGS=-DHYPRIMATE_LARGE_WINDOWS \
     -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib/apogee \
     -DBUILD_TESTING=OFF -DHYPRIMATE_COMPOSITORS=hyprland -DHYPRIMATE_FETCH_WASM_SDKS=OFF \
     -DFETCHCONTENT_FULLY_DISCONNECTED=ON -DFETCHCONTENT_SOURCE_DIR_MUSL="$srcdir/$_musl" -Wno-dev
-  # Цель hyprimate собрала бы один модуль, без самих эффектов. Не на всех ядрах: каждому компилятору нужно до 700 МБ памяти.
+  # The hyprimate target would build the plugin alone, without the effects. Not on all cores: each compiler needs up to 700 MB of memory.
   cmake --build build --target hyprimate-distribution --parallel "$(( ($(nproc) * 3 + 3) / 4 ))"
 }
 

@@ -1,9 +1,9 @@
 # Maintainer: Apogee Packages <packages@apogee.invalid>
-# Взято из linux-omarchy (The Omarchy Authors, MIT), который взят из пакета linux Arch Linux.
-# Источник и точный коммит: файл UPSTREAM. Отличия от linux-omarchy: другое имя,
-# нет ключа Omarchy, которым подписаны её готовые модули (NVIDIA у нас собирает DKMS),
-# патчи лежат в этом репозитории и проверяются суммами sha256: их подписи сверены при переносе.
-# config.x86_64 тоже с нашими правками. Оба файла собирает tools/sync-kernel; руками не править, править скрипт.
+# Based on linux-omarchy (The Omarchy Authors, MIT), which is based on the Arch Linux linux package.
+# The source and the exact commit are in the UPSTREAM file. Differences from linux-omarchy: another name,
+# no Omarchy key, which signs its prebuilt modules (we build NVIDIA with DKMS), and the patches
+# live in this repository and are checked by sha256: their signatures were verified on import.
+# config.x86_64 has our changes too. tools/sync-kernel generates both files; edit the script, not the files.
 
 pkgbase=linux-apogee
 pkgver=7.3.11

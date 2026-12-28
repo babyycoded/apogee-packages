@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: GPL-2.0 */
 /*
- * Загрузчик scx_apogee. Задаёт настройки, сообщает планировщику соседей по физическим ядрам
- * и номера групп game.slice и session.slice всех пользователей. Номера перечитываются дважды
- * в секунду: systemd удаляет пустой slice и создаёт его заново уже с другим номером.
+ * Loader for scx_apogee. Applies the settings, tells the scheduler which CPUs share a physical core
+ * and the ids of every user's game.slice and session.slice cgroups. The ids are re-read twice a
+ * second: systemd removes an empty slice and recreates it with a different id.
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -19,33 +19,33 @@
 
 #define MAX_CPUS	256
 #define MAX_CGIDS	8
-/* /sys/fs/cgroup/user.slice/user-N.slice/user@N.service/<имя>.slice: четвёртый уровень от корня */
+/* /sys/fs/cgroup/user.slice/user-N.slice/user@N.service/<name>.slice: the fourth level from the root */
 #define SLICE_GLOB	"/sys/fs/cgroup/user.slice/user-*.slice/user@*.service/%s.slice"
 #define SLICE_LEVEL	4
 
 const char help_fmt[] =
-"scx_apogee: планировщик процессора Apogee (классы по группам game.slice и session.slice).\n"
+"scx_apogee: the Apogee CPU scheduler (classes come from the game.slice and session.slice cgroups).\n"
 "\n"
-"Использование: %s [-s мкс] [-w вес] [-b мкс] [-H мкс] [-M маска] [-S] [-P] [-G] [-i сек] [-v]\n"
+"Usage: %s [-s us] [-w weight] [-b us] [-H us] [-M mask] [-S] [-P] [-G] [-i sec] [-v]\n"
 "\n"
-"  -s мкс   квант (по умолчанию 1000)\n"
-"  -w вес   вес класса игры против 100 у остальных программ (по умолчанию 1000)\n"
-"  -b мкс   сколько поток рабочего стола работает без сна, оставаясь первым (по умолчанию 4000)\n"
-"  -H мкс   с какого рабочего отрезка поток игры занимает ядро целиком (по умолчанию 200)\n"
-"  -M маска что положено главному (самому занятому) потоку игры (сумма, по умолчанию 0):\n"
-"           1  поток стола или ядра вытесняет главный поток, только если других потоков игры\n"
-"              на процессорах нет; фон берёт свою долю не на его процессоре\n"
-"           2  главный поток не ждёт за рабочими потоками своей игры: не уступает им процессор\n"
-"              в конце кванта, а проснувшись или потеряв процессор, занимает процессор того из\n"
-"              них, кто работает дольше всех\n"
-"           4  только находить главный поток и считать, сколько раз его вытеснил стол (main_hit)\n"
-"  -S       не придерживать соседний логический процессор под поток игры\n"
-"  -P       проснувшийся поток стола или обычной программы не вытесняет поток своего класса,\n"
-"           а ждёт конца его кванта\n"
-"  -G       вытеснять при пробуждении и внутри класса игры (по умолчанию там выключено)\n"
-"  -i сек   печатать счётчики с таким шагом\n"
-"  -v       сообщения libbpf\n"
-"  -h       эта справка\n";
+"  -s us    time slice (default 1000)\n"
+"  -w wt    weight of the game class against 100 for other programs (default 1000)\n"
+"  -b us    how long a desktop thread may run without sleep and stay first (default 4000)\n"
+"  -H us    burst length from which a game thread gets a whole core (default 200)\n"
+"  -M mask  what the main (busiest) game thread is entitled to (sum, default 0):\n"
+"           1  a desktop or kernel thread preempts the main thread only if no other game thread\n"
+"              is on a CPU; background work does not take its share on the main thread's CPU\n"
+"           2  the main thread does not wait behind worker threads of its game: it keeps the CPU\n"
+"              when its slice ends and, woken or displaced, takes the CPU of the one that has\n"
+"              been running longest\n"
+"           4  only find the main thread and count how often the desktop preempted it (main_hit)\n"
+"  -S       do not hold the sibling logical CPU for a game thread\n"
+"  -P       a woken desktop or ordinary thread waits for the slice of a same-class thread\n"
+"           instead of preempting it\n"
+"  -G       preempt on wakeup within the game class too (off by default)\n"
+"  -i sec   print counters at this interval\n"
+"  -v       libbpf messages\n"
+"  -h       this help\n";
 
 static const char *stat_names[] = {
 	"direct", "enq_session", "enq_game", "enq_rest", "pinned",
@@ -69,7 +69,7 @@ static void sigint_handler(int sig)
 	exit_req = 1;
 }
 
-/* Сосед процессора по физическому ядру из sysfs, -1 если SMT нет или процессор выключен. */
+/* The CPU's sibling on the same physical core, from sysfs; -1 without SMT or if the CPU is offline. */
 static int read_sibling(int cpu)
 {
 	char path[128], buf[64];
@@ -81,7 +81,7 @@ static int read_sibling(int cpu)
 	f = fopen(path, "r");
 	if (!f)
 		return -1;
-	/* «0-1» или «0,4»: при двух потоках на ядро формы равнозначны */
+	/* "0-1" or "0,4": with two threads per core the two forms are equivalent */
 	if (fgets(buf, sizeof(buf), f) && sscanf(buf, "%d%c%d", &a, &sep, &b) == 3 && (sep == '-' || sep == ','))
 		sib = cpu == a ? b : cpu == b ? a : -1;
 	fclose(f);
@@ -98,7 +98,7 @@ static int read_cgids(const char *slice, __u64 *out)
 	memset(out, 0, sizeof(*out) * MAX_CGIDS);
 	snprintf(pattern, sizeof(pattern), SLICE_GLOB, slice);
 	if (glob(pattern, 0, NULL, &g) == 0) {
-		/* номер группы в cgroup v2 совпадает с номером её каталога */
+		/* a cgroup v2 id is the inode number of its directory */
 		for (size_t i = 0; i < g.gl_pathc && n < MAX_CGIDS; i++)
 			if (stat(g.gl_pathv[i], &st) == 0)
 				out[n++] = st.st_ino;
@@ -118,7 +118,7 @@ static void refresh_cgids(struct scx_apogee *skel)
 		return;
 	memcpy(skel->bss->game_cgids, game, sizeof(game));
 	memcpy(skel->bss->session_cgids, session, sizeof(session));
-	/* По новому номеру поколения планировщик заново определит класс каждого потока. */
+	/* A new generation number makes the scheduler work out every thread's class again. */
 	__sync_fetch_and_add(&skel->bss->cgid_gen, 1);
 }
 
@@ -181,11 +181,11 @@ restart:
 		}
 	}
 	if (!skel->rodata->slice_ns || !skel->rodata->game_weight) {
-		fprintf(stderr, "квант и вес игры должны быть больше нуля\n");
+		fprintf(stderr, "the slice and the game weight must be greater than zero\n");
 		return 1;
 	}
 
-	/* Номера классов те же, что в enum apogee_cls: стол 0, игра 1, остальное 2. */
+	/* Class numbers match enum apogee_cls: session 0, game 1, rest 2. */
 	if (no_preempt)
 		skel->rodata->wake_preempt = 0;
 	else if (game_preempt)
@@ -193,7 +193,7 @@ restart:
 	SCX_OPS_LOAD(skel, apogee_ops, scx_apogee, uei);
 	refresh_cgids(skel);
 	link = SCX_OPS_ATTACH(skel, apogee_ops, scx_apogee);
-	sd_notify(0, "READY=1");	/* служба считается запущенной, только когда ядро приняло планировщик */
+	sd_notify(0, "READY=1");	/* the service counts as started only once the kernel has accepted the scheduler */
 
 	while (!exit_req && !UEI_EXITED(skel, uei)) {
 		refresh_cgids(skel);
@@ -213,7 +213,7 @@ restart:
 		usleep(500000);
 	}
 
-	/* Коды от 1024 (SCX_EXIT_ERROR) значат сбой: по ним служба переходит на запасной планировщик. SysRq+S сюда не входит. */
+	/* Codes from 1024 (SCX_EXIT_ERROR) mean a failure: the service then switches to the fallback scheduler. SysRq+S is not one of them. */
 	thrown = UEI_EXITED(skel, uei) >= 1024;
 	bpf_link__destroy(link);
 	ecode = UEI_REPORT(skel, uei);

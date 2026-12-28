@@ -1,19 +1,19 @@
 # Maintainer: Apogee Packages <packages@apogee.invalid>
 pkgname=scx-apogee
 pkgver=0.1.0
-pkgrel=1
-pkgdesc='Планировщик процессора Apogee на sched_ext: игра и рабочий стол идут раньше фоновых программ'
+pkgrel=2
+pkgdesc='The Apogee CPU scheduler on sched_ext: games and the desktop run ahead of background programs'
 arch=('x86_64')
 license=('GPL-2.0-only')
 depends=('glibc' 'libbpf' 'libelf' 'systemd-libs')
-# linux-headers нужен ради описания структур ядра (vmlinux.h). Программа BPF подстраивается под работающее ядро
-# при загрузке, поэтому версия заголовков с ним совпадать не обязана.
+# linux-headers is needed for kernel type definitions (vmlinux.h). The BPF program adapts to the running kernel
+# when it is loaded, so the header version does not have to match.
 makedepends=('clang' 'bpf' 'linux-headers')
 options=('!debug')
 source=('scx_apogee.c' 'scx_apogee.bpf.c' 'Makefile')
-sha256sums=('7faaea5fdea16517125a658b7d45e4f58aaeb60d0b254f02a0a9e6059fb43a5d'
-            '6e5d4278acb63dbae3d31ad0ce46fc4737da49d55606616b92c0d28598782b10'
-            '7f2c158737cc9317200d83ff26d724022b91b591d4081bcb07166f3e448d36a5')
+sha256sums=('bd60016dac28a91f1a2824d6222db11b9615c091409c203d1879ae6ffc7a3701'
+            '7353e2a2689ebc38a052b5283443e8751e80d3e373522210e6f17d7ff5dffae8'
+            '5ea21afce9bd0969de02e192cd682dc3abd0e43422f88be4f862866f9a6a0532')
 
 build() {
   make SCX_INC="$startdir/include" VMLINUX_H="$(ls -d /usr/lib/modules/*/build/vmlinux.h | tail -1)" OUT="$srcdir/build"
