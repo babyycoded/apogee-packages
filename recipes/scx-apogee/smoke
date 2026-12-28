@@ -1,0 +1,18 @@
+#!/bin/bash
+# Пробный запуск scx_apogee на живой системе: штатный scx_bpfland останавливается, scx_apogee работает
+# заданное число секунд и печатает счётчики, затем возвращается планировщик из /etc/scx_loader/config.toml.
+#   sudo pkgs/scx-apogee/smoke [секунд, по умолчанию 20] [аргументы scx_apogee]
+# Если scx_apogee упадёт или ядро его снимет, ядро само вернётся к штатному планировщику, а этот
+# скрипт в любом случае возвращает scx_bpfland.
+set -u
+root=$(cd "$(dirname "$(readlink -f "$0")")/../.." && pwd)
+bin=$root/build/scx-apogee/scx_apogee
+secs=${1:-20}; [ $# -gt 0 ] && shift
+[ -x "$bin" ] || { echo "нет $bin: сначала make -C pkgs/scx-apogee OUT=../../build/scx-apogee"; exit 1; }
+state() { cat /sys/kernel/sched_ext/state; }
+trap 'scxctl restore > /dev/null 2>&1; sleep 2; echo "после: $(state) $(cat /sys/kernel/sched_ext/root/ops 2> /dev/null)"' EXIT
+scxctl stop > /dev/null 2>&1
+for _ in $(seq 15); do [ "$(state)" = disabled ] && break; sleep 1; done
+[ "$(state)" = disabled ] || { echo "sched_ext не выключился"; exit 1; }
+timeout -s INT "$secs" "$bin" -i 2 "$@"
+echo "код выхода scx_apogee: $?"
