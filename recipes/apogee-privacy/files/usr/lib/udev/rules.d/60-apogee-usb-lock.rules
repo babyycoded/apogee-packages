@@ -1,0 +1,2 @@
+# The screen is locked and the keyboard was unplugged and plugged back in: let a known device through.
+ACTION=="add", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", TEST=="/run/apogee/usb-known", RUN+="/usr/lib/apogee/usb-lock add $devpath"

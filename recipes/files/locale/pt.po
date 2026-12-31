@@ -1,0 +1,247 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: apogee-files\n"
+"Language: pt_BR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid "Name, A to Z"
+msgstr "Nome, de A a Z"
+
+msgid "Name, Z to A"
+msgstr "Nome, de Z a A"
+
+msgid "Newest first"
+msgstr "Mais novos primeiro"
+
+msgid "Oldest first"
+msgstr "Mais antigos primeiro"
+
+msgid "Largest first"
+msgstr "Maiores primeiro"
+
+msgid "Smallest first"
+msgstr "Menores primeiro"
+
+msgid "Type"
+msgstr "Tipo"
+
+msgid "Icons"
+msgstr "Ícones"
+
+msgid "Details"
+msgstr "Detalhes"
+
+msgid "Larger"
+msgstr "Maior"
+
+msgid "Smaller"
+msgstr "Menor"
+
+msgid "Default size"
+msgstr "Tamanho padrão"
+
+msgid "Columns…"
+msgstr "Colunas…"
+
+msgid "Icon captions…"
+msgstr "Legendas dos ícones…"
+
+msgid "Hidden files"
+msgstr "Arquivos ocultos"
+
+msgid "Sidebar"
+msgstr "Barra lateral"
+
+msgid "Undo"
+msgstr "Desfazer"
+
+msgid "Redo"
+msgstr "Refazer"
+
+msgid "Select all"
+msgstr "Selecionar tudo"
+
+msgid "Invert selection"
+msgstr "Inverter seleção"
+
+msgid "Select by pattern…"
+msgstr "Selecionar por padrão…"
+
+msgid "Pin folder to sidebar"
+msgstr "Fixar pasta na barra lateral"
+
+msgid "Open folder in terminal"
+msgstr "Abrir pasta no terminal"
+
+msgid "New window"
+msgstr "Nova janela"
+
+msgid "Files settings"
+msgstr "Configurações de Arquivos"
+
+msgid "Keyboard shortcuts"
+msgstr "Atalhos de teclado"
+
+msgid "Folder"
+msgstr "Pasta"
+
+msgid "New"
+msgstr "Novo"
+
+msgid "Cut (Ctrl+X)"
+msgstr "Recortar (Ctrl+X)"
+
+msgid "Copy (Ctrl+C)"
+msgstr "Copiar (Ctrl+C)"
+
+msgid "Paste (Ctrl+V)"
+msgstr "Colar (Ctrl+V)"
+
+msgid "Rename (F2)"
+msgstr "Renomear (F2)"
+
+msgid "Move to trash (Delete)"
+msgstr "Mover para a Lixeira (Delete)"
+
+msgid "Sort"
+msgstr "Classificar"
+
+msgctxt "toolbar"
+msgid "View"
+msgstr "Exibir"
+
+msgid "More"
+msgstr "Mais"
+
+msgid "Properties (Alt+Enter)"
+msgstr "Propriedades (Alt+Enter)"
+
+msgid "Open"
+msgstr "Abrir"
+
+msgid "Open in new tab"
+msgstr "Abrir em nova aba"
+
+msgid "Open in new window"
+msgstr "Abrir em nova janela"
+
+msgid "Open with…"
+msgstr "Abrir com…"
+
+msgid "Open with"
+msgstr "Abrir com"
+
+msgid "Open in terminal"
+msgstr "Abrir no terminal"
+
+msgid "Show in folder"
+msgstr "Mostrar na pasta"
+
+msgid "Extract"
+msgstr "Extrair"
+
+msgid "Run"
+msgstr "Executar"
+
+msgid "Start"
+msgstr "Iniciar"
+
+msgid "Cut"
+msgstr "Recortar"
+
+msgid "Copy"
+msgstr "Copiar"
+
+msgid "Paste"
+msgstr "Colar"
+
+msgid "Paste into folder"
+msgstr "Colar na pasta"
+
+msgid "Rename"
+msgstr "Renomear"
+
+msgid "Rename…"
+msgstr "Renomear…"
+
+msgid "Delete"
+msgstr "Excluir"
+
+msgid "Delete permanently…"
+msgstr "Excluir permanentemente…"
+
+msgid "Restore"
+msgstr "Restaurar"
+
+msgid "Empty trash…"
+msgstr "Esvaziar Lixeira…"
+
+msgid "Compress…"
+msgstr "Compactar…"
+
+msgid "Properties"
+msgstr "Propriedades"
+
+msgid "View"
+msgstr "Exibir"
+
+msgid "Sort by"
+msgstr "Classificar por"
+
+msgid "Reload"
+msgstr "Recarregar"
+
+msgid "Pin to sidebar"
+msgstr "Fixar na barra lateral"
+
+msgid "Unpin"
+msgstr "Desafixar"
+
+msgid "Eject"
+msgstr "Ejetar"
+
+msgid "Copy path"
+msgstr "Copiar caminho"
+
+msgid "Extract to…"
+msgstr "Extrair para…"
+
+msgid "Paste as link"
+msgstr "Colar como link"
+
+#, c-format
+msgid "%'u item selected"
+msgid_plural "%'u items selected"
+msgstr[0] "%'u item selecionado"
+msgstr[1] "%'u itens selecionados"
+
+#, c-format
+msgid "%'u item"
+msgid_plural "%'u items"
+msgstr[0] "%'u item"
+msgstr[1] "%'u itens"
+
+msgid "Close search (Esc)"
+msgstr "Fechar busca (Esc)"
+
+msgid "Search this folder (Ctrl+F)"
+msgstr "Buscar nesta pasta (Ctrl+F)"
+
+msgid "New tab (Ctrl+T)"
+msgstr "Nova aba (Ctrl+T)"
+
+msgid "Up one folder (Alt+↑)"
+msgstr "Subir uma pasta (Alt+↑)"
+
+msgid "Refresh (F5)"
+msgstr "Atualizar (F5)"
+
+msgid "Search"
+msgstr "Buscar"
+
+#, c-format
+msgid "Properties: %s"
+msgstr "Propriedades: %s"

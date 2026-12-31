@@ -1,0 +1,21 @@
+# On a public network the PC keeps quiet. Steam, Spotify, LocalSend and KDE Connect announce themselves to everyone on the network:
+# such packets only leave through interfaces in the home set, which apogee-privacy fills. VPNs and containers are not affected.
+table inet apogee
+delete table inet apogee
+table inet apogee {
+  set home { type ifname; }
+  chain output {
+    type filter hook output priority filter; policy accept;
+    meta l4proto != udp accept
+    oifname @home accept
+    oifname "wl*" goto away
+    oifname "en*" goto away
+    oifname "eth*" goto away
+  }
+  chain away {
+    udp dport { 67, 547 } accept comment "DHCP"
+    ip daddr { 224.0.0.0/4, 255.255.255.255 } drop
+    fib daddr type broadcast drop
+    ip6 daddr ff00::/8 drop
+  }
+}

@@ -1,0 +1,16 @@
+cmake_minimum_required(VERSION 3.28)
+project(apogee-files LANGUAGES C)
+# A Nautilus extension: in the interface for people coming from Windows, Files is laid out like Explorer. In the others it doesn't touch the window.
+include(GNUInstallDirs)
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(NAUTILUS REQUIRED IMPORTED_TARGET libnautilus-extension-4 libadwaita-1)
+find_program(COMPILE_RESOURCES glib-compile-resources REQUIRED)
+set(ICONS ${CMAKE_CURRENT_BINARY_DIR}/icons.c)
+file(GLOB PICTURES CONFIGURE_DEPENDS icons/scalable/actions/*.svg)
+add_custom_command(OUTPUT ${ICONS} DEPENDS files.gresource.xml ${PICTURES}
+  COMMAND ${COMPILE_RESOURCES} --generate-source --internal --c-name apogee_files --sourcedir=${CMAKE_CURRENT_SOURCE_DIR} --target=${ICONS} ${CMAKE_CURRENT_SOURCE_DIR}/files.gresource.xml)
+add_library(apogee-files MODULE files.c ${ICONS})
+target_compile_options(apogee-files PRIVATE -Wall -Wno-deprecated-declarations)
+target_compile_definitions(apogee-files PRIVATE GETTEXT_PACKAGE="apogee-files" LOCALEDIR="${CMAKE_INSTALL_FULL_LOCALEDIR}")
+target_link_libraries(apogee-files PRIVATE PkgConfig::NAUTILUS)
+install(TARGETS apogee-files LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}/nautilus/extensions-4)

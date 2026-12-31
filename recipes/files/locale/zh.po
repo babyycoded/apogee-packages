@@ -1,0 +1,245 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: apogee-files\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "Name, A to Z"
+msgstr "名称，A 到 Z"
+
+msgid "Name, Z to A"
+msgstr "名称，Z 到 A"
+
+msgid "Newest first"
+msgstr "最新的在前"
+
+msgid "Oldest first"
+msgstr "最旧的在前"
+
+msgid "Largest first"
+msgstr "最大的在前"
+
+msgid "Smallest first"
+msgstr "最小的在前"
+
+msgid "Type"
+msgstr "类型"
+
+msgid "Icons"
+msgstr "图标"
+
+msgid "Details"
+msgstr "详细列表"
+
+msgid "Larger"
+msgstr "放大"
+
+msgid "Smaller"
+msgstr "缩小"
+
+msgid "Default size"
+msgstr "默认大小"
+
+msgid "Columns…"
+msgstr "列…"
+
+msgid "Icon captions…"
+msgstr "图标标题…"
+
+msgid "Hidden files"
+msgstr "隐藏文件"
+
+msgid "Sidebar"
+msgstr "侧边栏"
+
+msgid "Undo"
+msgstr "撤销"
+
+msgid "Redo"
+msgstr "重做"
+
+msgid "Select all"
+msgstr "全选"
+
+msgid "Invert selection"
+msgstr "反向选择"
+
+msgid "Select by pattern…"
+msgstr "按模式选择…"
+
+msgid "Pin folder to sidebar"
+msgstr "将文件夹固定到侧边栏"
+
+msgid "Open folder in terminal"
+msgstr "在终端中打开文件夹"
+
+msgid "New window"
+msgstr "新建窗口"
+
+msgid "Files settings"
+msgstr "“文件”设置"
+
+msgid "Keyboard shortcuts"
+msgstr "键盘快捷键"
+
+msgid "Folder"
+msgstr "文件夹"
+
+msgid "New"
+msgstr "新建"
+
+msgid "Cut (Ctrl+X)"
+msgstr "剪切 (Ctrl+X)"
+
+msgid "Copy (Ctrl+C)"
+msgstr "复制 (Ctrl+C)"
+
+msgid "Paste (Ctrl+V)"
+msgstr "粘贴 (Ctrl+V)"
+
+msgid "Rename (F2)"
+msgstr "重命名 (F2)"
+
+msgid "Move to trash (Delete)"
+msgstr "移到回收站 (Delete)"
+
+msgid "Sort"
+msgstr "排序"
+
+msgctxt "toolbar"
+msgid "View"
+msgstr "查看"
+
+msgid "More"
+msgstr "更多"
+
+msgid "Properties (Alt+Enter)"
+msgstr "属性 (Alt+Enter)"
+
+msgid "Open"
+msgstr "打开"
+
+msgid "Open in new tab"
+msgstr "在新标签页中打开"
+
+msgid "Open in new window"
+msgstr "在新窗口中打开"
+
+msgid "Open with…"
+msgstr "打开方式…"
+
+msgid "Open with"
+msgstr "打开方式"
+
+msgid "Open in terminal"
+msgstr "在终端中打开"
+
+msgid "Show in folder"
+msgstr "在文件夹中显示"
+
+msgid "Extract"
+msgstr "解压"
+
+msgid "Run"
+msgstr "运行"
+
+msgid "Start"
+msgstr "运行"
+
+msgid "Cut"
+msgstr "剪切"
+
+msgid "Copy"
+msgstr "复制"
+
+msgid "Paste"
+msgstr "粘贴"
+
+msgid "Paste into folder"
+msgstr "粘贴到文件夹"
+
+msgid "Rename"
+msgstr "重命名"
+
+msgid "Rename…"
+msgstr "重命名…"
+
+msgid "Delete"
+msgstr "删除"
+
+msgid "Delete permanently…"
+msgstr "永久删除…"
+
+msgid "Restore"
+msgstr "还原"
+
+msgid "Empty trash…"
+msgstr "清空回收站…"
+
+msgid "Compress…"
+msgstr "压缩…"
+
+msgid "Properties"
+msgstr "属性"
+
+msgid "View"
+msgstr "查看"
+
+msgid "Sort by"
+msgstr "排序方式"
+
+msgid "Reload"
+msgstr "重新加载"
+
+msgid "Pin to sidebar"
+msgstr "固定到侧边栏"
+
+msgid "Unpin"
+msgstr "取消固定"
+
+msgid "Eject"
+msgstr "弹出"
+
+msgid "Copy path"
+msgstr "复制路径"
+
+msgid "Extract to…"
+msgstr "解压到…"
+
+msgid "Paste as link"
+msgstr "粘贴为链接"
+
+#, c-format
+msgid "%'u item selected"
+msgid_plural "%'u items selected"
+msgstr[0] "已选择 %'u 项"
+
+#, c-format
+msgid "%'u item"
+msgid_plural "%'u items"
+msgstr[0] "%'u 项"
+
+msgid "Close search (Esc)"
+msgstr "关闭搜索 (Esc)"
+
+msgid "Search this folder (Ctrl+F)"
+msgstr "搜索此文件夹 (Ctrl+F)"
+
+msgid "New tab (Ctrl+T)"
+msgstr "新建标签页 (Ctrl+T)"
+
+msgid "Up one folder (Alt+↑)"
+msgstr "上一级文件夹 (Alt+↑)"
+
+msgid "Refresh (F5)"
+msgstr "刷新 (F5)"
+
+msgid "Search"
+msgstr "搜索"
+
+#, c-format
+msgid "Properties: %s"
+msgstr "属性：%s"

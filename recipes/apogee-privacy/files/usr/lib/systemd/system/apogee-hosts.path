@@ -1,0 +1,8 @@
+[Unit]
+Description=Apogee: notice changes in /etc/hosts for the ad and tracker list
+
+[Path]
+PathChanged=/etc/hosts
+
+[Install]
+WantedBy=multi-user.target

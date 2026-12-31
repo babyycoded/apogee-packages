@@ -1,0 +1,10 @@
+[Unit]
+Description=Apogee: hand DNS over to the VPN
+After=systemd-resolved.service
+# networks change in bursts; without this the fifth start in ten seconds would stop the watch for good
+StartLimitIntervalSec=0
+
+[Service]
+# not oneshot: otherwise boot would count as unfinished while this service waits
+Type=exec
+ExecStart=/usr/lib/apogee/dns-vpn

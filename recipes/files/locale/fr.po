@@ -1,0 +1,247 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: apogee-files\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid "Name, A to Z"
+msgstr "Nom, de A à Z"
+
+msgid "Name, Z to A"
+msgstr "Nom, de Z à A"
+
+msgid "Newest first"
+msgstr "Plus récents d’abord"
+
+msgid "Oldest first"
+msgstr "Plus anciens d’abord"
+
+msgid "Largest first"
+msgstr "Plus grands d’abord"
+
+msgid "Smallest first"
+msgstr "Plus petits d’abord"
+
+msgid "Type"
+msgstr "Type"
+
+msgid "Icons"
+msgstr "Icônes"
+
+msgid "Details"
+msgstr "Détails"
+
+msgid "Larger"
+msgstr "Plus grand"
+
+msgid "Smaller"
+msgstr "Plus petit"
+
+msgid "Default size"
+msgstr "Taille par défaut"
+
+msgid "Columns…"
+msgstr "Colonnes…"
+
+msgid "Icon captions…"
+msgstr "Légendes des icônes…"
+
+msgid "Hidden files"
+msgstr "Fichiers cachés"
+
+msgid "Sidebar"
+msgstr "Volet latéral"
+
+msgid "Undo"
+msgstr "Annuler"
+
+msgid "Redo"
+msgstr "Rétablir"
+
+msgid "Select all"
+msgstr "Tout sélectionner"
+
+msgid "Invert selection"
+msgstr "Inverser la sélection"
+
+msgid "Select by pattern…"
+msgstr "Sélectionner par motif…"
+
+msgid "Pin folder to sidebar"
+msgstr "Épingler le dossier au volet"
+
+msgid "Open folder in terminal"
+msgstr "Ouvrir le dossier dans le terminal"
+
+msgid "New window"
+msgstr "Nouvelle fenêtre"
+
+msgid "Files settings"
+msgstr "Paramètres de Fichiers"
+
+msgid "Keyboard shortcuts"
+msgstr "Raccourcis clavier"
+
+msgid "Folder"
+msgstr "Dossier"
+
+msgid "New"
+msgstr "Nouveau"
+
+msgid "Cut (Ctrl+X)"
+msgstr "Couper (Ctrl+X)"
+
+msgid "Copy (Ctrl+C)"
+msgstr "Copier (Ctrl+C)"
+
+msgid "Paste (Ctrl+V)"
+msgstr "Coller (Ctrl+V)"
+
+msgid "Rename (F2)"
+msgstr "Renommer (F2)"
+
+msgid "Move to trash (Delete)"
+msgstr "Mettre à la corbeille (Suppr)"
+
+msgid "Sort"
+msgstr "Trier"
+
+msgctxt "toolbar"
+msgid "View"
+msgstr "Afficher"
+
+msgid "More"
+msgstr "Plus"
+
+msgid "Properties (Alt+Enter)"
+msgstr "Propriétés (Alt+Entrée)"
+
+msgid "Open"
+msgstr "Ouvrir"
+
+msgid "Open in new tab"
+msgstr "Ouvrir dans un nouvel onglet"
+
+msgid "Open in new window"
+msgstr "Ouvrir dans une nouvelle fenêtre"
+
+msgid "Open with…"
+msgstr "Ouvrir avec…"
+
+msgid "Open with"
+msgstr "Ouvrir avec"
+
+msgid "Open in terminal"
+msgstr "Ouvrir dans le terminal"
+
+msgid "Show in folder"
+msgstr "Afficher dans le dossier"
+
+msgid "Extract"
+msgstr "Extraire"
+
+msgid "Run"
+msgstr "Lancer"
+
+msgid "Start"
+msgstr "Lancer"
+
+msgid "Cut"
+msgstr "Couper"
+
+msgid "Copy"
+msgstr "Copier"
+
+msgid "Paste"
+msgstr "Coller"
+
+msgid "Paste into folder"
+msgstr "Coller dans le dossier"
+
+msgid "Rename"
+msgstr "Renommer"
+
+msgid "Rename…"
+msgstr "Renommer…"
+
+msgid "Delete"
+msgstr "Supprimer"
+
+msgid "Delete permanently…"
+msgstr "Supprimer définitivement…"
+
+msgid "Restore"
+msgstr "Restaurer"
+
+msgid "Empty trash…"
+msgstr "Vider la corbeille…"
+
+msgid "Compress…"
+msgstr "Compresser…"
+
+msgid "Properties"
+msgstr "Propriétés"
+
+msgid "View"
+msgstr "Affichage"
+
+msgid "Sort by"
+msgstr "Trier par"
+
+msgid "Reload"
+msgstr "Actualiser"
+
+msgid "Pin to sidebar"
+msgstr "Épingler au volet"
+
+msgid "Unpin"
+msgstr "Désépingler"
+
+msgid "Eject"
+msgstr "Éjecter"
+
+msgid "Copy path"
+msgstr "Copier le chemin"
+
+msgid "Extract to…"
+msgstr "Extraire vers…"
+
+msgid "Paste as link"
+msgstr "Coller comme lien"
+
+#, c-format
+msgid "%'u item selected"
+msgid_plural "%'u items selected"
+msgstr[0] "%'u élément sélectionné"
+msgstr[1] "%'u éléments sélectionnés"
+
+#, c-format
+msgid "%'u item"
+msgid_plural "%'u items"
+msgstr[0] "%'u élément"
+msgstr[1] "%'u éléments"
+
+msgid "Close search (Esc)"
+msgstr "Fermer la recherche (Échap)"
+
+msgid "Search this folder (Ctrl+F)"
+msgstr "Rechercher dans ce dossier (Ctrl+F)"
+
+msgid "New tab (Ctrl+T)"
+msgstr "Nouvel onglet (Ctrl+T)"
+
+msgid "Up one folder (Alt+↑)"
+msgstr "Dossier parent (Alt+↑)"
+
+msgid "Refresh (F5)"
+msgstr "Actualiser (F5)"
+
+msgid "Search"
+msgstr "Recherche"
+
+#, c-format
+msgid "Properties: %s"
+msgstr "Propriétés : %s"

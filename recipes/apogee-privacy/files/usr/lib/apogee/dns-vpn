@@ -1,0 +1,15 @@
+#!/bin/bash
+# While the VPN handles names (the “~.” domain on its link), do not ask Quad9: with equal domains resolved asks both at once.
+# The tunnel is encrypted already, so DNS inside it does not have to be, even on the strict level.
+drop=/run/systemd/resolved.conf.d/95-apogee-vpn.conf
+sleep 1  # the VPN sets up its link in several calls in a row, wait for the last one
+
+if resolvectl --no-ask-password domain | grep -Eq '^Link [0-9]+ .*[: ]~\.( |$)'; then
+  [ -e "$drop" ] && exit 0
+  mkdir -p "${drop%/*}"
+  printf '[Resolve]\nDomains=\nDNSOverTLS=opportunistic\n' > "$drop"
+else
+  [ -e "$drop" ] || exit 0
+  rm -f "$drop"
+fi
+systemctl reload systemd-resolved.service

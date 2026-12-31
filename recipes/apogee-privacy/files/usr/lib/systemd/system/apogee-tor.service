@@ -1,0 +1,28 @@
+[Unit]
+Description=Apogee: Tor for the whole PC
+Wants=apogee-tor-net.service
+After=apogee-tor-net.service network.target
+
+[Service]
+Type=notify
+User=tor
+StateDirectory=apogee-tor
+StateDirectoryMode=0700
+ExecStart=/usr/bin/tor --defaults-torrc /dev/null -f /usr/share/apogee/privacy/torrc
+ExecReload=/usr/bin/kill -HUP $MAINPID
+Restart=always
+RestartSec=2
+TimeoutStartSec=120
+LimitNOFILE=32768
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+
+[Install]
+WantedBy=multi-user.target

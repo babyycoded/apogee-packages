@@ -1,0 +1,10 @@
+[Unit]
+Description=Apogee: check that Quad9 responds
+After=systemd-resolved.service
+StartLimitIntervalSec=0
+
+[Service]
+Type=exec
+CPUSchedulingPolicy=idle
+# If an ordinary query works, there is nothing to do. The full check runs if it fails, or if names already come from the network, or from Quad9 instead of your own server.
+ExecStart=/usr/lib/apogee/dns-check

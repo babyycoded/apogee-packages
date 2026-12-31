@@ -1,0 +1,11 @@
+[Unit]
+Description=Apogee: ignore new USB devices while the screen is locked
+After=systemd-logind.service
+
+[Service]
+ExecStart=/usr/lib/apogee/usb-lock watch
+ExecStopPost=/usr/lib/apogee/usb-lock stop
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

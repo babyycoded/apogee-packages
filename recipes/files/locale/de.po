@@ -1,0 +1,247 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: apogee-files\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Name, A to Z"
+msgstr "Name, A bis Z"
+
+msgid "Name, Z to A"
+msgstr "Name, Z bis A"
+
+msgid "Newest first"
+msgstr "Neueste zuerst"
+
+msgid "Oldest first"
+msgstr "Älteste zuerst"
+
+msgid "Largest first"
+msgstr "Größte zuerst"
+
+msgid "Smallest first"
+msgstr "Kleinste zuerst"
+
+msgid "Type"
+msgstr "Typ"
+
+msgid "Icons"
+msgstr "Symbole"
+
+msgid "Details"
+msgstr "Details"
+
+msgid "Larger"
+msgstr "Größer"
+
+msgid "Smaller"
+msgstr "Kleiner"
+
+msgid "Default size"
+msgstr "Standardgröße"
+
+msgid "Columns…"
+msgstr "Spalten…"
+
+msgid "Icon captions…"
+msgstr "Symbolbeschriftung…"
+
+msgid "Hidden files"
+msgstr "Versteckte Dateien"
+
+msgid "Sidebar"
+msgstr "Seitenleiste"
+
+msgid "Undo"
+msgstr "Rückgängig"
+
+msgid "Redo"
+msgstr "Wiederholen"
+
+msgid "Select all"
+msgstr "Alles auswählen"
+
+msgid "Invert selection"
+msgstr "Auswahl umkehren"
+
+msgid "Select by pattern…"
+msgstr "Nach Muster auswählen…"
+
+msgid "Pin folder to sidebar"
+msgstr "Ordner links anheften"
+
+msgid "Open folder in terminal"
+msgstr "Ordner im Terminal öffnen"
+
+msgid "New window"
+msgstr "Neues Fenster"
+
+msgid "Files settings"
+msgstr "Dateien-Einstellungen"
+
+msgid "Keyboard shortcuts"
+msgstr "Tastenkürzel"
+
+msgid "Folder"
+msgstr "Ordner"
+
+msgid "New"
+msgstr "Neu"
+
+msgid "Cut (Ctrl+X)"
+msgstr "Ausschneiden (Ctrl+X)"
+
+msgid "Copy (Ctrl+C)"
+msgstr "Kopieren (Ctrl+C)"
+
+msgid "Paste (Ctrl+V)"
+msgstr "Einfügen (Ctrl+V)"
+
+msgid "Rename (F2)"
+msgstr "Umbenennen (F2)"
+
+msgid "Move to trash (Delete)"
+msgstr "In den Papierkorb (Delete)"
+
+msgid "Sort"
+msgstr "Sortieren"
+
+msgctxt "toolbar"
+msgid "View"
+msgstr "Anzeigen"
+
+msgid "More"
+msgstr "Mehr"
+
+msgid "Properties (Alt+Enter)"
+msgstr "Eigenschaften (Alt+Enter)"
+
+msgid "Open"
+msgstr "Öffnen"
+
+msgid "Open in new tab"
+msgstr "In neuem Tab öffnen"
+
+msgid "Open in new window"
+msgstr "In neuem Fenster öffnen"
+
+msgid "Open with…"
+msgstr "Öffnen mit…"
+
+msgid "Open with"
+msgstr "Öffnen mit"
+
+msgid "Open in terminal"
+msgstr "Im Terminal öffnen"
+
+msgid "Show in folder"
+msgstr "Im Ordner anzeigen"
+
+msgid "Extract"
+msgstr "Entpacken"
+
+msgid "Run"
+msgstr "Ausführen"
+
+msgid "Start"
+msgstr "Starten"
+
+msgid "Cut"
+msgstr "Ausschneiden"
+
+msgid "Copy"
+msgstr "Kopieren"
+
+msgid "Paste"
+msgstr "Einfügen"
+
+msgid "Paste into folder"
+msgstr "In Ordner einfügen"
+
+msgid "Rename"
+msgstr "Umbenennen"
+
+msgid "Rename…"
+msgstr "Umbenennen…"
+
+msgid "Delete"
+msgstr "Löschen"
+
+msgid "Delete permanently…"
+msgstr "Endgültig löschen…"
+
+msgid "Restore"
+msgstr "Wiederherstellen"
+
+msgid "Empty trash…"
+msgstr "Papierkorb leeren…"
+
+msgid "Compress…"
+msgstr "Komprimieren…"
+
+msgid "Properties"
+msgstr "Eigenschaften"
+
+msgid "View"
+msgstr "Ansicht"
+
+msgid "Sort by"
+msgstr "Sortieren nach"
+
+msgid "Reload"
+msgstr "Neu laden"
+
+msgid "Pin to sidebar"
+msgstr "Links anheften"
+
+msgid "Unpin"
+msgstr "Lösen"
+
+msgid "Eject"
+msgstr "Auswerfen"
+
+msgid "Copy path"
+msgstr "Pfad kopieren"
+
+msgid "Extract to…"
+msgstr "Entpacken nach…"
+
+msgid "Paste as link"
+msgstr "Als Link einfügen"
+
+#, c-format
+msgid "%'u item selected"
+msgid_plural "%'u items selected"
+msgstr[0] "%'u Element ausgewählt"
+msgstr[1] "%'u Elemente ausgewählt"
+
+#, c-format
+msgid "%'u item"
+msgid_plural "%'u items"
+msgstr[0] "%'u Element"
+msgstr[1] "%'u Elemente"
+
+msgid "Close search (Esc)"
+msgstr "Suche schließen (Esc)"
+
+msgid "Search this folder (Ctrl+F)"
+msgstr "Diesen Ordner durchsuchen (Ctrl+F)"
+
+msgid "New tab (Ctrl+T)"
+msgstr "Neuer Tab (Ctrl+T)"
+
+msgid "Up one folder (Alt+↑)"
+msgstr "Übergeordneter Ordner (Alt+↑)"
+
+msgid "Refresh (F5)"
+msgstr "Aktualisieren (F5)"
+
+msgid "Search"
+msgstr "Suchen"
+
+#, c-format
+msgid "Properties: %s"
+msgstr "Eigenschaften: %s"

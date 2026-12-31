@@ -5,11 +5,11 @@
 # stays silent, ui/motion moves windows and workspaces, and all options remain in the settings but play as Funnel and Slide.
 pkgname=hyprimate-apogee
 pkgver=0.1.0.20261226
-pkgrel=5
+pkgrel=6
 pkgdesc='Window and workspace effects for Hyprland (Hyprimate with Apogee changes)'
 arch=('x86_64')
 url='https://github.com/JustinBacher/hyprimate'
-license=('Apache-2.0')
+license=('Apache-2.0' 'Apache-2.0 WITH LLVM-exception' 'MIT' 'GPL-3.0-or-later')  # plugin, Wasmtime inside it, small MIT parts, our two pictures
 depends=('hyprland' 'hyprgraphics' 'hyprutils' 'libglvnd' 'libpng' 'lua')
 makedepends=('cmake' 'git' 'ninja' 'nlohmann-json' 'python')
 options=('!debug' '!buildflags')                           # the same set of flags as the build checked on screen
@@ -21,17 +21,27 @@ source=("git+$url.git#commit=$_commit"
         "https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-25/$_wasi.tar.gz"
         "https://github.com/bytecodealliance/wasmtime/releases/download/v51.0.0/$_wasmtime.tar.xz"
         "https://musl.libc.org/releases/$_musl.tar.gz"
-        'apogee.patch')
+        'apogee.patch' 'bee.png' 'construction.png' 'make-art.py')
 sha256sums=('SKIP'
             '52640dde13599bf127a95499e61d6d640256119456d1af8897ab6725bcf3d89c'
             '515694e57d8b376f536280a7343a69b976e83d1ce6fb57bdb87c658b18b356d3'
             'd585fd3b613c66151fc3249e8ed44f77020cb5e6c1e635a616d3f9f82460512a'
-            'SKIP')
+            'SKIP' 'SKIP' 'SKIP' 'SKIP')
 
 prepare() {
   patch -d hyprimate -Np1 -i "$srcdir/apogee.patch"
+  # The author's artwork has no license (CREDITS.md says so), so Swarm and Construction get our own pictures, drawn by make-art.py.
+  rm hyprimate/src/window/swarm/sprites/*.png
+  cp bee.png hyprimate/src/window/swarm/sprites/
+  cp construction.png hyprimate/src/window/construction/art/ && rm hyprimate/src/window/construction/art/construction.svg
+  sed -i -e '/sprites\?_source_dir}\/\(bird\|cat\)\.png"/d' -e '/swarm_sprite_source_dir}\/spider\.png"/s/spider/bee/' -e '/HYPRIMATE_SWARM_SPRITE "/s/spider/bee/' hyprimate/effects/SwarmPackage.cmake
+  sed -i 's/"spider"/"bee"/g' hyprimate/config/{settings.json,generated/hyprland_config_generated.cpp} hyprimate/effects/swarm/config.json
+  if grep -rn 'spider\|/bird\|/cat\.png' hyprimate/effects/{*.cmake,swarm/config.json} hyprimate/config; then echo 'the old sprites are still named here'; return 1; fi
+  sed -i '/^## Artwork and demos/,$d' hyprimate/CREDITS.md
+  printf '## Artwork\n\nSwarm (`bee.png`) and Construction (`construction.png`): drawn by Apogee, GPL-3.0-or-later. The original artwork is not included.\n' >> hyprimate/CREDITS.md
   # The license asks to name the changed files: append them to NOTICE, which is installed with the plugin.
-  { printf '\nModified by Apogee, 2026: adapted to the Apogee desktop. Changed files:\n'; sed -n 's#^+++ b/#  #p' apogee.patch; } >> hyprimate/NOTICE
+  { printf '\nModified by Apogee, 2026: adapted to the Apogee desktop. Changed files:\n'; sed -n 's#^+++ b/#  #p' apogee.patch
+    printf '  %s\n' CREDITS.md config/generated/hyprland_config_generated.cpp config/settings.json effects/SwarmPackage.cmake effects/swarm/config.json; } | awk '!seen[$0]++' >> hyprimate/NOTICE
 }
 
 build() {
@@ -48,4 +58,5 @@ build() {
 package() {
   DESTDIR=$pkgdir cmake --install build
   mv "$pkgdir/usr/share/licenses/hyprimate" "$pkgdir/usr/share/licenses/$pkgname"
+  install -m644 "$srcdir/$_wasmtime/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/wasmtime-LICENSE"
 }

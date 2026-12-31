@@ -1,0 +1,253 @@
+# Русский перевод расширения «Файлов». Английские тексты стоят в files.c, прежний русский лежит здесь.
+msgid ""
+msgstr ""
+"Project-Id-Version: apogee-files\n"
+"PO-Revision-Date: 2026-12-28 12:00+0100\n"
+"Last-Translator: Apogee Packages <packages@apogee.invalid>\n"
+"Language-Team: Russian\n"
+"Language: ru\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+msgid "Name, A to Z"
+msgstr "Имя, от А до Я"
+
+msgid "Name, Z to A"
+msgstr "Имя, от Я до А"
+
+msgid "Newest first"
+msgstr "Сначала новые"
+
+msgid "Oldest first"
+msgstr "Сначала старые"
+
+msgid "Largest first"
+msgstr "Сначала большие"
+
+msgid "Smallest first"
+msgstr "Сначала маленькие"
+
+msgid "Type"
+msgstr "Тип"
+
+msgid "Icons"
+msgstr "Значки"
+
+msgid "Details"
+msgstr "Таблица"
+
+msgid "Larger"
+msgstr "Крупнее"
+
+msgid "Smaller"
+msgstr "Мельче"
+
+msgid "Default size"
+msgstr "Обычный размер"
+
+msgid "Columns…"
+msgstr "Столбцы…"
+
+msgid "Icon captions…"
+msgstr "Подписи под значками…"
+
+msgid "Hidden files"
+msgstr "Скрытые файлы"
+
+msgid "Sidebar"
+msgstr "Папки слева"
+
+msgid "Undo"
+msgstr "Отменить"
+
+msgid "Redo"
+msgstr "Вернуть"
+
+msgid "Select all"
+msgstr "Выделить всё"
+
+msgid "Invert selection"
+msgstr "Обратить выделение"
+
+msgid "Select by pattern…"
+msgstr "Выделить по шаблону…"
+
+msgid "Pin folder to sidebar"
+msgstr "Закрепить папку слева"
+
+msgid "Open folder in terminal"
+msgstr "Открыть папку в терминале"
+
+msgid "New window"
+msgstr "Новое окно"
+
+msgid "Files settings"
+msgstr "Настройки «Файлов»"
+
+msgid "Keyboard shortcuts"
+msgstr "Сочетания клавиш"
+
+msgid "Folder"
+msgstr "Папку"
+
+msgid "New"
+msgstr "Создать"
+
+msgid "Cut (Ctrl+X)"
+msgstr "Вырезать (Ctrl+X)"
+
+msgid "Copy (Ctrl+C)"
+msgstr "Копировать (Ctrl+C)"
+
+msgid "Paste (Ctrl+V)"
+msgstr "Вставить (Ctrl+V)"
+
+msgid "Rename (F2)"
+msgstr "Переименовать (F2)"
+
+msgid "Move to trash (Delete)"
+msgstr "Удалить в корзину (Delete)"
+
+msgid "Sort"
+msgstr "Сортировать"
+
+msgctxt "toolbar"
+msgid "View"
+msgstr "Просмотреть"
+
+msgid "More"
+msgstr "Ещё"
+
+msgid "Properties (Alt+Enter)"
+msgstr "Свойства (Alt+Enter)"
+
+msgid "Open"
+msgstr "Открыть"
+
+msgid "Open in new tab"
+msgstr "Открыть в новой вкладке"
+
+msgid "Open in new window"
+msgstr "Открыть в новом окне"
+
+msgid "Open with…"
+msgstr "Открыть с помощью…"
+
+msgid "Open with"
+msgstr "Открыть с помощью"
+
+msgid "Open in terminal"
+msgstr "Открыть в терминале"
+
+msgid "Show in folder"
+msgstr "Показать в папке"
+
+msgid "Extract"
+msgstr "Извлечь"
+
+msgid "Run"
+msgstr "Запустить"
+
+msgid "Start"
+msgstr "Запустить"
+
+msgid "Cut"
+msgstr "Вырезать"
+
+msgid "Copy"
+msgstr "Копировать"
+
+msgid "Paste"
+msgstr "Вставить"
+
+msgid "Paste into folder"
+msgstr "Вставить в папку"
+
+msgid "Rename"
+msgstr "Переименовать"
+
+msgid "Rename…"
+msgstr "Переименовать…"
+
+msgid "Delete"
+msgstr "Удалить"
+
+msgid "Delete permanently…"
+msgstr "Удалить навсегда…"
+
+msgid "Restore"
+msgstr "Восстановить"
+
+msgid "Empty trash…"
+msgstr "Очистить корзину…"
+
+msgid "Compress…"
+msgstr "Сжать в архив…"
+
+msgid "Properties"
+msgstr "Свойства"
+
+msgid "View"
+msgstr "Вид"
+
+msgid "Sort by"
+msgstr "Сортировка"
+
+msgid "Reload"
+msgstr "Обновить"
+
+msgid "Pin to sidebar"
+msgstr "Закрепить слева"
+
+msgid "Unpin"
+msgstr "Открепить"
+
+msgid "Eject"
+msgstr "Извлечь устройство"
+
+msgid "Copy path"
+msgstr "Скопировать путь"
+
+msgid "Extract to…"
+msgstr "Извлечь в…"
+
+msgid "Paste as link"
+msgstr "Вставить ссылкой"
+
+#, c-format
+msgid "%'u item selected"
+msgid_plural "%'u items selected"
+msgstr[0] "Выбран %'u элемент"
+msgstr[1] "Выбрано %'u элемента"
+msgstr[2] "Выбрано %'u элементов"
+
+#, c-format
+msgid "%'u item"
+msgid_plural "%'u items"
+msgstr[0] "Элементов: %'u"
+msgstr[1] "Элементов: %'u"
+msgstr[2] "Элементов: %'u"
+
+msgid "Close search (Esc)"
+msgstr "Закрыть поиск (Esc)"
+
+msgid "Search this folder (Ctrl+F)"
+msgstr "Искать в этой папке (Ctrl+F)"
+
+msgid "New tab (Ctrl+T)"
+msgstr "Новая вкладка (Ctrl+T)"
+
+msgid "Up one folder (Alt+↑)"
+msgstr "На папку выше (Alt+↑)"
+
+msgid "Refresh (F5)"
+msgstr "Обновить (F5)"
+
+msgid "Search"
+msgstr "Поиск"
+
+#, c-format
+msgid "Properties: %s"
+msgstr "Свойства: %s"

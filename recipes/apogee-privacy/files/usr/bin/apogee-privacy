@@ -1,0 +1,1120 @@
+#!/usr/bin/python3 -I
+"""Apogee privacy: the level, separate measures, home networks. Commands and the reply format are described in HELP. Texts are in English, translations are in locale/."""
+import fcntl, functools, gettext, hashlib, html, ipaddress, json, os, pathlib, re, socket, subprocess, sys, syslog, time
+from typing import NamedTuple
+
+ME, SHARE = "/usr/bin/apogee-privacy", pathlib.Path("/usr/share/apogee/privacy")
+ETC, RUN = pathlib.Path("/etc/apogee/privacy"), pathlib.Path("/run/apogee/privacy")
+UFW, FLATPAK = pathlib.Path("/etc/ufw/ufw.conf"), pathlib.Path("/var/lib/flatpak/overrides/global")
+# While this file exists, names are looked up through the network's own DNS. The second one is written by dns-vpn while the VPN handles names.
+# The third: at home, names are looked up on your own server, Pi-hole or AdGuard Home.
+NETDNS, VPNDNS, OWNDNS = (pathlib.Path("/run/systemd/resolved.conf.d") / f for f in ("90-apogee-net.conf", "95-apogee-vpn.conf", "85-apogee-own.conf"))
+DEAD = RUN / "own-dead"  # your own server is silent: Quad9 answers until a new network or until the server is back
+HOSTS, TRACKERS = pathlib.Path("/var/lib/apogee/privacy/hosts"), SHARE / "trackers"
+QUAD9 = "9.9.9.9", "149.112.112.112", "2620:fe::fe"
+HOME = set(QUAD9[:2])  # what Quad9 must answer when asked for dns.quad9.net
+NOBODY = "192.0.2.1", "2001:db8::1"  # documentation addresses, nobody is there: an answer from them means port 53 is intercepted
+PROVEN = RUN / "dns-proven"  # when the Quad9 certificate last checked out; read by usr/lib/apogee/dns-check
+# The same names as in quiet.nft, matched in full: they are passed on to nft and ufw.
+PHYSICAL = re.compile(r"(?:wl|en|eth)[A-Za-z0-9._-]*")
+TAG = "apogee-privacy"  # marks our own ufw rules
+# For virtual machines and Android this PC is the router: they need an address, DNS and a way out. Docker manages without us.
+VIRTUAL = "virbr+", "waydroid+"
+
+
+JSON = "--json" in sys.argv or not sys.stdout.isatty()
+
+
+def tongue():
+    """Which language to use in replies to windows: same order as the shell (ui/kit/src/lang.cpp). The system language may have changed after
+    login, and programs still have the old LANG. In a terminal LANG decides, and under pkexec the language comes from as_root."""
+    if not JSON or "PKEXEC_UID" in os.environ: return None
+    if os.environ.get("APOGEE_LANG"): return [os.environ["APOGEE_LANG"]]
+    for folder in os.environ.get("XDG_CONFIG_HOME") or pathlib.Path.home() / ".config", "/etc":
+        try: said = dict(re.findall(r"""^(LANG|LC_MESSAGES)=["']?([\w.@-]+)""", pathlib.Path(folder, "locale.conf").read_text(), re.M))
+        except (OSError, ValueError): continue
+        if said: return [said.get("LC_MESSAGES") or said["LANG"]]
+    return None
+
+
+_ = gettext.translation("apogee-privacy", os.environ.get("TEXTDOMAINDIR"), tongue(), fallback=True).gettext
+
+HELP = _("""Apogee privacy: a level, separate measures, home networks.
+
+  apogee-privacy status                    what is on, how it was checked, what it costs
+  apogee-privacy level normal|strict|max   standard, strict, maximum
+  apogee-privacy set MEASURE on|off        override the level for one measure; status prints the names
+  apogee-privacy net status                connected networks: home, public, no answer
+  apogee-privacy net home|away [INTERFACE] answer for a network; without an interface, the one that leads to the internet
+  apogee-privacy net login                 sign-in window of a hotel or café network
+  apogee-privacy allow SERVICE on|off      open at home: steam localsend kdeconnect airplay chromecast
+  apogee-privacy sites [NAME…]             sites the ad and tracker list must not touch; without names, none
+  apogee-privacy server ADDRESS|off        your own DNS at home, such as Pi-hole or AdGuard Home; off means Quad9
+  apogee-privacy undo                      standard level without overrides, home services closed
+  apogee-privacy restore STATE             put things back: STATE is the state field of an earlier reply
+
+With --json and outside a terminal, every command replies in JSON: the same as status, or {"ok": false, "code": …, "error": "phrase"}.
+code: usage (wrong command), cancelled (no password entered), denied (no permission), failed (did not work).""")
+
+
+class Bad(Exception):
+    def __init__(self, code, text):
+        super().__init__(text)
+        self.code = code
+
+
+DENIED = Bad("denied", _("Permission denied: an administrator password and an open session are required"))
+PLAIN = os.environ | {"LC_ALL": "C.UTF-8"}  # output of other programs is parsed, so it is always in English
+
+
+def run(*cmd, wait=20):
+    """Output of a program; an empty string if it failed, took too long or is missing."""
+    try:
+        p = subprocess.run(cmd, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=wait, env=PLAIN)
+        return "" if p.returncode else p.stdout.strip()
+    except (OSError, subprocess.TimeoutExpired):
+        return ""
+
+
+def do(*cmd, text=None):
+    """Makes a change: errors are not lost. The program's own words go to the journal, not to the caller, who may have no privileges:
+    the output can contain pieces of other people's files."""
+    p = subprocess.run(cmd, capture_output=True, text=True, input=text or "", env=PLAIN)
+    if p.returncode:
+        syslog.openlog("apogee-privacy")
+        syslog.syslog(syslog.LOG_ERR, f"{' '.join(cmd)}: {(p.stderr or p.stdout).strip()[-900:]}")
+        raise Bad("failed", _("Failed: {}. Details: journalctl -t apogee-privacy").format(" ".join(cmd[:3])))
+    return p.stdout
+
+
+def load(path):
+    try: return json.loads(path.read_text())
+    except (OSError, ValueError): return {}
+
+
+def save(path, data):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".new")
+    tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n")
+    tmp.replace(path)
+
+
+@functools.cache
+def booted():
+    """True in a live system, where services and the kernel may be touched. arch-chroot shares /run with the host, so checking it alone
+    is not enough: the firewall rules would go to whoever is building the image or repairing someone else's disk."""
+    if not os.path.isdir("/run/systemd/system"): return False
+    try: return os.path.samefile("/", "/proc/1/root")
+    except PermissionError: return True  # an ordinary user may not compare them, but does not change anything either
+
+
+# --- how it was checked. The answer: works (True, False, or None when it cannot be told now) and a phrase
+def prop(name, path, iface, *props):
+    out = run("busctl", "--json=short", "get-property", name, path, iface, *props)
+    return [json.loads(line)["data"] for line in out.splitlines()] or [None] * len(props)
+
+
+def active(unit, *scope):
+    return run("systemctl", *scope, "show", "-p", "ActiveState", "--value", unit) == "active"
+
+
+def conf(name, key):
+    """The value of a systemd setting after all drop-ins."""
+    return ([None] + re.findall(rf"^{key}=(.*)$", run("systemd-analyze", "cat-config", f"systemd/{name}"), re.M))[-1]
+
+
+def sysctl(name):
+    try: return pathlib.Path("/proc/sys", name).read_text().strip()
+    except OSError: return ""
+
+
+def gsetting(schema, key):
+    if not os.environ.get("DBUS_SESSION_BUS_ADDRESS"): return None
+    return run("gsettings", "get", f"org.gnome.desktop.{schema}", key).split(" ")[-1]
+
+
+def seen(value, want, name):
+    """GNOME settings are visible only from the session."""
+    return (None, _("visible only from the session")) if value is None else (value == want, f"{name}: {value or _('no such setting')}")
+
+
+def dns_now():
+    """Whether DNS goes through Quad9, whether it is encrypted only, and a phrase."""
+    if on("tor", state()): return True, True, _("DNS goes through Tor")
+    if VPNDNS.exists(): return True, True, _("DNS is provided by the VPN")
+    if OWNDNS.exists(): return True, True, _("DNS at home: your server {}").format(state()["server"])  # queries do not leave the home
+    if told() == "fake": return False, False, _("The network answers in place of Quad9: it can see site names and replace addresses")
+    if NETDNS.exists(): return False, False, _("Quad9 failed to answer three times in a row, the network's DNS is used")
+    if told() == "plain": return False, False, _("The network blocks encryption: it can see site names and replace Quad9's answers")
+    servers, tls, domains = prop("org.freedesktop.resolve1", "/org/freedesktop/resolve1", "org.freedesktop.resolve1.Manager", "DNSEx", "DNSOverTLS", "Domains")
+    mine = [s for s in servers or [] if s[0] == 0 and s[4] == "dns.quad9.net"]
+    everything = any(d[0] == 0 and d[1] == "." for d in domains or [])
+    text = {"yes": _("systemd-resolved: {} Quad9 addresses, encrypted only"),
+            "opportunistic": _("systemd-resolved: {} Quad9 addresses, encrypted if the network allows it")}.get(tls, _("systemd-resolved: {} Quad9 addresses, not encrypted"))
+    return bool(mine) and everything and tls != "no", tls == "yes", text.format(len(mine))
+
+
+def proof_dns():
+    works, _only, text = dns_now()
+    return works, text
+
+
+def proof_dns_only():
+    works, only, text = dns_now()
+    return works and only, text
+
+
+def proof_ports():
+    live = active("ufw.service") and "ENABLED=yes" in UFW.read_text()
+    return live, _("ufw is running, incoming connections are dropped") if live else _("ufw is off")
+
+
+def proof_quiet():
+    live = active("apogee-quiet.service")
+    return live, _("nftables drops broadcasts on public networks") if live else _("the apogee-quiet service is not running")
+
+
+def proof_mac():
+    wifi = [p.parent.name for p in pathlib.Path("/sys/class/net").glob("*/phy80211")]
+    if not wifi: return None, _("this PC has no Wi-Fi")
+    # the kernel shows the factory address separately only when it differs from the current one
+    links = {l["ifname"]: l for l in json.loads(run("ip", "-j", "link") or "[]")}
+    bare = [w for w in wifi if "permaddr" not in links.get(w, {})]
+    return not bare, _("{}: factory address for now, changes on the next connection").format(bare[0]) if bare else _("{}: not the factory address").format(wifi[0])
+
+
+def proof_file(*paths, note):
+    def check():
+        gone = [p for p in paths if not os.path.exists(p)]
+        return not gone, _("{} is missing").format(gone[0]) if gone else note
+    return check
+
+
+def proof_name():
+    live = "privacy/avahi.conf" in run("systemctl", "show", "-p", "ExecStart", "avahi-daemon.service") or not active("avahi-daemon.service")
+    return live, _("NetworkManager doesn't send the name over Wi-Fi, avahi runs without announcements") if live else _("avahi runs with other settings")
+
+
+def proof_time():
+    signed = [l for l in run("chronyc", "-c", "-n", "authdata").splitlines() if l.split(",")[1:2] == ["NTS"] and l.split(",")[8] != "0"]
+    if not active("chronyd.service"): return False, _("chrony is not running")
+    return bool(signed) or None, _("chrony: servers answering with a signature: {}").format(len(signed)) if signed else _("chrony has no signed answer yet")
+
+
+def proof_nocheck():
+    value, = prop("org.freedesktop.NetworkManager", "/org/freedesktop/NetworkManager", "org.freedesktop.NetworkManager", "ConnectivityCheckEnabled")
+    return value is False, _("NetworkManager doesn't check the network") if value is False else _("NetworkManager still checks the network")
+
+
+def proof_nosearch():
+    live = active("avahi-daemon.service")
+    return not live, _("avahi is running") if live else _("avahi is off")
+
+
+def proof_crash():
+    value = conf("coredump.conf", "Storage")
+    return value == "none", f"systemd-coredump: Storage={value}"
+
+
+def proof_journal(want):
+    def check():
+        value = conf("journald.conf", "MaxRetentionSec")
+        return value in want, f"systemd-journald: MaxRetentionSec={value}"
+    return check
+
+
+def proof_thumbs():
+    if not os.environ.get("XDG_RUNTIME_DIR"): return None, _("visible only from the session")
+    live = active("systemd-tmpfiles-clean.timer", "--user")
+    return live or None, _("systemd-tmpfiles cleans up once a day") if live else _("cleanup starts after the next sign-in")
+
+
+def proof_flatpak():
+    if not (FLATPAK.exists() and "!~/.ssh" in FLATPAK.read_text()): return False, _("no block in {}").format(FLATPAK)
+    own = any(pathlib.Path.home().glob(".local/share/flatpak/app/*"))  # the store installs apps for everyone, per-user apps are only installed by hand
+    return True, _("the system-wide Flatpak block is in place, but it doesn't cover apps installed with --user") if own else _("the system-wide Flatpak block is in place")
+
+
+def proof_telemetry():
+    if not os.environ.get("XDG_RUNTIME_DIR"): return None, _("visible only from the session")
+    live = "DO_NOT_TRACK=1" in run("systemctl", "--user", "show-environment")
+    return live, _("session apps receive DO_NOT_TRACK=1") if live else _("takes effect after the next sign-in")
+
+
+def proof_kernel():
+    values = sysctl("kernel/kptr_restrict"), sysctl("kernel/kexec_load_disabled")
+    return values[0] in ("1", "2") and values[1] == "1", "sysctl: kptr_restrict={}, kexec_load_disabled={}".format(*values)
+
+
+def proof_ipv6():
+    value = sysctl("net/ipv6/conf/default/use_tempaddr")
+    return (None, _("IPv6 is disabled in the kernel")) if not value else (value == "2", f"sysctl: use_tempaddr={value}")
+
+
+def proof_unit(unit, yes, no):
+    def check():
+        live = active(unit)
+        return live, yes if live else no
+    return check
+
+
+def proof_tor():
+    if not active("apogee-tor-net.service"): return False, _("the firewall rules are not loaded")
+    if not active("apogee-tor.service"): return False, _("Tor is not running, so the network is closed")
+    found = run("resolvectl", "--no-ask-password", "--cache=no", "query", "torproject.org", wait=6)
+    return bool(found) or None, _("Tor is connected and answers") if found else _("Tor is still connecting")
+
+
+def proof_vpn():
+    if not active("apogee-only-vpn.service"): return False, _("the firewall rules are not loaded")
+    way = next((r["dev"] for r in json.loads(run("ip", "-j", "route", "get", "9.9.9.9") or "[]") if "dev" in r), "")
+    return True, _("no VPN now, the network is closed") if not way or PHYSICAL.fullmatch(way) else _("the internet goes through {}").format(way)
+
+
+def proof_camera():
+    left = os.path.exists("/sys/module/uvcvideo")
+    return not left, _("the camera driver is still loaded") if left else _("the camera driver is not loaded")
+
+
+def proof_mic():
+    if not os.environ.get("XDG_RUNTIME_DIR"): return None, _("visible only from the session")
+    try: nodes = [n["info"]["props"] for n in json.loads(run("pw-dump") or "[]") if n.get("type") == "PipeWire:Interface:Node"]
+    except (KeyError, TypeError, ValueError): nodes = []
+    if not nodes: return None, _("PipeWire doesn't answer")
+    left = [n.get("node.description", "") for n in nodes if n.get("media.class") == "Audio/Source" and n.get("device.api") in ("alsa", "bluez5")]
+    return not left, _("{} is still available").format(left[0]) if left else _("apps see no microphones")
+
+
+def proof_trackers():
+    # The first name in the list the user has not allowed: it must not resolve.
+    try:
+        with HOSTS.open() as f: name = next((l.split()[1] for l in f if l.startswith("0.0.0.0 ")), "")
+    except OSError: return False, _("{} is missing").format(HOSTS)
+    if not name: return False, _("the list is empty")
+    found = run("resolvectl", "--no-ask-password", "query", name, wait=6)
+    return not found, _("{} still opens").format(name) if found else _("checked on {}: blocked").format(name)
+
+
+# --- what a measure does besides its files
+def act_units(*units):
+    """The measure is a set of services: enable and start them, or stop and disable."""
+    def act(live):
+        do("systemctl", "enable" if live else "disable", *["--now"] * booted(), *(units if live else reversed(units)))
+    return act
+
+
+def act_trackers(live):
+    if live: do("/usr/lib/apogee/hosts-join")
+    do("systemctl", "enable" if live else "disable", *["--now"] * booted(), "apogee-hosts.path")
+    if booted(): do("systemctl", "restart", "systemd-resolved.service")  # it reads the table at startup
+    if not live: HOSTS.unlink(missing_ok=True)
+
+
+def act_camera(live):
+    if not booted(): return
+    if not live: return do("udevadm", "trigger", "--subsystem-match=usb", "--action=add")  # the camera asks for its driver by itself
+    if os.path.exists("/sys/module/uvcvideo") and not run("modprobe", "-r", "-v", "uvcvideo"):
+        raise Bad("failed", _("An app is using the camera now. Close it and try again"))
+
+
+def act_mic(_live):
+    if not booted(): return
+    for home in pathlib.Path("/run/user").glob("[1-9]*"):  # every user has their own sound
+        run("systemctl", "--user", "-M", f"{home.name}@.host", "try-restart", "wireplumber.service")
+
+
+def act_journal_ram(live):
+    """The old journal is removed from the disk: otherwise the measure would promise something untrue."""
+    if not live or not booted(): return
+    import shutil
+    do("systemctl", "restart", "systemd-journald.service")
+    for old in pathlib.Path("/var/log/journal").glob("*"): shutil.rmtree(old, ignore_errors=True)
+
+
+def act_ports(live):
+    text = UFW.read_text()
+    if "IPT_SYSCTL=" not in text:  # Latin letters only: ufw crashes on others and stops responding
+        text = text.rstrip() + "\n\n# Apogee: systemd sets sysctl. The strict rp_filter of ufw breaks VPN and two networks at once.\nIPT_SYSCTL=\n"
+    if not booted(): text = re.sub(r"^ENABLED=.*$", f"ENABLED={'yes' if live else 'no'}", text, flags=re.M)
+    UFW.write_text(text)
+    if booted():
+        do("ufw", *["--force"] * live, "enable" if live else "disable")
+        if live: do("systemctl", "enable", "--now", "ufw.service")
+
+
+def act_quiet(live):
+    do("systemctl", "enable" if live else "disable", *["--now"] * booted(), "apogee-quiet.service")
+
+
+def act_time(_live):
+    do("systemctl", "enable", *["--now"] * booted(), "chronyd.service")  # the clock is synced even without signatures
+
+
+def act_nosearch(live):
+    units = "avahi-daemon.service", "avahi-daemon.socket"
+    if live: return do("systemctl", "mask", *["--now"] * booted(), *units)
+    do("systemctl", "unmask", *units)
+    do("systemctl", "enable", *["--now"] * booted(), units[0])
+
+
+KEYS = [".ssh", ".gnupg", ".password-store", ".local/share/keyrings", ".config/net.imput.helium", ".mozilla", ".aws", ".kube"]
+
+
+def flatpak_rules(ours, live):
+    """Adds or removes our own rules in the system-wide Flatpak override. Other lines stay."""
+    import configparser
+    file = configparser.RawConfigParser(delimiters=["="])
+    file.optionxform = str
+    file.read(FLATPAK)
+    rest = [f for f in file.get("Context", "filesystems", fallback="").split(";") if f and f not in ours]
+    want = rest + ours * live
+    if not file.has_section("Context"): file.add_section("Context")
+    file.remove_option("Context", "filesystems")
+    if want: file.set("Context", "filesystems", ";".join(want) + ";")
+    if not file.items("Context"): file.remove_section("Context")
+    if not file.sections(): return FLATPAK.unlink(missing_ok=True)
+    FLATPAK.parent.mkdir(parents=True, exist_ok=True)
+    with FLATPAK.open("w") as f: file.write(f, space_around_delimiters=False)
+
+
+def act_flatpak(live):
+    flatpak_rules(["!~/" + d for d in KEYS], live)
+
+
+def act_flatpak_home(live):
+    flatpak_rules(["!home", "!host"], live)
+
+
+def act_kernel(live):
+    if booted():
+        # Name: with the measure, without it (as in Arch).
+        for name, (yes, no) in {"kernel.kptr_restrict": (1, 0), "net.core.bpf_jit_harden": (1, 0), "dev.tty.ldisc_autoload": (0, 1), "fs.protected_fifos": (2, 1), "fs.protected_regular": (2, 1)}.items():
+            do("sysctl", "-q", f"{name}={yes if live else no}")
+        if live: do("sysctl", "-q", "kernel.kexec_load_disabled=1")  # only a reboot turns it back
+
+
+def act_ipv6(live):
+    if booted() and sysctl("net/ipv6/conf/all/use_tempaddr"):
+        do("sysctl", "-q", *(f"net.ipv6.conf.{c}.use_tempaddr={2 * live}" for c in ("all", "default")))
+
+
+class Measure(NamedTuple):
+    group: str
+    level: int            # the level that turns it on; 0 means only by hand
+    title: str
+    cost: str
+    proof: callable
+    base: str = ""        # does not work without this measure
+    closed: tuple = ()    # what closes the file from /usr when the measure is off
+    act: callable = None
+
+
+GROUPS = {"anon": _("Anonymity"), "sensors": _("Camera and microphone"), "net": _("Network"), "disk": _("Data on disk"), "apps": _("Apps")}
+LEVELS = {
+    "normal": (_("Standard"), _("Games, calls, shopping and home printing work without limits")),
+    "strict": (_("Strict"), _("Ads and trackers are blocked in every app, DNS is encrypted only. Signing in to a hotel network takes a button, and again after a restart")),
+    "max": (_("Maximum"), _("A new MAC address on every connection, sites over HTTPS only, Flatpak apps see only the files you open. Printers by address, thumbnails off")),
+}
+NM, SD, FF = "/etc/NetworkManager/conf.d", "/etc/systemd", "/etc/firefox/defaults/pref"
+M = {
+    "tor": Measure("anon", 0, _("All traffic through Tor"),
+        _("Sites don't see your address, your provider sees only Tor. Sites open much slower, games and calls don't work. Sites you sign in to still know it's you"),
+        proof_tor, act=act_units("apogee-tor-net.service", "apogee-tor.service")),
+    "vpn-only": Measure("anon", 0, _("Internet only through a VPN"),
+        _("If the VPN drops, the internet stops until it's back. Sign in to a hotel network before you turn this on"), proof_vpn, act=act_units("apogee-only-vpn.service")),
+    "camera": Measure("sensors", 0, _("Turn the camera off for all apps"),
+        _("Video calls go without your picture"), proof_camera, act=act_camera),
+    "mic": Measure("sensors", 0, _("Turn microphones off for all apps"),
+        _("Nobody hears you in games and calls, including through a headset. Sound breaks off for a second when you switch"), proof_mic, act=act_mic),
+
+    "dns": Measure("net", 1, _("DNS through Quad9"),
+        _("The sites you visit are seen by Quad9, not your provider. If the network blocks encryption, requests go out unencrypted and you get a notification"), proof_dns, closed=(f"{SD}/resolved.conf.d/30-apogee-dns.conf",)),
+    "dns-only": Measure("net", 2, _("Encrypted DNS only"),
+        _("If the network blocks encryption, sites don't open for about 15 seconds, then the network's DNS is used and you get a notification"), proof_dns_only, "dns"),
+    "dns-hard": Measure("net", 0, _("Never use the network's DNS"),
+        _("If Quad9 is unavailable or the PC clock is wrong, sites don't open"), proof_dns, "dns"),
+    "trackers": Measure("net", 2, _("Block ads and trackers in all apps"),
+        _("Now and then a site or a link from an email doesn't open. Add it to the exceptions"), proof_trackers, act=act_trackers),
+    "ports": Measure("net", 1, _("Block incoming connections"),
+        _("LocalSend, your phone, Steam streaming and game transfer are allowed separately and only on the home network"), proof_ports, act=act_ports),
+    "quiet": Measure("net", 1, _("Hide the PC on public networks"),
+        _("Your phone, speakers and other PCs with Steam are not found there, and games don't open a port on the router"), proof_quiet, act=act_quiet),
+    "mac": Measure("net", 1, _("Separate MAC address for each Wi-Fi network"),
+        _("IP reservations and MAC filters on the router need to be set up again"), proof_mac, closed=(f"{NM}/30-apogee-mac.conf",)),
+    "mac-boot": Measure("net", 2, _("New Wi-Fi MAC address after a restart"),
+        _("You need to sign in to hotel and café networks again"), proof_file(f"{NM}/60-apogee-mac-boot.conf", note=_("NetworkManager changes the address when it connects after a restart")), "mac"),
+    "mac-each": Measure("net", 3, _("New Wi-Fi MAC address on every connection"),
+        _("You need to sign in to a hotel network after every dropped connection"), proof_file(f"{NM}/61-apogee-mac-each.conf", note=_("NetworkManager changes the address on the next connection")), "mac"),
+    "name": Measure("net", 1, _("Hide the PC name on Wi-Fi"),
+        _("The router lists a device without a name, and the PC can't be found by name"), proof_name,
+        closed=(f"{NM}/30-apogee-name.conf", f"{SD}/system/avahi-daemon.service.d/30-apogee-name.conf")),
+    "name-cable": Measure("net", 2, _("Hide the PC name on wired networks"),
+        _("The router doesn't show the name of a PC connected by cable"), proof_file(f"{NM}/60-apogee-name-cable.conf", note=_("NetworkManager doesn't send the name over cable")), "name"),
+    "ipv6": Measure("net", 1, _("Temporary IPv6 addresses"),
+        _("No effect on everyday use"), proof_ipv6, closed=(f"{NM}/30-apogee-ipv6.conf", "/etc/sysctl.d/60-apogee-ipv6.conf"), act=act_ipv6),
+    "time": Measure("net", 1, _("Secure time sync (NTS)"),
+        _("If port 4460 is closed, the time is requested without protection"), proof_time, closed=(f"{SD}/system/chronyd.service.d/30-apogee-time.conf",), act=act_time),
+    "time-only": Measure("net", 2, _("Secure time sync only"),
+        _("If port 4460 is closed, the time is not synced"), proof_time, "time"),
+    "nocheck": Measure("net", 2, _("Turn off the internet connection check"),
+        _("The sign-in page of a public network doesn't open by itself. Open it with “Public network sign-in” in the Network section"), proof_nocheck),
+    "nosearch": Measure("net", 3, _("Turn off device discovery on the network"),
+        _("Network printers are added by address, AirPlay speakers are not found"), proof_nosearch, act=act_nosearch),
+
+    "crash": Measure("disk", 1, _("Don't save memory dumps"),
+        _("Without a dump, the developer may not find why an app crashed"), proof_crash, closed=(f"{SD}/coredump.conf.d/30-apogee-crash.conf",)),
+    "journal": Measure("disk", 1, _("Keep the system log for a month"),
+        _("The cause of older failures can't be found"), proof_journal(("1month", "1week")), closed=(f"{SD}/journald.conf.d/30-apogee-journal.conf",)),
+    "journal-week": Measure("disk", 2, _("Keep the system log for a week"),
+        _("The cause of failures older than a week can't be found"), proof_journal(("1week",)), "journal"),
+    "journal-ram": Measure("disk", 3, _("Keep the system log only in memory"),
+        _("The saved log is deleted. After a restart, the cause of a failure can't be found"), lambda: (conf("journald.conf", "Storage") == "volatile", f"systemd-journald: Storage={conf('journald.conf', 'Storage')}"), "journal", act=act_journal_ram),
+    "recent": Measure("disk", 1, _("Clear recent files after a month"),
+        _("No effect on everyday use"), lambda: seen(gsetting("privacy", "recent-files-max-age"), "30", _("days in the recent list"))),
+    "recent-off": Measure("disk", 2, _("Don't save recent files"),
+        _("The recent list is empty when you open a file"), lambda: seen(gsetting("privacy", "remember-recent-files"), "false", _("remember recent files"))),
+    "thumbs": Measure("disk", 1, _("Clear thumbnails after a month"),
+        _("Thumbnails in folders you haven't opened for a while are created again"), proof_thumbs, closed=("/usr/local/share/user-tmpfiles.d/apogee-thumbs.conf",)),
+    "thumbs-off": Measure("disk", 3, _("Turn off thumbnails"),
+        _("Icons are shown instead of photo and video thumbnails"), lambda: seen(gsetting("thumbnailers", "disable-all"), "true", _("thumbnails are off"))),
+
+    "flatpak": Measure("apps", 1, _("Hide keys and passwords from Flatpak apps"),
+        _("A code editor from Flatpak needs separate access to SSH keys"), proof_flatpak, act=act_flatpak),
+    "flatpak-home": Measure("apps", 3, _("Flatpak apps see only the files you open"),
+        _("Players, editors and launchers don't find their folders until you give access"),
+        lambda: ("!home" in (FLATPAK.read_text() if FLATPAK.exists() else ""), str(FLATPAK)), act=act_flatpak_home),
+    "leaks": Measure("apps", 1, _("Hide local addresses from sites (WebRTC)"),
+        _("No effect on everyday use"), proof_file(f"{FF}/apogee-leaks.js", note=_("the Firefox and Helium settings are in place"))),
+    "suggest": Measure("apps", 2, _("The browser sends nothing before you press Enter"),
+        _("No search suggestions, and sites open a little slower"), proof_file(f"{FF}/apogee-suggest.js", note=_("the Firefox and Helium settings are in place"))),
+    "asks": Measure("apps", 2, _("Sites can't ask for your location, sensors or USB devices"),
+        _("Maps don't find you by themselves, and a keyboard can't be set up on its maker's site through WebUSB"), proof_file(f"{FF}/apogee-asks.js", note=_("the Firefox and Helium settings are in place"))),
+    "telemetry": Measure("apps", 1, _("Turn off telemetry in Firefox and developer tools"),
+        _("Other apps may ignore this request"), proof_telemetry, closed=("/etc/environment.d/30-apogee-telemetry.conf",)),
+    "kernel": Measure("apps", 1, _("Kernel protection"),
+        _("Kernel addresses are hidden, and the kernel can't be replaced without a restart: kexec and kdump don't work"), proof_kernel, closed=("/etc/sysctl.d/60-apogee-kernel.conf",), act=act_kernel),
+    "https": Measure("apps", 3, _("HTTPS only in the browser"),
+        _("Old sites and the router page open after a warning"), proof_file(f"{FF}/apogee-https.js", note=_("the Firefox and Helium settings are in place"))),
+    "fingerprint": Measure("apps", 3, _("Look the same as other people in Firefox"),
+        _("Sites see UTC time and a light theme, and ask you to prove you're not a robot more often"), proof_file(f"{FF}/apogee-fingerprint.js", note=_("the Firefox setting is in place"))),
+    "usb-lock": Measure("apps", 3, _("Ignore new USB devices while the screen is locked"),
+        _("A flash drive or a new keyboard connects after you unlock. The old keyboard comes back only in the same port"),
+        proof_unit("apogee-usb-lock.service", _("waiting for the screen to lock"), _("the apogee-usb-lock service is not running")), act=act_units("apogee-usb-lock.service")),
+    "wipe": Measure("apps", 0, _("The browser forgets everything when it closes"),
+        _("You sign in to every site again, and the history is empty"), proof_file(f"{FF}/apogee-wipe.js", note=_("the Firefox and Helium settings are in place"))),
+    "bluetooth": Measure("apps", 0, _("Turn Bluetooth off at startup"),
+        _("A wireless keyboard doesn't work while Bluetooth is off, including on the sign-in screen"),
+        proof_file(f"{SD}/system/bluetooth.service.d/60-apogee-bluetooth.conf", note=_("takes effect from the next startup"))),
+    "ech": Measure("apps", 0, _("Encrypt site names in Helium (ECH)"),
+        _("If the network blocks ECH, sites behind Cloudflare don't open"), proof_file("/etc/chromium/policies/managed/60-apogee-ech.json", note=_("the Helium rule is in place"))),
+    "webrtc": Measure("apps", 0, _("WebRTC in Helium only through a proxy"),
+        _("Without a proxy, calls in the browser don't work"), proof_file("/etc/chromium/policies/managed/60-apogee-webrtc.json", note=_("the Helium rule is in place"))),
+}
+ALLOW = {
+    "steam": (_("Steam: stream and transfer games to other devices"), ("Apogee-SteamRemotePlay", "Apogee-SteamTransfer")),
+    "localsend": (_("LocalSend: receive files"), ("Apogee-LocalSend",)),
+    "kdeconnect": (_("KDE Connect: phone link"), ("Apogee-KDEConnect",)),
+    "airplay": (_("Sound to AirPlay speakers"), ("Apogee-AirPlay",)),
+    "chromecast": (_("Video from VLC to Chromecast"), ("Apogee-VLCCast",)),
+}
+
+
+# --- state
+def state(s=None):
+    """The saved state or the given one, without unknown words."""
+    s = load(ETC / "state.json") if s is None else s
+    return {"level": s.get("level") if s.get("level") in LEVELS else "normal", "set": {k: bool(v) for k, v in s.get("set", {}).items() if k in M},
+            "allow": [a for a in s.get("allow", []) if a in ALLOW], "sites": [n for n in s.get("sites", []) if SITE.fullmatch(str(n))],
+            "server": s.get("server") if address(s.get("server")) else ""}
+
+
+# Measures that existed before the program started recording them.
+OLD = "dns dns-only dns-hard ports quiet mac mac-boot mac-each name name-cable ipv6 time time-only nocheck nosearch crash journal journal-week recent recent-off thumbs thumbs-off flatpak telemetry kernel https bluetooth ech webrtc".split()
+SITE = re.compile(r"(?=.{4,253}$)([a-z0-9_]([a-z0-9_-]{0,61}[a-z0-9_])?\.)+[a-z0-9-]{2,63}")
+
+
+def address(text):
+    """The address of your own DNS server: 192.168.1.5, 127.0.0.1:5335 or [fd00::1]:53. Only on the local network: beyond it the queries would travel unencrypted."""
+    m = re.fullmatch(r"\[([0-9a-fA-F:]+)\](?::(\d{1,5}))?|([0-9.]+)(?::(\d{1,5}))?|([0-9a-fA-F:]+)", str(text or ""))
+    if not m: return None
+    try: ip = ipaddress.ip_address(m[1] or m[3] or m[5])
+    except ValueError: return None
+    port = int(m[2] or m[4] or 53)
+    return (ip, port) if (ip.is_private or ip.is_loopback) and not ip.is_unspecified and 0 < port < 65536 else None
+
+
+def by_level(key, s):
+    return 0 < M[key].level <= list(LEVELS).index(s["level"]) + 1
+
+
+def on(key, s):
+    if M[key].base and not on(M[key].base, s): return False
+    return s["set"].get(key, by_level(key, s))
+
+
+def files(key):
+    """The measure's links: the path, its target when on, its target when off."""
+    root = SHARE / "on" / key
+    yield from (("/" + str(f.relative_to(root)), str(f), None) for f in root.rglob("*") if f.is_file())
+    # An empty file closes it, not /dev/null: with such a link in conf.d NetworkManager does not start at all.
+    yield from ((f, None, str(SHARE / "off")) for f in M[key].closed)
+
+
+def apply(new, old=None, fix=()):
+    """Puts the measures in place. Leaves other people's files alone. Without old it sorts out everything, as after installation.
+    fix lists the measures being turned on right now: if something else turned them off, they start working again."""
+    touched = []
+    for key in M:
+        for path, live, dead in files(key):
+            want, have = live if on(key, new) else dead, os.readlink(path) if os.path.islink(path) else None
+            if want == have or (os.path.lexists(path) and not (have or "").startswith(str(SHARE))): continue
+            if have: os.unlink(path)
+            if want:
+                os.makedirs(os.path.dirname(path), exist_ok=True)
+                os.symlink(want, path)
+            touched.append(path)
+    hit = lambda part: old is None or any(part in p for p in touched)
+    if booted() and hit("/systemd/system/"): do("systemctl", "daemon-reload")
+    for key in M:
+        if M[key].act and (old is None or on(key, old) != on(key, new) or key in fix and on(key, new) and M[key].proof()[0] is False): M[key].act(on(key, new))
+    if hit("/dconf/"): do("dconf", "update")
+    if not booted(): return
+    if hit("/resolved.conf.d/"): do("systemctl", "reload-or-restart", "systemd-resolved.service")
+    if hit("/journald.conf.d/"): do("systemctl", "reload-or-restart", "systemd-journald.service")
+    if hit("/coredump.conf.d/"): do("systemctl", "try-reload-or-restart", "systemd-coredumpd.service")  # it reads the setting only at startup
+    if hit("/chronyd.service.d/"): do("systemctl", "try-restart", "chronyd.service")
+    if hit("/avahi-daemon.service.d/"): do("systemctl", "try-restart", "avahi-daemon.service")
+    if hit("/NetworkManager/") and active("NetworkManager.service"):
+        do("NetworkManager", "--print-config")  # with a file it cannot parse, there would be no network after a reboot
+        do("nmcli", "general", "reload", "conf")
+
+
+def setup():
+    """After installation: everything in place, services running. In an image or the installer the first boot starts the services."""
+    apply(state())
+    save(ETC / "state.json", state() | {"known": list(M)})
+    if booted(): do("systemctl", "start", "apogee-dns-check.timer", "apogee-dns-vpn.path")
+    sync_net()
+
+
+def refresh():
+    """After an update: only new and leftover files. What the user changed outside this program stays as is."""
+    apply(state(), state())
+    was = load(ETC / "state.json").get("known", OLD)
+    for key in M:  # the measure arrived with this update and the current level already includes it
+        if key not in was and M[key].act and on(key, state()): M[key].act(True)
+    save(ETC / "state.json", state() | {"known": list(M)})
+
+
+def remove():
+    """Before the package is removed: clean our files out of /etc and let go of the firewall. apogee-privacy.install brings the Arch services back."""
+    for path in (path for key in M for path, *_ in files(key)):
+        if os.path.islink(path) and os.readlink(path).startswith(str(SHARE)): os.unlink(path)
+    if booted():
+        ufw_rules(set())
+        for f in NETDNS, VPNDNS, OWNDNS: f.unlink(missing_ok=True)
+    for key in M:  # time and journal stay as they are: apogee-privacy.install brings them back
+        if M[key].act and key not in ("time", "journal-ram") and (key in OLD or on(key, state())): M[key].act(False)
+
+
+def change(edit, fix=()):
+    """Changes the state: first do it, then save it. All under a lock: network events can arrive at any moment."""
+    old, new = state(), state()
+    edit(new)
+    new["set"] = {k: v for k, v in new["set"].items() if v != by_level(k, new)}  # matches the level, so it is no longer an override
+    try: apply(new, old, fix)
+    except Bad:
+        apply(old, new)
+        raise
+    save(ETC / "state.json", new | {"known": list(M)})
+    if new["sites"] != old["sites"]:
+        (ETC / "sites").write_text("".join(n + "\n" for n in new["sites"]))
+        if on("trackers", new):
+            do("/usr/lib/apogee/hosts-join")
+            if booted(): do("systemctl", "reload", "systemd-resolved.service")
+    if new["server"] != old["server"]: DEAD.unlink(missing_ok=True)
+    nets.cache_clear()
+    sync_net()
+    if on("dns-only", new) and not on("dns-only", old): run("systemctl", "--no-block", "start", "apogee-dns-check.service")
+    if booted() and (not on("dns", new) or on("tor", new)): net_dns(False)
+
+
+# --- networks
+def router(dev):
+    """The router's MAC. It shows that the same wired profile is now in another place."""
+    for v in "-4", "-6":
+        gate = next((r["gateway"] for r in json.loads(run("ip", "-j", v, "route", "show", "default", "dev", dev) or "[]") if "gateway" in r), None)
+        if gate: break
+    else: return ""
+    for i in range(20):
+        near = json.loads(run("ip", "-j", "neigh", "show", "to", gate, "dev", dev) or "[]")
+        if near and near[0].get("lladdr"): return near[0]["lladdr"]
+        if i == 0:  # an empty packet to the router makes the kernel look up its address
+            try: socket.socket(socket.AF_INET6 if v == "-6" else socket.AF_INET, socket.SOCK_DGRAM).sendto(b"", (gate, 9) if v == "-4" else (gate, 9, 0, socket.if_nametoindex(dev)))
+            except OSError: pass
+        time.sleep(0.1)
+    return ""
+
+
+def mark(uuid, mac):
+    """The name an answer is stored under. It is a hash: a list of router addresses would show where the user has been."""
+    return hashlib.sha256(f"{uuid} {mac}".encode()).hexdigest()[:20]
+
+
+@functools.cache
+def nets():
+    """Connected wired and Wi-Fi networks. VPNs, modems, bridges and containers are not included and not touched.
+    place: home, away, unknown or inner, where this PC shares the internet itself and there is nothing to ask."""
+    out, answers = [], {k: v for k, v in load(ETC / "nets.json").items() if v in ("home", "away")}
+    # Anyone can name a connection anything, even with a line break. It is not requested here: a second line would pass for another network.
+    for line in run("nmcli", "-t", "-f", "STATE,DEVICE,UUID,TYPE", "connection", "show", "--active").splitlines():
+        stage, dev, uuid, kind = (line.split(":") + [""] * 4)[:4]
+        if stage != "activated" or kind not in ("802-3-ethernet", "802-11-wireless") or not PHYSICAL.fullmatch(dev): continue
+        here, wifi = mark(uuid, router(dev)), kind == "802-11-wireless"
+        # “away” is stored for a whole Wi-Fi network: a large one has many routers, and asking about each is pointless
+        place = answers.get(here) or ("away" if answers.get(mark(uuid, "")) == "away" else "unknown")
+        *name, method = [""] + run("nmcli", "-e", "no", "-g", "connection.id,ipv4.method", "connection", "show", uuid).splitlines()  # the last line is always the method
+        if method == "shared": place = "inner"
+        out.append({"iface": dev, "kind": "wifi" if wifi else "cable", "name": " ".join(" ".join(name).split())[:64] if wifi else _("Cable"), "place": place, "mark": here, "uuid": uuid})
+    return out
+
+
+def main_net(dev=None):
+    dev = dev or next((r["dev"] for r in json.loads(run("ip", "-j", "route", "show", "default") or "[]") if PHYSICAL.fullmatch(r["dev"])), None)
+    found = [n for n in nets() if n["iface"] == dev] or [n for n in nets() if not dev]
+    if not found: raise Bad("failed", _("{} is not connected now").format(dev) if dev else _("No network connection"))
+    return found[0]
+
+
+def answer(place, dev):
+    net, answers = main_net(dev), load(ETC / "nets.json")
+    answers[mark(net["uuid"], "") if place == "away" and net["kind"] == "wifi" else net["mark"]] = place
+    if place == "away": answers.pop(net["mark"], None) if net["kind"] == "wifi" else None
+    save(ETC / "nets.json", answers)
+    nets.cache_clear()
+    sync_net()
+
+
+def sync_net():
+    """Rules for the networks connected now. Recalculates everything from scratch, so it can be called at any time."""
+    if not booted(): return
+    now, s = nets(), state()
+    home, inner = [n for n in now if n["place"] == "home"], [n["iface"] for n in now if n["place"] == "inner"]
+    names = ", ".join(f'"{i}"' for i in [n["iface"] for n in home] + inner)
+    for unit, table in ("apogee-quiet", "apogee"), ("apogee-tor-net", "apogee_tor"), ("apogee-only-vpn", "apogee_vpn"):
+        if active(f"{unit}.service"): do("nft", "-f", "-", text=f"flush set inet {table} home\n" + (f"add element inet {table} home {{ {names} }}\n" if names else ""))
+    own_dns(bool(home), s)
+    for n in now:
+        # A domain from a public network has no effect: an access point with the domain “com” would get all .com queries on its own DNS.
+        given = re.findall(r"^\S+: *([A-Za-z0-9_][A-Za-z0-9_.-]*)$", run("nmcli", "-f", "IP4.DOMAIN,IP6.DOMAIN", "device", "show", n["iface"]), re.M) if n["place"] == "home" else []
+        have = run("resolvectl", "--no-ask-password", "domain", n["iface"]).partition(":")[2].split()
+        if have != given: run("resolvectl", "--no-ask-password", "domain", n["iface"], *given or [""])
+    want = {rule for i in (*VIRTUAL, *inner) for rule in (f"allow in on {i} to any app Apogee-Inner", f"route allow in on {i}")}
+    for n in home:
+        lan = [r["dst"] for r in json.loads(run("ip", "-j", "-4", "route", "show", "dev", n["iface"], "proto", "kernel", "scope", "link") or "[]")]
+        want |= {f"allow in on {n['iface']} from {src} to any app {app}" for src in (*lan, "fe80::/10") for a in s["allow"] for app in ALLOW[a][1]}
+    ufw_rules(want)
+    tell("nets", json.dumps([[n["iface"], n["mark"], n["place"]] for n in now]))
+
+
+def own_dns(home, s):
+    """At home, names are looked up on your own server; on a public network it is not there. A server on this PC works everywhere."""
+    there = address(s["server"])
+    want = f"[Resolve]\nDNS=\nDNS={s['server']}\nDomains=~.\nDNSOverTLS=no\n" if there and (home or there[0].is_loopback) and on("dns", s) and not on("tor", s) and not DEAD.exists() else ""
+    if (OWNDNS.read_text() if OWNDNS.exists() else "") == want: return
+    if want:
+        OWNDNS.parent.mkdir(parents=True, exist_ok=True)
+        OWNDNS.write_text(want)
+        NETDNS.unlink(missing_ok=True)
+    else: OWNDNS.unlink()
+    do("systemctl", "reload-or-restart", "systemd-resolved.service")
+
+
+def ufw_rules(want):
+    """Brings our ufw rules in line with the list, leaves others alone. ufw takes long to start, so the last list is kept in /run."""
+    last, text = pathlib.Path("/run/apogee/privacy.ufw"), "\n".join(sorted(want))
+    if last.exists() and last.read_text() == text: return
+    have = set(re.findall(rf"^ufw (.*) comment '{TAG}'$", do("ufw", "show", "added"), re.M))
+    for rule in [*(have - want), *(want - have)]:
+        route, words = rule.startswith("route "), rule.removeprefix("route ").split()
+        do("ufw", *["route"] * route, *["delete"] * (rule in have), *words, *["comment", TAG] * (rule in want))
+    last.write_text(text)
+
+
+def tell(name, text):
+    """News for the session: apogee-privacy.path notices changes in this directory."""
+    RUN.mkdir(parents=True, exist_ok=True)
+    file = RUN / name
+    if (file.read_text() if file.exists() else "") != text:
+        file.write_text(text) if text else file.unlink()
+
+
+def event(dev, what):
+    """Called by NetworkManager: /usr/lib/NetworkManager/dispatcher.d/50-apogee-privacy."""
+    if what not in ("up", "down", "reapply", "dhcp4-change", "dns-change"): return
+    fresh = what in ("up", "down") and PHYSICAL.fullmatch(dev)
+    if fresh:  # a new network, a new attempt
+        net_dns(False)
+        PROVEN.unlink(missing_ok=True)
+        DEAD.unlink(missing_ok=True)
+    sync_net()
+    if fresh and what == "up": run("systemctl", "--no-block", "start", "apogee-dns-check.service")
+
+
+# --- Quad9 is silent, or something else answers for it
+def heard(data, ask):
+    """The addresses in a DNS answer. None: this is not an answer to our question."""
+    if len(data) < len(ask) or data[:2] != ask[:2] or not data[2] & 0x80 or data[4:6] != b"\0\1" or data[12:len(ask)].lower() != ask[12:].lower(): return None
+    if data[3] & 15: return set()  # refused
+    out, at = set(), len(ask)
+    try:
+        for _i in range(int.from_bytes(data[6:8], "big")):
+            while data[at] and data[at] < 0xc0: at += data[at] + 1
+            at += 2 if data[at] else 1
+            kind, size = data[at:at + 4], int.from_bytes(data[at + 8:at + 10], "big")
+            if kind == b"\0\1\0\1" and size == 4: out.add(socket.inet_ntoa(data[at + 10:at + 14]))
+            at += 10 + size
+    except (IndexError, OSError): return None
+    return out
+
+
+def question():
+    return os.urandom(2) + b"\1\0\0\1\0\0\0\0\0\0\3dns\5quad9\3net\0\0\1\0\1"
+
+
+def plain(ip, port=53):
+    """The addresses of dns.quad9.net over unencrypted DNS. None: silence."""
+    ask, end = question(), time.monotonic() + 3
+    try:
+        with socket.socket(socket.AF_INET6 if ":" in ip else socket.AF_INET, socket.SOCK_DGRAM) as s:
+            s.connect((ip, port))
+            s.send(ask)
+            while (left := end - time.monotonic()) > 0:
+                s.settimeout(left)
+                if (got := heard(s.recv(4096), ask)) is not None: return got
+    except OSError: pass
+    return None
+
+
+def quad9(ip):
+    """Who answers on the encrypted port: quad9, fake (someone else's certificate), clock (the certificate cannot be checked, the clock is wrong) or empty."""
+    import ssl
+    ask = question()
+    try:
+        with socket.create_connection((ip, 853), 3) as raw, ssl.create_default_context().wrap_socket(raw, server_hostname="dns.quad9.net") as s, s.makefile("rb") as f:
+            s.sendall(len(ask).to_bytes(2, "big") + ask)
+            return "quad9" if heard(f.read(int.from_bytes(f.read(2), "big")), ask) is not None else ""
+    except ssl.SSLCertVerificationError as e: return "clock" if e.verify_code in (9, 10) else "fake"
+    except OSError: return ""
+
+
+def reachable(ip):
+    """Whether there is a route to it. Sends no packets."""
+    with socket.socket(socket.AF_INET6 if ":" in ip else socket.AF_INET, socket.SOCK_DGRAM) as s:
+        try: s.connect((ip, 53))
+        except OSError: return False
+        return True
+
+
+def told():
+    """The latest news about Quad9: lost = silent, fake = something else answers, plain = answers but unencrypted, back = it is back."""
+    try: return (RUN / "dns").read_text()
+    except OSError: return ""
+
+
+def net_dns(take, news=""):
+    """Names are looked up through the network itself (take) or through Quad9 again. news is what to tell the user."""
+    if take != NETDNS.exists():
+        if take:
+            NETDNS.parent.mkdir(parents=True, exist_ok=True)
+            NETDNS.write_text("[Resolve]\nDNS=\nDomains=\nDNSOverTLS=no\n")
+        else: NETDNS.unlink()
+        do("systemctl", "reload-or-restart", "systemd-resolved.service")
+    elif news == "back" and not told(): return  # it was never gone
+    tell("dns", news)
+
+
+def dns_check():
+    """If Quad9 fails to answer three times in a row, the network's DNS takes over. Once it answers, we go back to it.
+    Only the certificate proves anything. Any network can forge an unencrypted answer, so either it gives itself away or the user is told there is no encryption."""
+    from concurrent.futures import ThreadPoolExecutor
+    s = state()
+    if not on("dns", s) or VPNDNS.exists() or on("tor", s): return
+    if OWNDNS.exists() or DEAD.exists():
+        ip, port = address(s["server"]) or (None, 0)
+        lives = ip and any(plain(str(ip), port) is not None for _i in range(1 if DEAD.exists() else 3))
+        if bool(lives) == DEAD.exists():  # it went silent or came back
+            RUN.mkdir(parents=True, exist_ok=True)
+            DEAD.unlink() if lives else DEAD.touch()
+            own_dns(any(n["place"] == "home" for n in nets()), s)
+            tell("own", "back" if lives else "lost")
+        if lives: return
+    if on("vpn-only", s): return  # without the VPN the network itself is closed, nothing to change
+    ways = [ip for ip in QUAD9 if reachable(ip)]
+    if not ways: return  # no network, Quad9 is not to blame
+    who, open_ = set(), []
+    with ThreadPoolExecutor() as pool:
+        for i in range(1 if NETDNS.exists() or told() == "plain" else 3):
+            if i: time.sleep(1)
+            who |= set(pool.map(quad9, ways))
+            if "quad9" in who:
+                RUN.mkdir(parents=True, exist_ok=True)
+                PROVEN.touch()
+                return net_dns(False, "back")
+            if not open_ and not on("dns-only", s): open_ = [a for a in pool.map(plain, ways) if a is not None]
+        PROVEN.unlink(missing_ok=True)
+        # with a wrong clock the certificate cannot be checked, but on the standard level encryption works anyway; chrony is about to fix the time
+        if "clock" in who and "fake" not in who and not on("dns-only", s) and not NETDNS.exists(): return
+        fake = "fake" in who or any(not a or a - HOME for a in open_) or bool(open_) and any(a is not None for a in pool.map(plain, filter(reachable, NOBODY)))
+    if open_ and not fake: return net_dns(False, "plain")
+    if NETDNS.exists(): return
+    # Does the network's own DNS resolve names? If not, the internet is down rather than Quad9, and there is nothing to change.
+    if not on("dns-hard", s) and any(run("resolvectl", "--no-ask-password", "--cache=no", f"--interface={n['iface']}", "query", "dns.quad9.net", wait=6) for n in nets()):
+        net_dns(True, "fake" if fake else "lost")
+    elif fake: tell("dns", "fake")
+
+
+# --- talking to the user
+def talk():
+    """Lives in the session while a question about a network is on screen. Woken by login and by any news in /run/apogee/privacy."""
+    import gi
+    gi.require_version("Gio", "2.0")
+    from gi.repository import Gio, GLib
+    notes = "org.freedesktop.Notifications", "/org/freedesktop/Notifications", "org.freedesktop.Notifications"
+    bus, loop, asked = Gio.bus_get_sync(Gio.BusType.SESSION), GLib.MainLoop(), {}
+    file = pathlib.Path(os.environ["XDG_RUNTIME_DIR"], "apogee-privacy")  # what has already been said in this session
+    said = set(file.read_text().split()) if file.exists() else set()
+
+    def call(method, args):
+        return bus.call_sync(*notes, method, args, None, Gio.DBusCallFlags.NONE, -1, None)
+
+    def show(title, body, icon, *buttons):  # apogee:… is an icon from the shell's set
+        return call("Notify", GLib.Variant("(susssasa{sv}i)", (_("Network"), 0, icon, title, body, buttons, {}, 20000 if buttons else -1))).unpack()[0]
+
+    def remember(what, yes=True):
+        said.add(what) if yes else said.discard(what)
+        file.write_text(" ".join(said))
+
+    def look(*_args):
+        news, word = told(), {
+            "lost": (_("Quad9 is not responding"), _("This network probably blocks encrypted DNS. For now its own DNS is used, without encryption")),
+            "fake": (_("This network intercepts DNS"), _("It answers in place of Quad9, so it can see site names and replace addresses. On a network like this, use a VPN")),
+            "plain": (_("DNS is not encrypted on this network"), _("It blocks encryption, so it can see site names and replace addresses. On a network like this, use a VPN"))}
+        if news in word and f"dns-{news}" not in said: show(*word[news], "apogee:warn")
+        elif news == "back" and any(f"dns-{w}" in said for w in word): show(_("Quad9 is responding again"), _("DNS requests are encrypted again"), "apogee:globe")
+        for w in word: remember(f"dns-{w}", w == news)
+        mine = (RUN / "own").read_text() if (RUN / "own").exists() else ""
+        if mine == "lost" and "own" not in said: show(_("Your DNS server is not responding"), _("Until it's back, Quad9 answers instead"), "apogee:warn")
+        remember("own", mine == "lost")
+        nets.cache_clear()
+        waiting = {n["mark"]: n for n in nets() if n["place"] == "unknown" and n["mark"] not in said}
+        for num in [num for num, n in asked.items() if n["mark"] not in waiting]:  # answered in Settings, or the network is gone
+            del asked[num]
+            call("CloseNotification", GLib.Variant("(u)", (num,)))
+        for n in waiting.values():
+            if n["mark"] in (a["mark"] for a in asked.values()): continue
+            asked[show(_("Is this your home network?"), _("{}. On a home network, the printer, phone and speakers are available. On a public one, the PC is hidden").format(html.escape(n["name"], False)),
+                       "apogee:" + n["kind"], "home", _("Home"), "away", _("Public"))] = n
+        if not asked: loop.quit()
+
+    def pressed(_bus, _from, _path, _iface, _signal, args):
+        num, button = args.unpack()
+        net = asked.pop(num, None)
+        if not net or button not in ("home", "away"): return
+        reply = json.loads(subprocess.run([ME, "net", button, net["iface"], "--json"], capture_output=True, text=True).stdout or "{}")
+        if not reply.get("ok"): show(_("Couldn't save your answer"), reply.get("error", _("Try in Settings, on the Privacy page")), "apogee:warn")
+        look()
+
+    def closed(_bus, _from, _path, _iface, _signal, args):
+        net = asked.pop(args.unpack()[0], None)
+        if net:  # dismissed without an answer: the network stays public, do not ask again until the next login
+            remember(net["mark"])
+            look()
+
+    bus.signal_subscribe(notes[0], notes[2], "ActionInvoked", notes[1], None, 0, pressed)
+    bus.signal_subscribe(notes[0], notes[2], "NotificationClosed", notes[1], None, 0, closed)
+    watch = Gio.File.new_for_path(str(RUN)).monitor_directory(Gio.FileMonitorFlags.NONE, None)
+    watch.connect("changed", look)
+    # at login the shell takes a moment to start; when it restarts, old questions disappear with it
+    Gio.bus_watch_name_on_connection(bus, notes[0], 0, lambda *_: look(), lambda *_: asked.clear())
+    GLib.timeout_add_seconds(60, lambda: loop.quit() if not asked else True)
+    loop.run()
+
+
+def login():
+    """This window looks names up through the network itself, the rest of the system keeps its own DNS. The browser profile is temporary."""
+    import shutil, tempfile
+    for key in "tor", "vpn-only":
+        if on(key, state()): raise Bad("failed", _("“{}” closes the way to the sign-in page. Turn it off, sign in and turn it on again").format(M[key].title))
+    page, net = "http://detectportal.firefox.com/canonical.html", main_net()
+    with tempfile.TemporaryDirectory(prefix="apogee-login.", dir=os.environ.get("XDG_RUNTIME_DIR")) as box:
+        if shutil.which("helium-browser"):
+            cmd = "helium-browser", f"--user-data-dir={box}", "--no-first-run", "--no-default-browser-check", f"--app={page}"
+        elif shutil.which("firefox"):
+            pathlib.Path(box, "user.js").write_text("".join(f'user_pref("{k}", {v});\n' for k, v in {
+                "network.trr.mode": 5, "dom.security.https_only_mode": "false", "browser.aboutwelcome.enabled": "false",
+                "datareporting.policy.dataSubmissionPolicyBypassNotification": "true", "browser.shell.checkDefaultBrowser": "false",
+                # no extra names for the network's DNS: no network checks, no new tab tiles
+                "network.captive-portal-service.enabled": "false", "network.connectivity-service.enabled": "false", "network.dns.disablePrefetch": "true",
+                "browser.newtabpage.activity-stream.feeds.topsites": "false", "browser.topsites.contile.enabled": "false"}.items()))
+            cmd = "firefox", "--no-remote", "--profile", box, page
+        else: raise Bad("failed", _("No browser found. Open {} yourself").format(page))
+        subprocess.run(cmd, env=os.environ | {"SYSTEMD_NSS_RESOLVE_INTERFACE": net["iface"]}, capture_output=True)
+
+
+# --- replies
+def status():
+    from concurrent.futures import ThreadPoolExecutor
+    s = state()
+
+    def fact(key):
+        if on(key, s): return M[key].proof()
+        if M[key].base and not on(M[key].base, s): return None, _("off together with “{}”").format(M[M[key].base].title)
+        return None, _("turned off manually") if s["set"].get(key) is False else _("can only be turned on manually") if not M[key].level else _("not part of this level")
+
+    with ThreadPoolExecutor() as pool:
+        net, facts = pool.submit(nets), list(pool.map(fact, M))
+    return {
+        "ok": True, "state": s, "level": s["level"], "levels": [{"key": k, "title": t, "about": a} for k, (t, a) in LEVELS.items()],
+        "measures": [{"key": k, "group": m.group, "title": m.title, "on": on(k, s), "own": k in s["set"], "works": works, "proof": proof, "cost": m.cost,
+                      "from": list(LEVELS)[m.level - 1] if m.level else None, "needs": m.base or None} for (k, m), (works, proof) in zip(M.items(), facts)],
+        "groups": GROUPS, "sites": s["sites"], "server": s["server"], "disk": sealed(), "allow": [{"key": k, "title": t, "on": k in s["allow"]} for k, (t, _ports) in ALLOW.items()], **net_status(net.result())}
+
+
+def sealed():
+    """Whether the system disk is encrypted. This can only be turned on during installation."""
+    kinds = run("lsblk", "-nso", "TYPE", re.sub(r"\[.*", "", run("findmnt", "-no", "SOURCE", "/"))).split()
+    return "crypt" in kinds if kinds else None
+
+
+def net_status(now=None):
+    return {"ok": True, "nets": [{k: n[k] for k in ("iface", "kind", "name", "place")} for n in (nets() if now is None else now) if n["place"] != "inner"],
+            "dns": "tor" if on("tor", state()) else "vpn" if VPNDNS.exists() else "own" if OWNDNS.exists() else "net" if NETDNS.exists() or not on("dns", state()) else "plain" if told() == "plain" or told() == "fake" and not on("dns-only", state()) else "quad9"}
+
+
+def show(data):
+    place = {"home": _("home"), "away": _("public"), "unknown": _("no answer, treated as public")}
+    small = lambda s: s if re.match(r"\w+[A-Z0-9]", s) else s[0].lower() + s[1:]  # LocalSend, Quad9 and IP stay as they are
+    if "measures" in data:
+        print(_("Level: {}").format(LEVELS[data["level"]][0].lower()))
+        for g, title in GROUPS.items():
+            print(f"\n{title}")
+            for m in data["measures"]:
+                if m["group"] != g: continue
+                print(f"  {_('on') if m['on'] else _('off'):<4} {m['key']:<13}{m['title']}{' ' + _('(manual)') if m['own'] else ''}")
+                line = _("NOT WORKING: {proof}. Cost: {cost}") if m["works"] is False else _("{proof}. Cost: {cost}")
+                if m["on"]: print(f"{'':20}{line.format(proof=m['proof'], cost=small(m['cost']))}")
+        print("\n" + _("Open at home: {}").format(", ".join(a["key"] for a in data["allow"] if a["on"]) or _("nothing")))
+    for n in data.get("nets", []): print(_("Network {name} ({iface}): {place}").format(name=n["name"], iface=n["iface"], place=place[n["place"]]))
+
+
+def ask_password():
+    """The password window. Permission lasts five minutes and goes to whoever called us: Settings, the shell, a terminal."""
+    app = os.getppid()
+    since = pathlib.Path(f"/proc/{app}/stat").read_text().rpartition(")")[2].split()[19]  # start time: the process number could have gone to another process
+    code = subprocess.run(["pkcheck", "--allow-user-interaction", "--action-id", "org.apogee.privacy.change", "--process", f"{app},{since},{os.getuid()}"],
+                          capture_output=True).returncode
+    if code: reply({2: Bad("denied", _("This session has no password window. From a terminal: sudo apogee-privacy")), 3: Bad("cancelled", _("No password entered, nothing changed"))}.get(code, DENIED))
+
+
+def as_root(args):
+    """pkexec replaces the program itself: it looks for permission on its caller, which is again Settings, so there is no second password
+    window. A forked copy, which can see the session, puts the full reply together. The program ends after the copy does, see reply."""
+    if JSON:
+        if args[0] != "net": ask_password()  # answers about networks need no password: 50-apogee-privacy.rules
+        r, w = os.pipe()
+        if not os.fork():
+            os.close(w)
+            with os.fdopen(r) as f: said = next((json.loads(line) for line in f if line.startswith("{")), None)
+            reply(DENIED if not said else status if said["ok"] else lambda: said)
+        os.dup2(w, 1)
+        os.dup2(w, 2)
+        if said := tongue():  # of the whole environment pkexec keeps only the language and the terminal
+            for name in "LANGUAGE", "LC_ALL", "LC_MESSAGES": os.environ.pop(name, None)
+            os.environ["LANG"] = said[0]
+    os.execv("/usr/bin/pkexec", ["pkexec", ME, *args, *["--json"] * JSON])
+
+
+def reply(what):
+    """Prints the reply and exits."""
+    try:
+        if isinstance(what, Bad): raise what
+        data = what()
+    except Bad as e: data = {"ok": False, "code": e.code, "error": str(e)}
+    if JSON: print(json.dumps(data, ensure_ascii=False))
+    elif data["ok"]: show(data)
+    else: print(data["error"], file=sys.stderr)
+    if JSON and "PKEXEC_UID" in os.environ:
+        sys.stdout.flush()
+        for fd in 1, 2: os.dup2(os.open("/dev/null", os.O_WRONLY), fd)
+        try: os.wait()  # the copy from as_root: the process is the same, so it is still our child
+        except ChildProcessError: pass
+    sys.exit(0 if data["ok"] else 2 if data["code"] == "usage" else 1)
+
+
+def locked(what):
+    os.umask(0o022)  # pkexec keeps the caller's mask: with an empty one, anyone could rewrite the answers about networks
+    os.makedirs("/run/apogee", exist_ok=True)
+    with open(os.open("/run/apogee/privacy.lock", os.O_WRONLY | os.O_CREAT | os.O_NOFOLLOW | os.O_CLOEXEC, 0o600), "w") as f:
+        os.fchmod(f.fileno(), 0o600)  # so another program cannot take the lock and stall network events
+        fcntl.flock(f, fcntl.LOCK_EX)
+        what()
+
+
+def command(args):
+    """The change a command asks for, or None if it is not a change."""
+    flag = {"on": True, "off": False}
+    match args:
+        case ["level", level]:
+            if level not in LEVELS: raise Bad("usage", _("No level “{}”. Available: normal, strict, max").format(level))
+            return lambda: change(lambda s: s.update(level=level), M)
+        case ["set", key, v] if v in flag:
+            if key not in M: raise Bad("usage", _("No measure “{}”. apogee-privacy status lists the names").format(key))
+            base = {M[key].base: True} if flag[v] and M[key].base else {}
+            return lambda: change(lambda s: s["set"].update({**base, key: flag[v]}), [key])
+        case ["allow", app, v] if v in flag:
+            if app not in ALLOW: raise Bad("usage", _("No service “{}”. Available: {}").format(app, ", ".join(ALLOW)))
+            return lambda: change(lambda s: s.update(allow=[a for a in ALLOW if (flag[v] if a == app else a in s["allow"])]))
+        case ["sites", *names]:
+            names = [n for text in names for n in re.sub(r"[a-z]+://|/\S*", "", text.lower()).replace(",", " ").split()]
+            for n in names:
+                if not SITE.fullmatch(n): raise Bad("usage", _("“{}” is not a site name. Example: shop.example.com").format(n[:60]))
+            return lambda: change(lambda s: s.update(sites=list(dict.fromkeys(names))))
+        case ["server", where]:
+            if where != "off" and not address(where): raise Bad("usage", _("“{}” is not an address on your network. Example: 192.168.1.5").format(where[:60]))
+            def move():
+                if where != "off" and booted() and not any(plain(str(address(where)[0]), address(where)[1]) is not None for _i in range(2)):
+                    raise Bad("failed", _("{} doesn't answer DNS requests. Check the address and that the server is on").format(where))
+                change(lambda s: s.update(server="" if where == "off" else where))
+            return move
+        case ["net", ("home" | "away") as place, *dev] if len(dev) < 2:
+            return lambda: answer(place, *dev or [None])
+        case ["undo"]:
+            return lambda: change(lambda s: s.update(state({})), M)
+        case ["restore", text]:
+            try: was = state(json.loads(text))
+            except (ValueError, AttributeError): raise Bad("usage", _("restore expects the state field of an earlier reply"))
+            return lambda: change(lambda s: s.update(was))
+
+
+def main(args):
+    match args:
+        case [] | ["help" | "-h" | "--help"]: return print(HELP)
+        case ["status"]: reply(status)
+        case ["net", "status"]: reply(net_status)
+        case ["net", "login"]: reply(lambda: login() or net_status())
+        case ["talk"]: return talk()
+    inner = {"setup": setup, "refresh": refresh, "remove": remove, "dns-check": dns_check, "event": lambda: event(*args[1:3])}.get((args or [""])[0])
+    try: edit = inner or command(args)
+    except Bad as e: reply(e)
+    if not edit: reply(Bad("usage", _("Unknown command “{}”. Commands: apogee-privacy --help").format(" ".join(args))))
+    if os.geteuid():
+        if inner: reply(Bad("denied", _("Only the system calls this command")))
+        as_root(args)
+    try: locked(edit)
+    except Bad as e: reply(e)
+    # under pkexec the full reply is put together by the copy from the session: it sees more
+    if not inner: reply((lambda: {"ok": True}) if "PKEXEC_UID" in os.environ and JSON else status)
+
+
+main([a for a in sys.argv[1:] if a != "--json"])

@@ -1,0 +1,887 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: apogee-privacy\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: files/usr/bin/apogee-privacy
+msgid "Apogee privacy: a level, separate measures, home networks.\n\n  apogee-privacy status                    what is on, how it was checked, what it costs\n  apogee-privacy level normal|strict|max   standard, strict, maximum\n  apogee-privacy set MEASURE on|off        override the level for one measure; status prints the names\n  apogee-privacy net status                connected networks: home, public, no answer\n  apogee-privacy net home|away [INTERFACE] answer for a network; without an interface, the one that leads to the internet\n  apogee-privacy net login                 sign-in window of a hotel or café network\n  apogee-privacy allow SERVICE on|off      open at home: steam localsend kdeconnect airplay chromecast\n  apogee-privacy sites [NAME…]             sites the ad and tracker list must not touch; without names, none\n  apogee-privacy server ADDRESS|off        your own DNS at home, such as Pi-hole or AdGuard Home; off means Quad9\n  apogee-privacy undo                      standard level without overrides, home services closed\n  apogee-privacy restore STATE             put things back: STATE is the state field of an earlier reply\n\nWith --json and outside a terminal, every command replies in JSON: the same as status, or {\"ok\": false, \"code\": …, \"error\": \"phrase\"}.\ncode: usage (wrong command), cancelled (no password entered), denied (no permission), failed (did not work)."
+msgstr "Apogee 隐私：级别、单项措施、家庭网络。\n\n  apogee-privacy status                    已开启的措施、检查方式和代价\n  apogee-privacy level normal|strict|max   标准、严格、最高\n  apogee-privacy set MEASURE on|off        单独设置一项措施，不随级别；名称见 status\n  apogee-privacy net status                已连接的网络：家庭、公共、未回答\n  apogee-privacy net home|away [INTERFACE] 指定网络类型；不写接口则为通往互联网的那个\n  apogee-privacy net login                 酒店或咖啡馆网络的登录窗口\n  apogee-privacy allow SERVICE on|off      在家庭网络中开放：steam localsend kdeconnect airplay chromecast\n  apogee-privacy sites [NAME…]             广告和跟踪器列表不得拦截的网站；不写名称则清空\n  apogee-privacy server ADDRESS|off        家里自己的 DNS，例如 Pi-hole 或 AdGuard Home；off 表示 Quad9\n  apogee-privacy undo                      恢复标准级别，清除单项设置，关闭家庭服务\n  apogee-privacy restore STATE             恢复原状：STATE 是之前回复中的 state 字段\n\n使用 --json 或不在终端中运行时，每个命令都以 JSON 回复：与 status 相同，或 {\"ok\": false, \"code\": …, \"error\": \"phrase\"}。\ncode：usage（命令有误）、cancelled（未输入密码）、denied（没有权限）、failed（未成功）。"
+
+#: files/usr/bin/apogee-privacy
+msgid "Permission denied: an administrator password and an open session are required"
+msgstr "权限被拒绝：需要管理员密码和已打开的会话"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "Failed: {}. Details: journalctl -t apogee-privacy"
+msgstr "失败：{}。详细信息：journalctl -t apogee-privacy"
+
+#: files/usr/bin/apogee-privacy
+msgid "no such setting"
+msgstr "没有这个设置"
+
+#: files/usr/bin/apogee-privacy
+msgid "visible only from the session"
+msgstr "只能在会话中查看"
+
+#: files/usr/bin/apogee-privacy
+msgid "DNS is provided by the VPN"
+msgstr "DNS 由 VPN 提供"
+
+#: files/usr/bin/apogee-privacy
+msgid "The network answers in place of Quad9: it can see site names and replace addresses"
+msgstr "网络冒充 Quad9 应答：它能看到网站名称并替换地址"
+
+#: files/usr/bin/apogee-privacy
+msgid "The network blocks encryption: it can see site names and replace Quad9's answers"
+msgstr "网络阻止加密：它能看到网站名称并替换 Quad9 的应答"
+
+#: files/usr/bin/apogee-privacy
+msgid "Quad9 failed to answer three times in a row, the network's DNS is used"
+msgstr "Quad9 连续三次没有应答，正在使用网络的 DNS"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "systemd-resolved: {} Quad9 addresses, encrypted only"
+msgstr "systemd-resolved：{} 个 Quad9 地址，仅加密"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "systemd-resolved: {} Quad9 addresses, encrypted if the network allows it"
+msgstr "systemd-resolved：{} 个 Quad9 地址，网络允许时加密"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "systemd-resolved: {} Quad9 addresses, not encrypted"
+msgstr "systemd-resolved：{} 个 Quad9 地址，未加密"
+
+#: files/usr/bin/apogee-privacy
+msgid "ufw is off"
+msgstr "ufw 已关闭"
+
+#: files/usr/bin/apogee-privacy
+msgid "ufw is running, incoming connections are dropped"
+msgstr "ufw 正在运行，传入连接会被丢弃"
+
+#: files/usr/bin/apogee-privacy
+msgid "nftables drops broadcasts on public networks"
+msgstr "nftables 在公共网络中丢弃广播"
+
+#: files/usr/bin/apogee-privacy
+msgid "the apogee-quiet service is not running"
+msgstr "apogee-quiet 服务未运行"
+
+#: files/usr/bin/apogee-privacy
+msgid "this PC has no Wi-Fi"
+msgstr "这台电脑没有 Wi-Fi"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "{}: factory address for now, changes on the next connection"
+msgstr "{}：目前是出厂地址，下次连接时更改"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "{}: not the factory address"
+msgstr "{}：不是出厂地址"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "{} is missing"
+msgstr "缺少 {}"
+
+#: files/usr/bin/apogee-privacy
+msgid "NetworkManager doesn't send the name over Wi-Fi, avahi runs without announcements"
+msgstr "NetworkManager 不通过 Wi-Fi 发送名称，avahi 运行但不广播"
+
+#: files/usr/bin/apogee-privacy
+msgid "avahi runs with other settings"
+msgstr "avahi 使用其他设置运行"
+
+#: files/usr/bin/apogee-privacy
+msgid "chrony is not running"
+msgstr "chrony 未运行"
+
+#: files/usr/bin/apogee-privacy
+msgid "chrony has no signed answer yet"
+msgstr "chrony 尚未收到带签名的应答"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "chrony: servers answering with a signature: {}"
+msgstr "chrony：以签名应答的服务器：{}"
+
+#: files/usr/bin/apogee-privacy
+msgid "NetworkManager doesn't check the network"
+msgstr "NetworkManager 不检查网络"
+
+#: files/usr/bin/apogee-privacy
+msgid "NetworkManager still checks the network"
+msgstr "NetworkManager 仍在检查网络"
+
+#: files/usr/bin/apogee-privacy
+msgid "avahi is off"
+msgstr "avahi 已关闭"
+
+#: files/usr/bin/apogee-privacy
+msgid "avahi is running"
+msgstr "avahi 正在运行"
+
+#: files/usr/bin/apogee-privacy
+msgid "cleanup starts after the next sign-in"
+msgstr "清理将在下次登录后开始"
+
+#: files/usr/bin/apogee-privacy
+msgid "systemd-tmpfiles cleans up once a day"
+msgstr "systemd-tmpfiles 每天清理一次"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "no block in {}"
+msgstr "{} 中没有禁止规则"
+
+#: files/usr/bin/apogee-privacy
+msgid "the system-wide Flatpak block is in place"
+msgstr "系统级 Flatpak 禁止规则已生效"
+
+#: files/usr/bin/apogee-privacy
+msgid "the system-wide Flatpak block is in place, but it doesn't cover apps installed with --user"
+msgstr "系统级 Flatpak 禁止规则已生效，但不包括用 --user 安装的应用"
+
+#: files/usr/bin/apogee-privacy
+msgid "session apps receive DO_NOT_TRACK=1"
+msgstr "会话中的应用会收到 DO_NOT_TRACK=1"
+
+#: files/usr/bin/apogee-privacy
+msgid "takes effect after the next sign-in"
+msgstr "下次登录后生效"
+
+#: files/usr/bin/apogee-privacy
+msgid "IPv6 is disabled in the kernel"
+msgstr "IPv6 已在内核中禁用"
+
+#: files/usr/bin/apogee-privacy
+msgid "Apps"
+msgstr "应用"
+
+#: files/usr/bin/apogee-privacy
+msgid "Data on disk"
+msgstr "磁盘上的数据"
+
+#: files/usr/bin/apogee-privacy
+msgid "Network"
+msgstr "网络"
+
+#: files/usr/bin/apogee-privacy
+msgid "Games, calls, shopping and home printing work without limits"
+msgstr "游戏、通话、购物和家庭打印不受限制"
+
+#: files/usr/bin/apogee-privacy
+msgid "Standard"
+msgstr "标准"
+
+#: files/usr/bin/apogee-privacy
+msgid "Strict"
+msgstr "严格"
+
+#: files/usr/bin/apogee-privacy
+msgid "Maximum"
+msgstr "最高"
+
+#: files/usr/bin/apogee-privacy
+msgid "DNS through Quad9"
+msgstr "通过 Quad9 使用 DNS"
+
+#: files/usr/bin/apogee-privacy
+msgid "The sites you visit are seen by Quad9, not your provider. If the network blocks encryption, requests go out unencrypted and you get a notification"
+msgstr "你访问的网站由 Quad9 看到，而不是网络运营商。如果网络阻止加密，请求会以未加密方式发送，并通知你"
+
+#: files/usr/bin/apogee-privacy
+msgid "Encrypted DNS only"
+msgstr "仅使用加密 DNS"
+
+#: files/usr/bin/apogee-privacy
+msgid "If the network blocks encryption, sites don't open for about 15 seconds, then the network's DNS is used and you get a notification"
+msgstr "如果网络阻止加密，网站会有约 15 秒打不开，随后改用网络的 DNS 并通知你"
+
+#: files/usr/bin/apogee-privacy
+msgid "Never use the network's DNS"
+msgstr "从不使用网络的 DNS"
+
+#: files/usr/bin/apogee-privacy
+msgid "If Quad9 is unavailable or the PC clock is wrong, sites don't open"
+msgstr "如果 Quad9 不可用或电脑时间不正确，网站将打不开"
+
+#: files/usr/bin/apogee-privacy
+msgid "Block incoming connections"
+msgstr "阻止传入连接"
+
+#: files/usr/bin/apogee-privacy
+msgid "LocalSend, your phone, Steam streaming and game transfer are allowed separately and only on the home network"
+msgstr "LocalSend、手机、Steam 串流和游戏传输需单独允许，且仅限家庭网络"
+
+#: files/usr/bin/apogee-privacy
+msgid "Hide the PC on public networks"
+msgstr "在公共网络中隐藏电脑"
+
+#: files/usr/bin/apogee-privacy
+msgid "Your phone, speakers and other PCs with Steam are not found there, and games don't open a port on the router"
+msgstr "在公共网络中找不到你的手机、音箱和其他装有 Steam 的电脑，游戏也不会在路由器上打开端口"
+
+#: files/usr/bin/apogee-privacy
+msgid "Separate MAC address for each Wi-Fi network"
+msgstr "每个 Wi-Fi 网络使用单独的 MAC 地址"
+
+#: files/usr/bin/apogee-privacy
+msgid "IP reservations and MAC filters on the router need to be set up again"
+msgstr "需要重新设置路由器上的 IP 保留和 MAC 过滤"
+
+#: files/usr/bin/apogee-privacy
+msgid "New Wi-Fi MAC address after a restart"
+msgstr "重启后更换 Wi-Fi MAC 地址"
+
+#: files/usr/bin/apogee-privacy
+msgid "NetworkManager changes the address when it connects after a restart"
+msgstr "NetworkManager 在重启后连接时更改地址"
+
+#: files/usr/bin/apogee-privacy
+msgid "You need to sign in to hotel and café networks again"
+msgstr "需要重新登录酒店和咖啡馆的网络"
+
+#: files/usr/bin/apogee-privacy
+msgid "New Wi-Fi MAC address on every connection"
+msgstr "每次连接时更换 Wi-Fi MAC 地址"
+
+#: files/usr/bin/apogee-privacy
+msgid "NetworkManager changes the address on the next connection"
+msgstr "NetworkManager 在下次连接时更改地址"
+
+#: files/usr/bin/apogee-privacy
+msgid "You need to sign in to a hotel network after every dropped connection"
+msgstr "每次断线后都需要重新登录酒店网络"
+
+#: files/usr/bin/apogee-privacy
+msgid "Hide the PC name on Wi-Fi"
+msgstr "在 Wi-Fi 中隐藏电脑名称"
+
+#: files/usr/bin/apogee-privacy
+msgid "The router lists a device without a name, and the PC can't be found by name"
+msgstr "路由器会列出没有名称的设备，也无法按名称找到这台电脑"
+
+#: files/usr/bin/apogee-privacy
+msgid "Hide the PC name on wired networks"
+msgstr "在有线网络中隐藏电脑名称"
+
+#: files/usr/bin/apogee-privacy
+msgid "NetworkManager doesn't send the name over cable"
+msgstr "NetworkManager 不通过网线发送名称"
+
+#: files/usr/bin/apogee-privacy
+msgid "The router doesn't show the name of a PC connected by cable"
+msgstr "路由器不显示用网线连接的电脑名称"
+
+#: files/usr/bin/apogee-privacy
+msgid "Temporary IPv6 addresses"
+msgstr "临时 IPv6 地址"
+
+#: files/usr/bin/apogee-privacy
+msgid "No effect on everyday use"
+msgstr "不影响日常使用"
+
+#: files/usr/bin/apogee-privacy
+msgid "Secure time sync (NTS)"
+msgstr "安全时间同步 (NTS)"
+
+#: files/usr/bin/apogee-privacy
+msgid "If port 4460 is closed, the time is requested without protection"
+msgstr "如果端口 4460 被关闭，将以无保护方式请求时间"
+
+#: files/usr/bin/apogee-privacy
+msgid "Secure time sync only"
+msgstr "仅使用安全时间同步"
+
+#: files/usr/bin/apogee-privacy
+msgid "If port 4460 is closed, the time is not synced"
+msgstr "如果端口 4460 被关闭，将不同步时间"
+
+#: files/usr/bin/apogee-privacy
+msgid "Turn off the internet connection check"
+msgstr "关闭互联网连接检查"
+
+#: files/usr/bin/apogee-privacy
+msgid "The sign-in page of a public network doesn't open by itself. Open it with “Public network sign-in” in the Network section"
+msgstr "公共网络的登录页面不会自动打开。请在“网络”部分用“公共网络登录”打开"
+
+#: files/usr/bin/apogee-privacy
+msgid "Turn off device discovery on the network"
+msgstr "关闭网络设备发现"
+
+#: files/usr/bin/apogee-privacy
+msgid "Network printers are added by address, AirPlay speakers are not found"
+msgstr "网络打印机需按地址添加，找不到 AirPlay 音箱"
+
+#: files/usr/bin/apogee-privacy
+msgid "Don't save memory dumps"
+msgstr "不保存内存转储"
+
+#: files/usr/bin/apogee-privacy
+msgid "Without a dump, the developer may not find why an app crashed"
+msgstr "没有转储，开发者可能无法查明应用崩溃的原因"
+
+#: files/usr/bin/apogee-privacy
+msgid "Keep the system log for a month"
+msgstr "系统日志保留一个月"
+
+#: files/usr/bin/apogee-privacy
+msgid "The cause of older failures can't be found"
+msgstr "无法查明更早故障的原因"
+
+#: files/usr/bin/apogee-privacy
+msgid "Keep the system log for a week"
+msgstr "系统日志保留一周"
+
+#: files/usr/bin/apogee-privacy
+msgid "The cause of failures older than a week can't be found"
+msgstr "无法查明一周之前故障的原因"
+
+#: files/usr/bin/apogee-privacy
+msgid "Clear recent files after a month"
+msgstr "一个月后清除最近文件"
+
+#: files/usr/bin/apogee-privacy
+msgid "days in the recent list"
+msgstr "最近列表保留的天数"
+
+#: files/usr/bin/apogee-privacy
+msgid "Don't save recent files"
+msgstr "不保存最近文件"
+
+#: files/usr/bin/apogee-privacy
+msgid "The recent list is empty when you open a file"
+msgstr "打开文件时，最近列表是空的"
+
+#: files/usr/bin/apogee-privacy
+msgid "remember recent files"
+msgstr "记住最近文件"
+
+#: files/usr/bin/apogee-privacy
+msgid "Clear thumbnails after a month"
+msgstr "一个月后清除缩略图"
+
+#: files/usr/bin/apogee-privacy
+msgid "Thumbnails in folders you haven't opened for a while are created again"
+msgstr "很久没打开的文件夹会重新生成缩略图"
+
+#: files/usr/bin/apogee-privacy
+msgid "Turn off thumbnails"
+msgstr "关闭缩略图"
+
+#: files/usr/bin/apogee-privacy
+msgid "Icons are shown instead of photo and video thumbnails"
+msgstr "照片和视频显示图标而不是缩略图"
+
+#: files/usr/bin/apogee-privacy
+msgid "thumbnails are off"
+msgstr "缩略图已关闭"
+
+#: files/usr/bin/apogee-privacy
+msgid "Hide keys and passwords from Flatpak apps"
+msgstr "对 Flatpak 应用隐藏密钥和密码"
+
+#: files/usr/bin/apogee-privacy
+msgid "A code editor from Flatpak needs separate access to SSH keys"
+msgstr "来自 Flatpak 的代码编辑器需要单独授权才能访问 SSH 密钥"
+
+#: files/usr/bin/apogee-privacy
+msgid "Turn off telemetry in Firefox and developer tools"
+msgstr "关闭 Firefox 和开发工具的遥测"
+
+#: files/usr/bin/apogee-privacy
+msgid "Other apps may ignore this request"
+msgstr "其他应用可能忽略这个请求"
+
+#: files/usr/bin/apogee-privacy
+msgid "Kernel protection"
+msgstr "内核保护"
+
+#: files/usr/bin/apogee-privacy
+msgid "Kernel addresses are hidden, and the kernel can't be replaced without a restart: kexec and kdump don't work"
+msgstr "内核地址已隐藏，不重启就无法替换内核：kexec 和 kdump 不可用"
+
+#: files/usr/bin/apogee-privacy
+msgid "HTTPS only in the browser"
+msgstr "浏览器仅使用 HTTPS"
+
+#: files/usr/bin/apogee-privacy
+msgid "Old sites and the router page open after a warning"
+msgstr "旧网站和路由器页面会在警告后打开"
+
+#: files/usr/bin/apogee-privacy
+msgid "the Firefox and Helium settings are in place"
+msgstr "Firefox 和 Helium 的设置已生效"
+
+#: files/usr/bin/apogee-privacy
+msgid "Turn Bluetooth off at startup"
+msgstr "开机时关闭蓝牙"
+
+#: files/usr/bin/apogee-privacy
+msgid "A wireless keyboard doesn't work while Bluetooth is off, including on the sign-in screen"
+msgstr "蓝牙关闭时无线键盘不可用，在登录界面也一样"
+
+#: files/usr/bin/apogee-privacy
+msgid "takes effect from the next startup"
+msgstr "下次开机时生效"
+
+#: files/usr/bin/apogee-privacy
+msgid "Encrypt site names in Helium (ECH)"
+msgstr "在 Helium 中加密网站名称 (ECH)"
+
+#: files/usr/bin/apogee-privacy
+msgid "If the network blocks ECH, sites behind Cloudflare don't open"
+msgstr "如果网络阻止 ECH，使用 Cloudflare 的网站将打不开"
+
+#: files/usr/bin/apogee-privacy
+msgid "the Helium rule is in place"
+msgstr "Helium 规则已生效"
+
+#: files/usr/bin/apogee-privacy
+msgid "WebRTC in Helium only through a proxy"
+msgstr "Helium 中的 WebRTC 仅通过代理"
+
+#: files/usr/bin/apogee-privacy
+msgid "Without a proxy, calls in the browser don't work"
+msgstr "没有代理时，无法在浏览器中通话"
+
+#: files/usr/bin/apogee-privacy
+msgid "Steam: stream and transfer games to other devices"
+msgstr "Steam：向其他设备串流和传输游戏"
+
+#: files/usr/bin/apogee-privacy
+msgid "LocalSend: receive files"
+msgstr "LocalSend：接收文件"
+
+#: files/usr/bin/apogee-privacy
+msgid "KDE Connect: phone link"
+msgstr "KDE Connect：连接手机"
+
+#: files/usr/bin/apogee-privacy
+msgid "Sound to AirPlay speakers"
+msgstr "将声音发送到 AirPlay 音箱"
+
+#: files/usr/bin/apogee-privacy
+msgid "Video from VLC to Chromecast"
+msgstr "将 VLC 视频投放到 Chromecast"
+
+#: files/usr/bin/apogee-privacy
+msgid "Cable"
+msgstr "网线"
+
+#: files/usr/bin/apogee-privacy
+msgid "No network connection"
+msgstr "没有网络连接"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "{} is not connected now"
+msgstr "{} 当前未连接"
+
+#: files/usr/bin/apogee-privacy
+msgid "Quad9 is not responding"
+msgstr "Quad9 没有响应"
+
+#: files/usr/bin/apogee-privacy
+msgid "This network probably blocks encrypted DNS. For now its own DNS is used, without encryption"
+msgstr "这个网络可能阻止了加密 DNS。目前使用它自己的 DNS，未加密"
+
+#: files/usr/bin/apogee-privacy
+msgid "DNS requests are encrypted again"
+msgstr "DNS 请求已恢复加密"
+
+#: files/usr/bin/apogee-privacy
+msgid "This network intercepts DNS"
+msgstr "这个网络会劫持 DNS"
+
+#: files/usr/bin/apogee-privacy
+msgid "It answers in place of Quad9, so it can see site names and replace addresses. On a network like this, use a VPN"
+msgstr "它冒充 Quad9 应答，因此能看到网站名称并替换地址。在这样的网络中请使用 VPN"
+
+#: files/usr/bin/apogee-privacy
+msgid "DNS is not encrypted on this network"
+msgstr "这个网络中的 DNS 未加密"
+
+#: files/usr/bin/apogee-privacy
+msgid "It blocks encryption, so it can see site names and replace addresses. On a network like this, use a VPN"
+msgstr "它阻止加密，因此能看到网站名称并替换地址。在这样的网络中请使用 VPN"
+
+#: files/usr/bin/apogee-privacy
+msgid "Quad9 is responding again"
+msgstr "Quad9 已恢复响应"
+
+#: files/usr/bin/apogee-privacy
+msgid "Is this your home network?"
+msgstr "这是你的家庭网络吗？"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "{}. On a home network, the printer, phone and speakers are available. On a public one, the PC is hidden"
+msgstr "{}。在家庭网络中可以使用打印机、手机和音箱。在公共网络中，电脑会被隐藏"
+
+#: files/usr/bin/apogee-privacy
+msgid "Home"
+msgstr "家庭"
+
+#: files/usr/bin/apogee-privacy
+msgid "Public"
+msgstr "公共"
+
+#: files/usr/bin/apogee-privacy
+msgid "Couldn't save your answer"
+msgstr "无法保存你的回答"
+
+#: files/usr/bin/apogee-privacy
+msgid "Try in Settings, on the Privacy page"
+msgstr "请在“设置”的“隐私”页面中重试"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "No browser found. Open {} yourself"
+msgstr "未找到浏览器。请自行打开 {}"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "off together with “{}”"
+msgstr "随“{}”一起关闭"
+
+#: files/usr/bin/apogee-privacy
+msgid "can only be turned on manually"
+msgstr "只能手动开启"
+
+#: files/usr/bin/apogee-privacy
+msgid "not part of this level"
+msgstr "不属于此级别"
+
+#: files/usr/bin/apogee-privacy
+msgid "turned off manually"
+msgstr "已手动关闭"
+
+#: files/usr/bin/apogee-privacy
+msgid "home"
+msgstr "家庭"
+
+#: files/usr/bin/apogee-privacy
+msgid "no answer, treated as public"
+msgstr "未回答，按公共网络处理"
+
+#: files/usr/bin/apogee-privacy
+msgid "public"
+msgstr "公共"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "Level: {}"
+msgstr "级别：{}"
+
+#: files/usr/bin/apogee-privacy
+msgid "(manual)"
+msgstr "（手动）"
+
+#: files/usr/bin/apogee-privacy
+msgid "off"
+msgstr "关"
+
+#: files/usr/bin/apogee-privacy
+msgid "on"
+msgstr "开"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "NOT WORKING: {proof}. Cost: {cost}"
+msgstr "未生效：{proof}。代价：{cost}"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "{proof}. Cost: {cost}"
+msgstr "{proof}。代价：{cost}"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "Open at home: {}"
+msgstr "在家庭网络中开放：{}"
+
+#: files/usr/bin/apogee-privacy
+msgid "nothing"
+msgstr "无"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "Network {name} ({iface}): {place}"
+msgstr "网络 {name} ({iface})：{place}"
+
+#: files/usr/bin/apogee-privacy
+msgid "No password entered, nothing changed"
+msgstr "未输入密码，没有任何更改"
+
+#: files/usr/bin/apogee-privacy
+msgid "This session has no password window. From a terminal: sudo apogee-privacy"
+msgstr "此会话没有密码窗口。请在终端中运行：sudo apogee-privacy"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "No level “{}”. Available: normal, strict, max"
+msgstr "没有级别“{}”。可用：normal、strict、max"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "No measure “{}”. apogee-privacy status lists the names"
+msgstr "没有措施“{}”。名称列表见 apogee-privacy status"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "No service “{}”. Available: {}"
+msgstr "没有服务“{}”。可用：{}"
+
+#: files/usr/bin/apogee-privacy
+msgid "restore expects the state field of an earlier reply"
+msgstr "restore 需要之前回复中的 state 字段"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "Unknown command “{}”. Commands: apogee-privacy --help"
+msgstr "未知命令“{}”。命令列表：apogee-privacy --help"
+
+#: files/usr/bin/apogee-privacy
+msgid "Only the system calls this command"
+msgstr "此命令仅供系统调用"
+
+#: files/usr/bin/apogee-privacy
+msgid "Anonymity"
+msgstr "匿名"
+
+#: files/usr/bin/apogee-privacy
+msgid "Camera and microphone"
+msgstr "摄像头和麦克风"
+
+#: files/usr/bin/apogee-privacy
+msgid "Ads and trackers are blocked in every app, DNS is encrypted only. Signing in to a hotel network takes a button, and again after a restart"
+msgstr "在所有应用中拦截广告和跟踪器，DNS 仅加密。登录酒店网络需要按一个按钮，重启后还需再按一次"
+
+#: files/usr/bin/apogee-privacy
+msgid "A new MAC address on every connection, sites over HTTPS only, Flatpak apps see only the files you open. Printers by address, thumbnails off"
+msgstr "每次连接更换 MAC 地址，网站仅使用 HTTPS，Flatpak 应用只能看到你打开的文件。打印机按地址添加，缩略图关闭"
+
+#: files/usr/bin/apogee-privacy
+msgid "All traffic through Tor"
+msgstr "所有流量通过 Tor"
+
+#: files/usr/bin/apogee-privacy
+msgid "Sites don't see your address, your provider sees only Tor. Sites open much slower, games and calls don't work. Sites you sign in to still know it's you"
+msgstr "网站看不到你的地址，运营商只能看到 Tor。网站打开会慢很多，游戏和通话不可用。你登录的网站仍然知道是你"
+
+#: files/usr/bin/apogee-privacy
+msgid "Internet only through a VPN"
+msgstr "仅通过 VPN 上网"
+
+#: files/usr/bin/apogee-privacy
+msgid "If the VPN drops, the internet stops until it's back. Sign in to a hotel network before you turn this on"
+msgstr "如果 VPN 断开，网络会中断直到恢复。请先登录酒店网络，再开启此项"
+
+#: files/usr/bin/apogee-privacy
+msgid "Turn the camera off for all apps"
+msgstr "对所有应用关闭摄像头"
+
+#: files/usr/bin/apogee-privacy
+msgid "Video calls go without your picture"
+msgstr "视频通话中没有你的画面"
+
+#: files/usr/bin/apogee-privacy
+msgid "Turn microphones off for all apps"
+msgstr "对所有应用关闭麦克风"
+
+#: files/usr/bin/apogee-privacy
+msgid "Nobody hears you in games and calls, including through a headset. Sound breaks off for a second when you switch"
+msgstr "在游戏和通话中没人能听到你，使用耳机也一样。切换时声音会中断一秒"
+
+#: files/usr/bin/apogee-privacy
+msgid "Block ads and trackers in all apps"
+msgstr "在所有应用中拦截广告和跟踪器"
+
+#: files/usr/bin/apogee-privacy
+msgid "Now and then a site or a link from an email doesn't open. Add it to the exceptions"
+msgstr "偶尔会有网站或邮件中的链接打不开。请将其添加到例外"
+
+#: files/usr/bin/apogee-privacy
+msgid "Keep the system log only in memory"
+msgstr "系统日志仅保存在内存中"
+
+#: files/usr/bin/apogee-privacy
+msgid "The saved log is deleted. After a restart, the cause of a failure can't be found"
+msgstr "已保存的日志会被删除。重启后无法查明故障原因"
+
+#: files/usr/bin/apogee-privacy
+msgid "Flatpak apps see only the files you open"
+msgstr "Flatpak 应用只能看到你打开的文件"
+
+#: files/usr/bin/apogee-privacy
+msgid "Players, editors and launchers don't find their folders until you give access"
+msgstr "在你授权之前，播放器、编辑器和启动器找不到自己的文件夹"
+
+#: files/usr/bin/apogee-privacy
+msgid "Hide local addresses from sites (WebRTC)"
+msgstr "对网站隐藏本地地址 (WebRTC)"
+
+#: files/usr/bin/apogee-privacy
+msgid "The browser sends nothing before you press Enter"
+msgstr "在你按下 Enter 之前，浏览器不发送任何内容"
+
+#: files/usr/bin/apogee-privacy
+msgid "No search suggestions, and sites open a little slower"
+msgstr "没有搜索建议，网站打开会稍慢"
+
+#: files/usr/bin/apogee-privacy
+msgid "Sites can't ask for your location, sensors or USB devices"
+msgstr "网站不能请求你的位置、传感器或 USB 设备"
+
+#: files/usr/bin/apogee-privacy
+msgid "Maps don't find you by themselves, and a keyboard can't be set up on its maker's site through WebUSB"
+msgstr "地图不会自动定位你，也无法在厂商网站上通过 WebUSB 设置键盘"
+
+#: files/usr/bin/apogee-privacy
+msgid "Look the same as other people in Firefox"
+msgstr "在 Firefox 中与其他人看起来一样"
+
+#: files/usr/bin/apogee-privacy
+msgid "Sites see UTC time and a light theme, and ask you to prove you're not a robot more often"
+msgstr "网站会看到 UTC 时间和浅色主题，并更常要求你证明自己不是机器人"
+
+#: files/usr/bin/apogee-privacy
+msgid "Ignore new USB devices while the screen is locked"
+msgstr "屏幕锁定时忽略新的 USB 设备"
+
+#: files/usr/bin/apogee-privacy
+msgid "A flash drive or a new keyboard connects after you unlock. The old keyboard comes back only in the same port"
+msgstr "U 盘或新键盘在解锁后才会连接。原来的键盘只有插回同一端口才能恢复"
+
+#: files/usr/bin/apogee-privacy
+msgid "The browser forgets everything when it closes"
+msgstr "浏览器关闭时清除所有数据"
+
+#: files/usr/bin/apogee-privacy
+msgid "You sign in to every site again, and the history is empty"
+msgstr "每个网站都要重新登录，历史记录是空的"
+
+#: files/usr/bin/apogee-privacy
+msgid "DNS goes through Tor"
+msgstr "DNS 通过 Tor"
+
+#: files/usr/bin/apogee-privacy
+msgid "the firewall rules are not loaded"
+msgstr "防火墙规则未加载"
+
+#: files/usr/bin/apogee-privacy
+msgid "Tor is not running, so the network is closed"
+msgstr "Tor 未运行，因此网络已关闭"
+
+#: files/usr/bin/apogee-privacy
+msgid "Tor is connected and answers"
+msgstr "Tor 已连接并有响应"
+
+#: files/usr/bin/apogee-privacy
+msgid "Tor is still connecting"
+msgstr "Tor 仍在连接"
+
+#: files/usr/bin/apogee-privacy
+msgid "no VPN now, the network is closed"
+msgstr "当前没有 VPN，网络已关闭"
+
+#: files/usr/bin/apogee-privacy
+msgid "the camera driver is still loaded"
+msgstr "摄像头驱动程序仍处于加载状态"
+
+#: files/usr/bin/apogee-privacy
+msgid "the camera driver is not loaded"
+msgstr "摄像头驱动程序未加载"
+
+#: files/usr/bin/apogee-privacy
+msgid "PipeWire doesn't answer"
+msgstr "PipeWire 没有响应"
+
+#: files/usr/bin/apogee-privacy
+msgid "apps see no microphones"
+msgstr "应用看不到任何麦克风"
+
+#: files/usr/bin/apogee-privacy
+msgid "the list is empty"
+msgstr "列表是空的"
+
+#: files/usr/bin/apogee-privacy
+msgid "An app is using the camera now. Close it and try again"
+msgstr "有应用正在使用摄像头。请关闭它再试"
+
+#: files/usr/bin/apogee-privacy
+msgid "waiting for the screen to lock"
+msgstr "等待屏幕锁定"
+
+#: files/usr/bin/apogee-privacy
+msgid "the apogee-usb-lock service is not running"
+msgstr "apogee-usb-lock 服务未运行"
+
+#: files/usr/bin/apogee-privacy
+msgid "the Firefox setting is in place"
+msgstr "Firefox 设置已生效"
+
+#: files/usr/bin/apogee-privacy
+msgid "Your DNS server is not responding"
+msgstr "你的 DNS 服务器没有响应"
+
+#: files/usr/bin/apogee-privacy
+msgid "Until it's back, Quad9 answers instead"
+msgstr "在它恢复之前，由 Quad9 应答"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "DNS at home: your server {}"
+msgstr "家庭 DNS：你的服务器 {}"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "the internet goes through {}"
+msgstr "互联网通过 {}"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "{} is still available"
+msgstr "{} 仍然可用"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "{} still opens"
+msgstr "{} 仍然能打开"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "checked on {}: blocked"
+msgstr "已用 {} 检查：已拦截"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "“{}” closes the way to the sign-in page. Turn it off, sign in and turn it on again"
+msgstr "“{}”会挡住登录页面。请将其关闭，登录后再开启"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "“{}” is not an address on your network. Example: 192.168.1.5"
+msgstr "“{}”不是你网络中的地址。示例：192.168.1.5"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "“{}” is not a site name. Example: shop.example.com"
+msgstr "“{}”不是网站名称。示例：shop.example.com"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "{} doesn't answer DNS requests. Check the address and that the server is on"
+msgstr "{} 不应答 DNS 请求。请检查地址，并确认服务器已开启"

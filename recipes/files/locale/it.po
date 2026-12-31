@@ -1,0 +1,247 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: apogee-files\n"
+"Language: it\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Name, A to Z"
+msgstr "Nome, A-Z"
+
+msgid "Name, Z to A"
+msgstr "Nome, Z-A"
+
+msgid "Newest first"
+msgstr "Prima i più recenti"
+
+msgid "Oldest first"
+msgstr "Prima i meno recenti"
+
+msgid "Largest first"
+msgstr "Prima i più grandi"
+
+msgid "Smallest first"
+msgstr "Prima i più piccoli"
+
+msgid "Type"
+msgstr "Tipo"
+
+msgid "Icons"
+msgstr "Icone"
+
+msgid "Details"
+msgstr "Dettagli"
+
+msgid "Larger"
+msgstr "Più grandi"
+
+msgid "Smaller"
+msgstr "Più piccole"
+
+msgid "Default size"
+msgstr "Dimensione predefinita"
+
+msgid "Columns…"
+msgstr "Colonne…"
+
+msgid "Icon captions…"
+msgstr "Didascalie delle icone…"
+
+msgid "Hidden files"
+msgstr "File nascosti"
+
+msgid "Sidebar"
+msgstr "Barra laterale"
+
+msgid "Undo"
+msgstr "Annulla"
+
+msgid "Redo"
+msgstr "Ripeti"
+
+msgid "Select all"
+msgstr "Seleziona tutto"
+
+msgid "Invert selection"
+msgstr "Inverti selezione"
+
+msgid "Select by pattern…"
+msgstr "Seleziona per modello…"
+
+msgid "Pin folder to sidebar"
+msgstr "Fissa cartella a lato"
+
+msgid "Open folder in terminal"
+msgstr "Apri cartella nel terminale"
+
+msgid "New window"
+msgstr "Nuova finestra"
+
+msgid "Files settings"
+msgstr "Impostazioni di File"
+
+msgid "Keyboard shortcuts"
+msgstr "Scorciatoie da tastiera"
+
+msgid "Folder"
+msgstr "Cartella"
+
+msgid "New"
+msgstr "Nuovo"
+
+msgid "Cut (Ctrl+X)"
+msgstr "Taglia (Ctrl+X)"
+
+msgid "Copy (Ctrl+C)"
+msgstr "Copia (Ctrl+C)"
+
+msgid "Paste (Ctrl+V)"
+msgstr "Incolla (Ctrl+V)"
+
+msgid "Rename (F2)"
+msgstr "Rinomina (F2)"
+
+msgid "Move to trash (Delete)"
+msgstr "Sposta nel Cestino (Delete)"
+
+msgid "Sort"
+msgstr "Ordina"
+
+msgctxt "toolbar"
+msgid "View"
+msgstr "Visualizza"
+
+msgid "More"
+msgstr "Altro"
+
+msgid "Properties (Alt+Enter)"
+msgstr "Proprietà (Alt+Enter)"
+
+msgid "Open"
+msgstr "Apri"
+
+msgid "Open in new tab"
+msgstr "Apri in una nuova scheda"
+
+msgid "Open in new window"
+msgstr "Apri in una nuova finestra"
+
+msgid "Open with…"
+msgstr "Apri con…"
+
+msgid "Open with"
+msgstr "Apri con"
+
+msgid "Open in terminal"
+msgstr "Apri nel terminale"
+
+msgid "Show in folder"
+msgstr "Mostra nella cartella"
+
+msgid "Extract"
+msgstr "Estrai"
+
+msgid "Run"
+msgstr "Esegui"
+
+msgid "Start"
+msgstr "Avvia"
+
+msgid "Cut"
+msgstr "Taglia"
+
+msgid "Copy"
+msgstr "Copia"
+
+msgid "Paste"
+msgstr "Incolla"
+
+msgid "Paste into folder"
+msgstr "Incolla nella cartella"
+
+msgid "Rename"
+msgstr "Rinomina"
+
+msgid "Rename…"
+msgstr "Rinomina…"
+
+msgid "Delete"
+msgstr "Elimina"
+
+msgid "Delete permanently…"
+msgstr "Elimina definitivamente…"
+
+msgid "Restore"
+msgstr "Ripristina"
+
+msgid "Empty trash…"
+msgstr "Svuota Cestino…"
+
+msgid "Compress…"
+msgstr "Comprimi…"
+
+msgid "Properties"
+msgstr "Proprietà"
+
+msgid "View"
+msgstr "Visualizza"
+
+msgid "Sort by"
+msgstr "Ordina per"
+
+msgid "Reload"
+msgstr "Ricarica"
+
+msgid "Pin to sidebar"
+msgstr "Fissa a lato"
+
+msgid "Unpin"
+msgstr "Non fissare più"
+
+msgid "Eject"
+msgstr "Espelli"
+
+msgid "Copy path"
+msgstr "Copia percorso"
+
+msgid "Extract to…"
+msgstr "Estrai in…"
+
+msgid "Paste as link"
+msgstr "Incolla come collegamento"
+
+#, c-format
+msgid "%'u item selected"
+msgid_plural "%'u items selected"
+msgstr[0] "%'u elemento selezionato"
+msgstr[1] "%'u elementi selezionati"
+
+#, c-format
+msgid "%'u item"
+msgid_plural "%'u items"
+msgstr[0] "%'u elemento"
+msgstr[1] "%'u elementi"
+
+msgid "Close search (Esc)"
+msgstr "Chiudi ricerca (Esc)"
+
+msgid "Search this folder (Ctrl+F)"
+msgstr "Cerca in questa cartella (Ctrl+F)"
+
+msgid "New tab (Ctrl+T)"
+msgstr "Nuova scheda (Ctrl+T)"
+
+msgid "Up one folder (Alt+↑)"
+msgstr "Cartella superiore (Alt+↑)"
+
+msgid "Refresh (F5)"
+msgstr "Aggiorna (F5)"
+
+msgid "Search"
+msgstr "Cerca"
+
+#, c-format
+msgid "Properties: %s"
+msgstr "Proprietà: %s"

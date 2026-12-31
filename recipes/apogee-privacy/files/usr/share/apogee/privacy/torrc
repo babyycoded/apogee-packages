@@ -1,0 +1,9 @@
+# Tor for the whole PC. Programs do not know about it: tor.nft redirects their connections here.
+DataDirectory /var/lib/apogee-tor
+SocksPort 127.0.0.1:9050
+TransPort 127.0.0.1:9040
+TransPort [::1]:9040
+DNSPort 127.0.0.1:5354
+AutomapHostsOnResolve 1
+VirtualAddrNetworkIPv4 10.192.0.0/10
+AvoidDiskWrites 1

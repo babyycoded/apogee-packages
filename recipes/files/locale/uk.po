@@ -1,0 +1,249 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: apogee-files\n"
+"Language: uk\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+msgid "Name, A to Z"
+msgstr "Ім’я, від А до Я"
+
+msgid "Name, Z to A"
+msgstr "Ім’я, від Я до А"
+
+msgid "Newest first"
+msgstr "Спершу нові"
+
+msgid "Oldest first"
+msgstr "Спершу старі"
+
+msgid "Largest first"
+msgstr "Спершу великі"
+
+msgid "Smallest first"
+msgstr "Спершу малі"
+
+msgid "Type"
+msgstr "Тип"
+
+msgid "Icons"
+msgstr "Значки"
+
+msgid "Details"
+msgstr "Таблиця"
+
+msgid "Larger"
+msgstr "Більше"
+
+msgid "Smaller"
+msgstr "Менше"
+
+msgid "Default size"
+msgstr "Типовий розмір"
+
+msgid "Columns…"
+msgstr "Стовпці…"
+
+msgid "Icon captions…"
+msgstr "Підписи значків…"
+
+msgid "Hidden files"
+msgstr "Приховані файли"
+
+msgid "Sidebar"
+msgstr "Бічна панель"
+
+msgid "Undo"
+msgstr "Скасувати"
+
+msgid "Redo"
+msgstr "Повторити"
+
+msgid "Select all"
+msgstr "Виділити все"
+
+msgid "Invert selection"
+msgstr "Обернути виділення"
+
+msgid "Select by pattern…"
+msgstr "Виділити за шаблоном…"
+
+msgid "Pin folder to sidebar"
+msgstr "Закріпити папку збоку"
+
+msgid "Open folder in terminal"
+msgstr "Відкрити папку в терміналі"
+
+msgid "New window"
+msgstr "Нове вікно"
+
+msgid "Files settings"
+msgstr "Налаштування «Файлів»"
+
+msgid "Keyboard shortcuts"
+msgstr "Сполучення клавіш"
+
+msgid "Folder"
+msgstr "Папка"
+
+msgid "New"
+msgstr "Створити"
+
+msgid "Cut (Ctrl+X)"
+msgstr "Вирізати (Ctrl+X)"
+
+msgid "Copy (Ctrl+C)"
+msgstr "Копіювати (Ctrl+C)"
+
+msgid "Paste (Ctrl+V)"
+msgstr "Вставити (Ctrl+V)"
+
+msgid "Rename (F2)"
+msgstr "Перейменувати (F2)"
+
+msgid "Move to trash (Delete)"
+msgstr "Перемістити до кошика (Delete)"
+
+msgid "Sort"
+msgstr "Сортувати"
+
+msgctxt "toolbar"
+msgid "View"
+msgstr "Вигляд"
+
+msgid "More"
+msgstr "Ще"
+
+msgid "Properties (Alt+Enter)"
+msgstr "Властивості (Alt+Enter)"
+
+msgid "Open"
+msgstr "Відкрити"
+
+msgid "Open in new tab"
+msgstr "Відкрити в новій вкладці"
+
+msgid "Open in new window"
+msgstr "Відкрити в новому вікні"
+
+msgid "Open with…"
+msgstr "Відкрити за допомогою…"
+
+msgid "Open with"
+msgstr "Відкрити за допомогою"
+
+msgid "Open in terminal"
+msgstr "Відкрити в терміналі"
+
+msgid "Show in folder"
+msgstr "Показати в папці"
+
+msgid "Extract"
+msgstr "Видобути"
+
+msgid "Run"
+msgstr "Запустити"
+
+msgid "Start"
+msgstr "Запустити"
+
+msgid "Cut"
+msgstr "Вирізати"
+
+msgid "Copy"
+msgstr "Копіювати"
+
+msgid "Paste"
+msgstr "Вставити"
+
+msgid "Paste into folder"
+msgstr "Вставити в папку"
+
+msgid "Rename"
+msgstr "Перейменувати"
+
+msgid "Rename…"
+msgstr "Перейменувати…"
+
+msgid "Delete"
+msgstr "Видалити"
+
+msgid "Delete permanently…"
+msgstr "Видалити остаточно…"
+
+msgid "Restore"
+msgstr "Відновити"
+
+msgid "Empty trash…"
+msgstr "Очистити кошик…"
+
+msgid "Compress…"
+msgstr "Стиснути…"
+
+msgid "Properties"
+msgstr "Властивості"
+
+msgid "View"
+msgstr "Вигляд"
+
+msgid "Sort by"
+msgstr "Сортування"
+
+msgid "Reload"
+msgstr "Оновити"
+
+msgid "Pin to sidebar"
+msgstr "Закріпити збоку"
+
+msgid "Unpin"
+msgstr "Відкріпити"
+
+msgid "Eject"
+msgstr "Вийняти"
+
+msgid "Copy path"
+msgstr "Копіювати шлях"
+
+msgid "Extract to…"
+msgstr "Видобути до…"
+
+msgid "Paste as link"
+msgstr "Вставити як посилання"
+
+#, c-format
+msgid "%'u item selected"
+msgid_plural "%'u items selected"
+msgstr[0] "Вибрано %'u елемент"
+msgstr[1] "Вибрано %'u елементи"
+msgstr[2] "Вибрано %'u елементів"
+
+#, c-format
+msgid "%'u item"
+msgid_plural "%'u items"
+msgstr[0] "%'u елемент"
+msgstr[1] "%'u елементи"
+msgstr[2] "%'u елементів"
+
+msgid "Close search (Esc)"
+msgstr "Закрити пошук (Esc)"
+
+msgid "Search this folder (Ctrl+F)"
+msgstr "Пошук у цій папці (Ctrl+F)"
+
+msgid "New tab (Ctrl+T)"
+msgstr "Нова вкладка (Ctrl+T)"
+
+msgid "Up one folder (Alt+↑)"
+msgstr "На папку вище (Alt+↑)"
+
+msgid "Refresh (F5)"
+msgstr "Оновити (F5)"
+
+msgid "Search"
+msgstr "Пошук"
+
+#, c-format
+msgid "Properties: %s"
+msgstr "Властивості: %s"

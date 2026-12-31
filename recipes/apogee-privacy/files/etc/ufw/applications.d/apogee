@@ -1,0 +1,34 @@
+[Apogee-LocalSend]
+title=LocalSend
+description=Receive files from phones and computers in the home network
+ports=53317
+
+[Apogee-KDEConnect]
+title=KDE Connect
+description=Phone link
+ports=1714:1764/tcp|1714:1764/udp
+
+[Apogee-SteamRemotePlay]
+title=Steam Remote Play
+description=Stream games from this PC to another screen at home
+ports=27036,27037/tcp|27031:27036/udp|10400,10401/udp
+
+[Apogee-SteamTransfer]
+title=Steam local game transfer
+description=Give installed games to another PC at home
+ports=27040/tcp
+
+[Apogee-AirPlay]
+title=AirPlay speakers
+description=Timing and control replies from AirPlay speakers
+ports=6001:6010/udp
+
+[Apogee-VLCCast]
+title=VLC to Chromecast
+description=Chromecast fetches the video from this computer
+ports=8010/tcp
+
+[Apogee-Inner]
+title=Networks inside this PC
+description=Address and DNS for virtual machines and for devices that share the internet of this PC
+ports=53|67/udp

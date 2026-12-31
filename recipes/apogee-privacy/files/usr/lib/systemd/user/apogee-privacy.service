@@ -1,0 +1,14 @@
+[Unit]
+Description=Apogee: ask about a new network and tell about DNS
+PartOf=graphical-session.target
+# the login screen has its own session, and there is nobody to ask there
+ConditionUser=!@system
+# the live installation image: the answer would be lost with it
+ConditionPathExists=!/run/archiso
+After=graphical-session.target
+# networks change in bursts; without this the fifth start in ten seconds would stop the watch for good
+StartLimitIntervalSec=0
+
+[Service]
+ExecStart=/usr/bin/apogee-privacy talk
+Slice=background.slice

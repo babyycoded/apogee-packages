@@ -1,0 +1,31 @@
+#!/bin/bash
+# While the screen is locked, new USB devices do not connect. Those that were there already are recognized when plugged in again.
+#   watch: wait for the lock; add <device>: called by udev; stop: lift the block
+shopt -s nullglob
+known=/run/apogee/usb-known
+# The model number alone is not enough: any flash drive can claim it. So the name, serial number and port must match too.
+id() { echo "${1##*/} $(cat "$1"/{idVendor,idProduct,bcdDevice,bDeviceClass,product,serial} 2> /dev/null | tr '\n' ' ')"; }
+close() {
+  [ -e $known ] && return
+  mkdir -p /run/apogee
+  for d in /sys/bus/usb/devices/*/idVendor; do id "${d%/*}"; done > $known
+  for h in /sys/bus/usb/devices/usb*/authorized_default; do echo 0 > "$h"; done
+}
+open() {
+  [ -e $known ] || return
+  rm -f $known
+  for h in /sys/bus/usb/devices/usb*/authorized_default; do echo 1 > "$h"; done
+  for a in /sys/bus/usb/devices/*/authorized; do [ "$(< "$a")" = 1 ] || echo 1 > "$a"; done
+}
+look() {
+  for s in $(loginctl --no-legend list-sessions | awk '{print $1}'); do
+    [ "$(loginctl show-session -p LockedHint --value "$s" 2> /dev/null)" = yes ] && { close; return; }
+  done
+  open
+}
+case $1 in
+  watch) look; while read -r _; do look; done < <(exec busctl --json=short monitor --match="type='signal',interface='org.freedesktop.DBus.Properties',member='PropertiesChanged',path_namespace='/org/freedesktop/login1/session'") ;;
+  add) grep -qxF "$(id "/sys$2")" $known && echo 1 > "/sys$2/authorized" ;;
+  stop) open ;;
+esac
+exit 0

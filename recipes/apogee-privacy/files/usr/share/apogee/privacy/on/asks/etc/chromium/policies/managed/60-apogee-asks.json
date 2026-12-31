@@ -1,0 +1,8 @@
+{
+  "DefaultGeolocationSetting": 2,
+  "DefaultSensorsSetting": 2,
+  "DefaultWebUsbGuardSetting": 2,
+  "DefaultWebBluetoothGuardSetting": 2,
+  "DefaultLocalFontsSetting": 2,
+  "DefaultIdleDetectionSetting": 2
+}

@@ -1,0 +1,10 @@
+[Unit]
+Description=Apogee: watch for network changes
+PartOf=graphical-session.target
+# the login screen has its own session, and there is nobody to ask there
+ConditionUser=!@system
+# the live installation image: the answer would be lost with it
+ConditionPathExists=!/run/archiso
+
+[Path]
+PathChanged=/run/apogee/privacy

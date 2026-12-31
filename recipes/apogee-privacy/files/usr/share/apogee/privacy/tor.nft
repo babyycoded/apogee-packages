@@ -1,0 +1,40 @@
+# The whole PC through Tor. TCP and DNS are redirected into it, nothing else gets out, even if Tor itself is not running.
+table inet apogee_tor
+delete table inet apogee_tor
+table inet apogee_tor {
+  set home { type ifname; }
+  chain nat {
+    type nat hook output priority dstnat; policy accept;
+    meta skuid tor accept
+    fib daddr type local accept
+    udp dport 53 redirect to :5354
+    oifname @home ip daddr { 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 169.254.0.0/16 } accept
+    oifname @home ip6 daddr { fe80::/10, fc00::/7 } accept
+    meta skuid chrony tcp dport 4460 accept
+    meta l4proto tcp redirect to :9040
+  }
+  chain output {
+    type filter hook output priority filter + 10; policy accept;
+    meta skuid tor accept
+    meta mark != 0 accept comment "VPN: ordinary apps can't mark packets"
+    ip daddr 127.0.0.0/8 accept
+    ip6 daddr ::1 accept
+    fib daddr type local accept
+    udp dport { 67, 547 } accept comment "DHCP"
+    icmpv6 type { nd-router-solicit, nd-neighbor-solicit, nd-neighbor-advert, mld2-listener-report } accept
+    meta skuid chrony meta l4proto { tcp, udp } th dport { 123, 4460 } accept comment "Tor needs the right time"
+    meta l4proto { tcp, udp } th dport { 53, 853 } reject with icmpx admin-prohibited
+    oifname @home ip daddr { 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 169.254.0.0/16, 224.0.0.0/4, 255.255.255.255 } accept
+    oifname @home ip6 daddr { fe80::/10, fc00::/7, ff00::/8 } accept
+    reject with icmpx admin-prohibited
+  }
+  chain last {
+    type filter hook postrouting priority filter; policy accept;
+    oifname { "wl*", "en*", "eth*", "ww*", "usb*", "bnep*" } ip daddr 127.0.0.0/8 drop comment "bound to the network card, can't go through Tor"
+    oifname { "wl*", "en*", "eth*", "ww*", "usb*", "bnep*" } ip6 daddr ::1 drop
+  }
+  chain forward {
+    type filter hook forward priority filter + 10; policy accept;
+    oifname { "wl*", "en*", "eth*", "ww*", "usb*", "bnep*" } drop comment "virtual machines would bypass Tor"
+  }
+}

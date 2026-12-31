@@ -1,0 +1,10 @@
+# Last, after the systemd and dbus hooks: chrony and avahi run as their own users, and those hooks create them.
+[Trigger]
+Type = Package
+Operation = Install
+Target = apogee-privacy
+
+[Action]
+Description = Turning on privacy protection, standard level...
+When = PostTransaction
+Exec = /usr/bin/apogee-privacy setup

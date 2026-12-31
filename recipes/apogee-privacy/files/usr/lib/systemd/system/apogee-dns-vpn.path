@@ -1,0 +1,8 @@
+[Unit]
+Description=Apogee: notice that a VPN has taken over DNS
+
+[Path]
+PathChanged=/run/systemd/resolve/netif
+
+[Install]
+WantedBy=multi-user.target

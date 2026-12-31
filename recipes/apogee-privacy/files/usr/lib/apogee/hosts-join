@@ -1,0 +1,8 @@
+#!/bin/bash
+# The name table for systemd-resolved: your own /etc/hosts, then the ad and tracker list minus the user's exceptions.
+# Written into the same file, not next to it: the resolver sees it through BindReadOnlyPaths and would not notice a new file.
+out=/var/lib/apogee/privacy/hosts free=/etc/apogee/privacy/sites
+mkdir -p "${out%/*}"
+[ -e $free ] || free=/dev/null
+{ cat /etc/hosts; echo; awk 'FILENAME != ARGV[2] { free[$1]; next }
+  { n = $2; while (n != "") { if (n in free) next; if (!(i = index(n, "."))) break; n = substr(n, i + 1) } print }' $free /usr/share/apogee/privacy/trackers; } > $out

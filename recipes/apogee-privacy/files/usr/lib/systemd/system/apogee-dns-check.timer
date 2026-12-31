@@ -1,0 +1,10 @@
+[Unit]
+Description=Apogee: check that Quad9 responds
+
+[Timer]
+OnActiveSec=2min
+OnUnitInactiveSec=2min
+AccuracySec=20s
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,196 @@
+#!/usr/bin/python3 -I
+"""Checks the DNS watchdog on fake networks, without root and without a real network: its own network namespace, where the Quad9 addresses belong to us.
+
+  pkgs/apogee-privacy/check-dns              all networks, less than a minute
+  pkgs/apogee-privacy/check-dns PROGRAM      the same for another apogee-privacy, for example an earlier one
+
+Real: sockets, TLS, certificates, apogee-privacy itself and the apogee-dns-check service. Replaced: resolvectl (behaves like resolved
+at the standard level: takes TLS with any certificate, asks in the open when there is no TLS), systemctl and the list of networks. What the real
+systemd-resolved does is checked in a virtual machine: CHECKS.md.
+"""
+import os, pathlib, shutil, socket, ssl, subprocess, sys, tempfile, threading, time, types
+
+HERE = pathlib.Path(__file__).resolve().parent
+sys.dont_write_bytecode = True
+QUAD9, NOBODY = ("9.9.9.9", "149.112.112.112"), "192.0.2.1"
+
+TEAM = 6  # this many separate networks work at once, each takes its share of the cases
+if "APOGEE_CHECK_DNS" not in os.environ:
+    cmd = ["unshare", "-rmn", "--propagation", "private", sys.executable, "-I", __file__, *(str(pathlib.Path(a).resolve()) for a in sys.argv[1:])]
+    team = [subprocess.Popen(cmd, env=os.environ | {"APOGEE_CHECK_DNS": str(i)}) for i in range(TEAM)]
+    lost = sum(t.wait() != 0 for t in team)
+    print("Some networks failed, see above" if lost else "All good")
+    sys.exit(bool(lost))
+
+FILES = HERE / "files"
+APP = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else FILES / "usr/bin/apogee-privacy"
+sh = lambda *a: subprocess.run(a, check=True, capture_output=True, text=True).stdout
+sh("mount", "-t", "tmpfs", "t", "/run")
+sh("ip", "link", "set", "lo", "up")
+for a in (*QUAD9, NOBODY): sh("ip", "addr", "add", f"{a}/32", "dev", "lo")
+BOX = pathlib.Path(tempfile.mkdtemp(dir="/run"))
+
+
+# --- the others on the network
+def answer(ask, ips, code=0):
+    body = b"".join(b"\xc0\x0c\0\1\0\1\0\0\0\x3c\0\4" + socket.inet_aton(i) for i in ips)
+    return ask[:2] + bytes([0x81, 0x80 | code]) + b"\0\1" + len(ips).to_bytes(2, "big") + b"\0\0\0\0" + ask[12:] + body
+
+
+SAY = {"quad9": lambda q: answer(q, QUAD9), "own page": lambda q: answer(q, ["10.0.0.1"]), "refused": lambda q: answer(q, [], 5),
+       "two bytes": lambda q: q[:2], "old id": lambda q: b"\xa9\x09" + answer(q, QUAD9)[2:], "wrong question": lambda q: answer(q[:12] + b"\7example\3com\0\0\1\0\1", QUAD9),
+       "empty": lambda q: answer(q, [])}
+
+
+class Net:
+    """tls: who is on port 853 (real, stranger, late: the certificate is no longer valid, hush: accepts and stays silent). open: what port 53 answers. everyone: all of port 53 is intercepted."""
+    def __init__(self, tls="", open="", everyone=False):
+        self.socks, self.seen = [], []
+        for ip in QUAD9 if tls else ():
+            s = socket.create_server((ip, 853)); self.socks.append(s)
+            threading.Thread(target=self.tls, args=(s, tls), daemon=True).start()
+        for ip in (*QUAD9, *[NOBODY] * everyone) if open else ():
+            s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM); s.bind((ip, 53)); self.socks.append(s)
+            threading.Thread(target=self.open, args=(s, SAY[open]), daemon=True).start()
+
+    def tls(self, s, who):
+        ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        if who != "hush": ctx.load_cert_chain(BOX / f"{who}.pem", BOX / f"{who}.key")
+        kept = []
+        while True:
+            try: raw, _a = s.accept()
+            except OSError: return
+            if who == "hush": kept.append(raw); continue
+            try:
+                raw.settimeout(3)
+                with ctx.wrap_socket(raw, server_side=True) as c:
+                    n = int.from_bytes(c.recv(2), "big"); q = c.recv(n); a = answer(q, QUAD9)
+                    c.sendall(len(a).to_bytes(2, "big")); c.sendall(a)
+            except OSError: pass
+
+    def open(self, s, say):
+        while True:
+            try: q, who = s.recvfrom(4096)
+            except OSError: return
+            if not who: return  # closed
+            self.seen.append(q)
+            s.sendto(say(q), who)
+
+    def close(self):
+        for s in self.socks:
+            try: s.shutdown(socket.SHUT_RDWR)
+            except OSError: pass
+            s.close()
+
+
+def certs():
+    day = ["-days", "2"]
+    sh("openssl", "req", "-x509", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:P-256", "-nodes", "-subj", "/CN=check", "-addext", "keyUsage=critical,keyCertSign,cRLSign", "-keyout", f"{BOX}/ca.key", "-out", f"{BOX}/ca.pem", *day)
+    for who, by, when in ("real", "ca", day), ("late", "ca", ["-not_before", "20200101000000Z", "-not_after", "20210101000000Z"]), ("stranger", "", day):
+        cmd = ["openssl", "req", "-x509", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:P-256", "-nodes", "-subj", "/CN=dns.quad9.net", "-addext", "subjectAltName=DNS:dns.quad9.net",
+               "-addext", "basicConstraints=critical,CA:FALSE", "-keyout", f"{BOX}/{who}.key", "-out", f"{BOX}/{who}.pem", *when]
+        sh(*cmd, *(["-addext", "authorityKeyIdentifier=keyid", "-CA", f"{BOX}/{by}.pem", "-CAkey", f"{BOX}/{by}.key"] if by else []))
+    os.environ["SSL_CERT_FILE"], os.environ["SSL_CERT_DIR"] = f"{BOX}/ca.pem", "/nonexistent"
+
+
+def stubs():
+    b = BOX / "bin"; b.mkdir()
+    (b / "systemctl").write_text("#!/bin/sh\nexit 0\n")
+    (b / "nmcli").write_text("#!/bin/sh\nexit 0\n")
+    (b / "resolvectl").write_text(f"""#!/usr/bin/python3 -I
+import os, socket, ssl, sys
+if any(a.startswith("--interface") for a in sys.argv): os.path.exists("{BOX}/net-dns") and print("found"); sys.exit(not os.path.exists("{BOX}/net-dns"))
+q = b"\\1\\2\\1\\0\\0\\1\\0\\0\\0\\0\\0\\0\\3dns\\5quad9\\3net\\0\\0\\1\\0\\1"
+def said(how):
+    print("dns.quad9.net: 9.9.9.9\\n\\n-- Data is authenticated: no; Data was acquired via local or encrypted transport: " + how); sys.exit(0)
+try:
+    c = ssl._create_unverified_context()
+    with socket.create_connection(("9.9.9.9", 853), 1) as r, c.wrap_socket(r) as s:
+        s.sendall(len(q).to_bytes(2, "big") + q)
+        if len(s.recv(512)): said("yes")
+except OSError: pass
+try:
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM); s.settimeout(1); s.connect(("9.9.9.9", 53)); s.send(q)
+    if len(s.recv(512)) > 11: said("no")
+except OSError: pass
+sys.exit(1)
+""")
+    (b / "apogee-privacy").write_text(f"#!/bin/sh\necho \"$@\" >> {BOX}/called\n")
+    for f in b.iterdir(): f.chmod(0o755)
+    os.environ["PATH"] = f"{b}:/usr/bin"
+
+
+certs(); stubs()
+P = types.ModuleType("privacy")
+code, last, _args = APP.read_text().rpartition("\nmain(")  # the last line starts the program, it is not needed here
+assert last
+exec(compile(code, str(APP), "exec"), P.__dict__)
+P.ETC = BOX / "etc"
+P.nets = lambda: [{"iface": "lo", "place": "away", "mark": "m", "name": "Test", "kind": "wifi"}]
+P.nets.cache_clear = lambda: None
+P.prop = lambda *a: ([[0, 2, b"", 0, "dns.quad9.net"]], "yes" if P.on("dns-only", P.state()) else "opportunistic", [[0, ".", True]])
+
+
+def fresh(**put):
+    for f in P.NETDNS, P.VPNDNS, P.OWNDNS, P.DEAD, P.RUN / "dns", P.RUN / "own", P.RUN / "dns-proven", BOX / "called", BOX / "net-dns": f.unlink(missing_ok=True)
+    P.RUN.mkdir(parents=True, exist_ok=True)
+    (BOX / "net-dns").touch()
+    P.save(P.ETC / "state.json", {"level": "normal", "set": put})
+
+
+def result():
+    news = (P.RUN / "dns").read_text() if (P.RUN / "dns").exists() else ""
+    return "network" if P.NETDNS.exists() else "quad9", news, P.dns_now()[0]
+
+
+def probe():
+    """The service that runs every two minutes: did it come to the full check."""
+    (BOX / "called").unlink(missing_ok=True)
+    script = APP.parent.parent / "lib/apogee/dns-check"  # the probe lies next to the program: both in the sources and in an unpacked package
+    subprocess.run([str(script)], capture_output=True)
+    return (BOX / "called").exists()
+
+
+bad = turn = 0
+def test(name, net, want, full=None, put=None, before=None):
+    """want: whose DNS is used, what the person was told, whether the measure counts as working. full: whether the probe must call the full check after it."""
+    global bad, turn
+    turn += 1
+    if turn % TEAM != int(os.environ["APOGEE_CHECK_DNS"]): return
+    fresh(**put or {})
+    if before: before()
+    t, n = time.monotonic(), Net(**net)
+    try:
+        P.dns_check(); got = result()
+        again = probe() if full is not None else None
+    finally: n.close()
+    ok = got == want and again == full
+    bad += not ok
+    print(f"  {'ok  ' if ok else 'FAIL'} {time.monotonic() - t:4.1f} s  {name}" + ("" if ok else f"\n         want {want}, full check {full}\n         got  {got}, full check {again}"), flush=True)
+
+
+good = "quad9", "", True
+test("Quad9 with its own certificate", dict(tls="real", open="quad9"), good, False)
+test("only port 853 is open", dict(tls="real"), good, False)
+test("port 853 closed, plain answers look right", dict(open="quad9"), ("quad9", "plain", False), True)
+test("port 853 silent, plain answers look right", dict(tls="hush", open="quad9"), ("quad9", "plain", False), True)
+test("port 853 closed, every name leads to the network's page", dict(open="own page", everyone=True), ("network", "fake", False), True)
+test("port 853 closed, right answers, but port 53 is intercepted", dict(open="quad9", everyone=True), ("network", "fake", False), True)
+test("a stranger's certificate on port 853", dict(tls="stranger", open="quad9"), ("network", "fake", False), True)
+test("a stranger's certificate, encrypted DNS only", dict(tls="stranger", open="quad9"), ("network", "fake", False), True, {"dns-only": True})
+for lie in "two bytes", "old id", "wrong question": test(f"port 853 closed, not an answer to our question: {lie}", dict(open=lie), ("network", "lost", False), True)
+for lie in "refused", "empty": test(f"port 853 closed, no address in the answer: {lie}", dict(open=lie), ("network", "fake", False), True)
+test("nobody answers, the network's DNS works", {}, ("network", "lost", False), True)
+test("nobody answers at all", {}, good, True, before=lambda: (BOX / "net-dns").unlink())
+test("never the network's DNS, intercepted", dict(open="own page", everyone=True), ("quad9", "fake", False), True, {"dns-hard": True})
+test("the certificate has expired by this PC's clock", dict(tls="late", open="quad9"), good, True)
+def own(): P.OWNDNS.parent.mkdir(parents=True, exist_ok=True); P.OWNDNS.write_text(f"[Resolve]\nDNS=\nDNS={QUAD9[0]}\nDomains=~.\nDNSOverTLS=no\n"); P.address = lambda t: (P.ipaddress.ip_address(QUAD9[0]), 53)
+test("your own server, it blocks the name dns.quad9.net", dict(open="empty"), good, False, before=own)
+test("your own server is silent, Quad9 answers", dict(tls="real"), good, True, before=own)
+def fell(news): return lambda: (P.NETDNS.parent.mkdir(parents=True, exist_ok=True), P.NETDNS.write_text("x"), (P.RUN / "dns").write_text(news))
+test("Quad9 came back", dict(tls="real", open="quad9"), ("quad9", "back", True), False, before=fell("lost"))
+test("came back without encryption", dict(open="quad9"), ("quad9", "plain", False), True, before=fell("lost"))
+test("still intercepted", dict(open="own page", everyone=True), ("network", "fake", False), True, before=fell("fake"))
+
+shutil.rmtree(BOX, ignore_errors=True)
+sys.exit(bool(bad))

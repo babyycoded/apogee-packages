@@ -1,0 +1,887 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: apogee-privacy\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: files/usr/bin/apogee-privacy
+msgid "Apogee privacy: a level, separate measures, home networks.\n\n  apogee-privacy status                    what is on, how it was checked, what it costs\n  apogee-privacy level normal|strict|max   standard, strict, maximum\n  apogee-privacy set MEASURE on|off        override the level for one measure; status prints the names\n  apogee-privacy net status                connected networks: home, public, no answer\n  apogee-privacy net home|away [INTERFACE] answer for a network; without an interface, the one that leads to the internet\n  apogee-privacy net login                 sign-in window of a hotel or café network\n  apogee-privacy allow SERVICE on|off      open at home: steam localsend kdeconnect airplay chromecast\n  apogee-privacy sites [NAME…]             sites the ad and tracker list must not touch; without names, none\n  apogee-privacy server ADDRESS|off        your own DNS at home, such as Pi-hole or AdGuard Home; off means Quad9\n  apogee-privacy undo                      standard level without overrides, home services closed\n  apogee-privacy restore STATE             put things back: STATE is the state field of an earlier reply\n\nWith --json and outside a terminal, every command replies in JSON: the same as status, or {\"ok\": false, \"code\": …, \"error\": \"phrase\"}.\ncode: usage (wrong command), cancelled (no password entered), denied (no permission), failed (did not work)."
+msgstr "Privacidad de Apogee: un nivel, medidas sueltas y redes domésticas.\n\n  apogee-privacy status                    qué está activo, cómo se ha comprobado y qué cuesta\n  apogee-privacy level normal|strict|max   estándar, estricto, máximo\n  apogee-privacy set MEDIDA on|off         cambiar una medida al margen del nivel; status muestra los nombres\n  apogee-privacy net status                redes conectadas: doméstica, pública, sin respuesta\n  apogee-privacy net home|away [INTERFAZ]  responder por una red; sin interfaz, la que lleva a internet\n  apogee-privacy net login                 ventana de acceso a la red de un hotel o cafetería\n  apogee-privacy allow SERVICIO on|off     abrir en casa: steam localsend kdeconnect airplay chromecast\n  apogee-privacy sites [NOMBRE…]           sitios que la lista de anuncios y rastreadores no debe tocar; sin nombres, ninguno\n  apogee-privacy server DIRECCIÓN|off      tu propio DNS en casa, como Pi-hole o AdGuard Home; off significa Quad9\n  apogee-privacy undo                      nivel estándar sin cambios sueltos, servicios domésticos cerrados\n  apogee-privacy restore ESTADO            dejarlo como estaba: ESTADO es el campo state de una respuesta anterior\n\nCon --json y fuera de un terminal, todos los comandos responden en JSON: lo mismo que status, o {\"ok\": false, \"code\": …, \"error\": \"frase\"}.\ncode: usage (comando incorrecto), cancelled (sin contraseña), denied (sin permiso), failed (no ha funcionado)."
+
+#: files/usr/bin/apogee-privacy
+msgid "Permission denied: an administrator password and an open session are required"
+msgstr "Permiso denegado: hacen falta una contraseña de administrador y una sesión abierta"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "Failed: {}. Details: journalctl -t apogee-privacy"
+msgstr "Error: {}. Detalles: journalctl -t apogee-privacy"
+
+#: files/usr/bin/apogee-privacy
+msgid "no such setting"
+msgstr "no existe ese ajuste"
+
+#: files/usr/bin/apogee-privacy
+msgid "visible only from the session"
+msgstr "solo visible desde la sesión"
+
+#: files/usr/bin/apogee-privacy
+msgid "DNS is provided by the VPN"
+msgstr "El DNS lo proporciona la VPN"
+
+#: files/usr/bin/apogee-privacy
+msgid "The network answers in place of Quad9: it can see site names and replace addresses"
+msgstr "La red responde en lugar de Quad9: puede ver los nombres de los sitios y sustituir direcciones"
+
+#: files/usr/bin/apogee-privacy
+msgid "The network blocks encryption: it can see site names and replace Quad9's answers"
+msgstr "La red bloquea el cifrado: puede ver los nombres de los sitios y sustituir las respuestas de Quad9"
+
+#: files/usr/bin/apogee-privacy
+msgid "Quad9 failed to answer three times in a row, the network's DNS is used"
+msgstr "Quad9 no ha respondido tres veces seguidas; se usa el DNS de la red"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "systemd-resolved: {} Quad9 addresses, encrypted only"
+msgstr "systemd-resolved: {} direcciones de Quad9, solo con cifrado"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "systemd-resolved: {} Quad9 addresses, encrypted if the network allows it"
+msgstr "systemd-resolved: {} direcciones de Quad9, con cifrado si la red lo permite"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "systemd-resolved: {} Quad9 addresses, not encrypted"
+msgstr "systemd-resolved: {} direcciones de Quad9, sin cifrado"
+
+#: files/usr/bin/apogee-privacy
+msgid "ufw is off"
+msgstr "ufw está desactivado"
+
+#: files/usr/bin/apogee-privacy
+msgid "ufw is running, incoming connections are dropped"
+msgstr "ufw está activo y rechaza las conexiones entrantes"
+
+#: files/usr/bin/apogee-privacy
+msgid "nftables drops broadcasts on public networks"
+msgstr "nftables descarta la difusión en redes públicas"
+
+#: files/usr/bin/apogee-privacy
+msgid "the apogee-quiet service is not running"
+msgstr "el servicio apogee-quiet no está activo"
+
+#: files/usr/bin/apogee-privacy
+msgid "this PC has no Wi-Fi"
+msgstr "este PC no tiene Wi-Fi"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "{}: factory address for now, changes on the next connection"
+msgstr "{}: dirección de fábrica por ahora, cambiará en la próxima conexión"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "{}: not the factory address"
+msgstr "{}: no es la dirección de fábrica"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "{} is missing"
+msgstr "falta {}"
+
+#: files/usr/bin/apogee-privacy
+msgid "NetworkManager doesn't send the name over Wi-Fi, avahi runs without announcements"
+msgstr "NetworkManager no envía el nombre por Wi-Fi; avahi funciona sin anuncios"
+
+#: files/usr/bin/apogee-privacy
+msgid "avahi runs with other settings"
+msgstr "avahi funciona con otra configuración"
+
+#: files/usr/bin/apogee-privacy
+msgid "chrony is not running"
+msgstr "chrony no está activo"
+
+#: files/usr/bin/apogee-privacy
+msgid "chrony has no signed answer yet"
+msgstr "chrony aún no tiene una respuesta firmada"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "chrony: servers answering with a signature: {}"
+msgstr "chrony: servidores que responden con firma: {}"
+
+#: files/usr/bin/apogee-privacy
+msgid "NetworkManager doesn't check the network"
+msgstr "NetworkManager no comprueba la red"
+
+#: files/usr/bin/apogee-privacy
+msgid "NetworkManager still checks the network"
+msgstr "NetworkManager sigue comprobando la red"
+
+#: files/usr/bin/apogee-privacy
+msgid "avahi is off"
+msgstr "avahi está desactivado"
+
+#: files/usr/bin/apogee-privacy
+msgid "avahi is running"
+msgstr "avahi está activo"
+
+#: files/usr/bin/apogee-privacy
+msgid "cleanup starts after the next sign-in"
+msgstr "la limpieza empezará tras el próximo inicio de sesión"
+
+#: files/usr/bin/apogee-privacy
+msgid "systemd-tmpfiles cleans up once a day"
+msgstr "systemd-tmpfiles limpia una vez al día"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "no block in {}"
+msgstr "no hay bloqueo en {}"
+
+#: files/usr/bin/apogee-privacy
+msgid "the system-wide Flatpak block is in place"
+msgstr "el bloqueo general de Flatpak está puesto"
+
+#: files/usr/bin/apogee-privacy
+msgid "the system-wide Flatpak block is in place, but it doesn't cover apps installed with --user"
+msgstr "el bloqueo general de Flatpak está puesto, pero no afecta a las apps instaladas con --user"
+
+#: files/usr/bin/apogee-privacy
+msgid "session apps receive DO_NOT_TRACK=1"
+msgstr "las apps de la sesión reciben DO_NOT_TRACK=1"
+
+#: files/usr/bin/apogee-privacy
+msgid "takes effect after the next sign-in"
+msgstr "se aplicará tras el próximo inicio de sesión"
+
+#: files/usr/bin/apogee-privacy
+msgid "IPv6 is disabled in the kernel"
+msgstr "IPv6 está desactivado en el kernel"
+
+#: files/usr/bin/apogee-privacy
+msgid "Apps"
+msgstr "Apps"
+
+#: files/usr/bin/apogee-privacy
+msgid "Data on disk"
+msgstr "Datos en disco"
+
+#: files/usr/bin/apogee-privacy
+msgid "Network"
+msgstr "Red"
+
+#: files/usr/bin/apogee-privacy
+msgid "Games, calls, shopping and home printing work without limits"
+msgstr "Los juegos, las llamadas, las compras y la impresión en casa funcionan sin límites"
+
+#: files/usr/bin/apogee-privacy
+msgid "Standard"
+msgstr "Estándar"
+
+#: files/usr/bin/apogee-privacy
+msgid "Strict"
+msgstr "Estricto"
+
+#: files/usr/bin/apogee-privacy
+msgid "Maximum"
+msgstr "Máximo"
+
+#: files/usr/bin/apogee-privacy
+msgid "DNS through Quad9"
+msgstr "DNS a través de Quad9"
+
+#: files/usr/bin/apogee-privacy
+msgid "The sites you visit are seen by Quad9, not your provider. If the network blocks encryption, requests go out unencrypted and you get a notification"
+msgstr "Los sitios que visitas los ve Quad9, no tu proveedor. Si la red bloquea el cifrado, las consultas salen sin cifrar y recibes una notificación"
+
+#: files/usr/bin/apogee-privacy
+msgid "Encrypted DNS only"
+msgstr "Solo DNS cifrado"
+
+#: files/usr/bin/apogee-privacy
+msgid "If the network blocks encryption, sites don't open for about 15 seconds, then the network's DNS is used and you get a notification"
+msgstr "Si la red bloquea el cifrado, los sitios no se abren durante unos 15 segundos; luego se usa el DNS de la red y recibes una notificación"
+
+#: files/usr/bin/apogee-privacy
+msgid "Never use the network's DNS"
+msgstr "No usar nunca el DNS de la red"
+
+#: files/usr/bin/apogee-privacy
+msgid "If Quad9 is unavailable or the PC clock is wrong, sites don't open"
+msgstr "Si Quad9 no está disponible o el reloj del PC va mal, los sitios no se abren"
+
+#: files/usr/bin/apogee-privacy
+msgid "Block incoming connections"
+msgstr "Bloquear conexiones entrantes"
+
+#: files/usr/bin/apogee-privacy
+msgid "LocalSend, your phone, Steam streaming and game transfer are allowed separately and only on the home network"
+msgstr "LocalSend, el teléfono, el streaming de Steam y la transferencia de juegos se permiten aparte y solo en la red doméstica"
+
+#: files/usr/bin/apogee-privacy
+msgid "Hide the PC on public networks"
+msgstr "Ocultar el PC en redes públicas"
+
+#: files/usr/bin/apogee-privacy
+msgid "Your phone, speakers and other PCs with Steam are not found there, and games don't open a port on the router"
+msgstr "Allí no se encuentran el teléfono, los altavoces ni otros PC con Steam, y los juegos no abren puertos en el router"
+
+#: files/usr/bin/apogee-privacy
+msgid "Separate MAC address for each Wi-Fi network"
+msgstr "Una dirección MAC distinta para cada red Wi-Fi"
+
+#: files/usr/bin/apogee-privacy
+msgid "IP reservations and MAC filters on the router need to be set up again"
+msgstr "Hay que volver a configurar las reservas de IP y los filtros MAC del router"
+
+#: files/usr/bin/apogee-privacy
+msgid "New Wi-Fi MAC address after a restart"
+msgstr "Nueva dirección MAC de Wi-Fi tras reiniciar"
+
+#: files/usr/bin/apogee-privacy
+msgid "NetworkManager changes the address when it connects after a restart"
+msgstr "NetworkManager cambia la dirección al conectarse tras un reinicio"
+
+#: files/usr/bin/apogee-privacy
+msgid "You need to sign in to hotel and café networks again"
+msgstr "Hay que volver a iniciar sesión en las redes de hoteles y cafeterías"
+
+#: files/usr/bin/apogee-privacy
+msgid "New Wi-Fi MAC address on every connection"
+msgstr "Nueva dirección MAC de Wi-Fi en cada conexión"
+
+#: files/usr/bin/apogee-privacy
+msgid "NetworkManager changes the address on the next connection"
+msgstr "NetworkManager cambia la dirección en la próxima conexión"
+
+#: files/usr/bin/apogee-privacy
+msgid "You need to sign in to a hotel network after every dropped connection"
+msgstr "Hay que iniciar sesión en la red del hotel cada vez que se corta la conexión"
+
+#: files/usr/bin/apogee-privacy
+msgid "Hide the PC name on Wi-Fi"
+msgstr "Ocultar el nombre del PC en Wi-Fi"
+
+#: files/usr/bin/apogee-privacy
+msgid "The router lists a device without a name, and the PC can't be found by name"
+msgstr "El router muestra un dispositivo sin nombre y el PC no se encuentra por su nombre"
+
+#: files/usr/bin/apogee-privacy
+msgid "Hide the PC name on wired networks"
+msgstr "Ocultar el nombre del PC en redes por cable"
+
+#: files/usr/bin/apogee-privacy
+msgid "NetworkManager doesn't send the name over cable"
+msgstr "NetworkManager no envía el nombre por cable"
+
+#: files/usr/bin/apogee-privacy
+msgid "The router doesn't show the name of a PC connected by cable"
+msgstr "El router no muestra el nombre de un PC conectado por cable"
+
+#: files/usr/bin/apogee-privacy
+msgid "Temporary IPv6 addresses"
+msgstr "Direcciones IPv6 temporales"
+
+#: files/usr/bin/apogee-privacy
+msgid "No effect on everyday use"
+msgstr "No afecta al uso diario"
+
+#: files/usr/bin/apogee-privacy
+msgid "Secure time sync (NTS)"
+msgstr "Sincronización segura de la hora (NTS)"
+
+#: files/usr/bin/apogee-privacy
+msgid "If port 4460 is closed, the time is requested without protection"
+msgstr "Si el puerto 4460 está cerrado, la hora se pide sin protección"
+
+#: files/usr/bin/apogee-privacy
+msgid "Secure time sync only"
+msgstr "Solo sincronización segura de la hora"
+
+#: files/usr/bin/apogee-privacy
+msgid "If port 4460 is closed, the time is not synced"
+msgstr "Si el puerto 4460 está cerrado, la hora no se sincroniza"
+
+#: files/usr/bin/apogee-privacy
+msgid "Turn off the internet connection check"
+msgstr "Desactivar la comprobación de conexión a internet"
+
+#: files/usr/bin/apogee-privacy
+msgid "The sign-in page of a public network doesn't open by itself. Open it with “Public network sign-in” in the Network section"
+msgstr "La página de acceso de una red pública no se abre sola. Ábrela con “Acceso a red pública” en la sección Red"
+
+#: files/usr/bin/apogee-privacy
+msgid "Turn off device discovery on the network"
+msgstr "Desactivar la detección de dispositivos en la red"
+
+#: files/usr/bin/apogee-privacy
+msgid "Network printers are added by address, AirPlay speakers are not found"
+msgstr "Las impresoras de red se añaden por dirección; los altavoces AirPlay no se encuentran"
+
+#: files/usr/bin/apogee-privacy
+msgid "Don't save memory dumps"
+msgstr "No guardar volcados de memoria"
+
+#: files/usr/bin/apogee-privacy
+msgid "Without a dump, the developer may not find why an app crashed"
+msgstr "Sin un volcado, puede que el desarrollador no descubra por qué falló una app"
+
+#: files/usr/bin/apogee-privacy
+msgid "Keep the system log for a month"
+msgstr "Conservar un mes el registro del sistema"
+
+#: files/usr/bin/apogee-privacy
+msgid "The cause of older failures can't be found"
+msgstr "No se puede averiguar la causa de fallos más antiguos"
+
+#: files/usr/bin/apogee-privacy
+msgid "Keep the system log for a week"
+msgstr "Conservar una semana el registro del sistema"
+
+#: files/usr/bin/apogee-privacy
+msgid "The cause of failures older than a week can't be found"
+msgstr "No se puede averiguar la causa de fallos de hace más de una semana"
+
+#: files/usr/bin/apogee-privacy
+msgid "Clear recent files after a month"
+msgstr "Borrar los archivos recientes al cabo de un mes"
+
+#: files/usr/bin/apogee-privacy
+msgid "days in the recent list"
+msgstr "días en la lista de recientes"
+
+#: files/usr/bin/apogee-privacy
+msgid "Don't save recent files"
+msgstr "No guardar los archivos recientes"
+
+#: files/usr/bin/apogee-privacy
+msgid "The recent list is empty when you open a file"
+msgstr "La lista de recientes está vacía al abrir un archivo"
+
+#: files/usr/bin/apogee-privacy
+msgid "remember recent files"
+msgstr "recordar los recientes"
+
+#: files/usr/bin/apogee-privacy
+msgid "Clear thumbnails after a month"
+msgstr "Borrar las miniaturas al cabo de un mes"
+
+#: files/usr/bin/apogee-privacy
+msgid "Thumbnails in folders you haven't opened for a while are created again"
+msgstr "Las miniaturas de carpetas que llevas tiempo sin abrir se crean de nuevo"
+
+#: files/usr/bin/apogee-privacy
+msgid "Turn off thumbnails"
+msgstr "Desactivar las miniaturas"
+
+#: files/usr/bin/apogee-privacy
+msgid "Icons are shown instead of photo and video thumbnails"
+msgstr "Se muestran iconos en lugar de miniaturas de fotos y vídeos"
+
+#: files/usr/bin/apogee-privacy
+msgid "thumbnails are off"
+msgstr "miniaturas desactivadas"
+
+#: files/usr/bin/apogee-privacy
+msgid "Hide keys and passwords from Flatpak apps"
+msgstr "Ocultar claves y contraseñas a las apps de Flatpak"
+
+#: files/usr/bin/apogee-privacy
+msgid "A code editor from Flatpak needs separate access to SSH keys"
+msgstr "Un editor de código de Flatpak necesita acceso aparte a las claves SSH"
+
+#: files/usr/bin/apogee-privacy
+msgid "Turn off telemetry in Firefox and developer tools"
+msgstr "Desactivar la telemetría en Firefox y en herramientas de desarrollo"
+
+#: files/usr/bin/apogee-privacy
+msgid "Other apps may ignore this request"
+msgstr "Otras apps pueden ignorar esta petición"
+
+#: files/usr/bin/apogee-privacy
+msgid "Kernel protection"
+msgstr "Protección del kernel"
+
+#: files/usr/bin/apogee-privacy
+msgid "Kernel addresses are hidden, and the kernel can't be replaced without a restart: kexec and kdump don't work"
+msgstr "Las direcciones del kernel se ocultan y no se puede sustituir el kernel sin reiniciar: kexec y kdump no funcionan"
+
+#: files/usr/bin/apogee-privacy
+msgid "HTTPS only in the browser"
+msgstr "Solo HTTPS en el navegador"
+
+#: files/usr/bin/apogee-privacy
+msgid "Old sites and the router page open after a warning"
+msgstr "Los sitios antiguos y la página del router se abren tras un aviso"
+
+#: files/usr/bin/apogee-privacy
+msgid "the Firefox and Helium settings are in place"
+msgstr "la configuración de Firefox y Helium está puesta"
+
+#: files/usr/bin/apogee-privacy
+msgid "Turn Bluetooth off at startup"
+msgstr "Apagar el Bluetooth al arrancar"
+
+#: files/usr/bin/apogee-privacy
+msgid "A wireless keyboard doesn't work while Bluetooth is off, including on the sign-in screen"
+msgstr "Un teclado inalámbrico no funciona con el Bluetooth apagado, tampoco en la pantalla de inicio de sesión"
+
+#: files/usr/bin/apogee-privacy
+msgid "takes effect from the next startup"
+msgstr "se aplicará en el próximo arranque"
+
+#: files/usr/bin/apogee-privacy
+msgid "Encrypt site names in Helium (ECH)"
+msgstr "Cifrar los nombres de los sitios en Helium (ECH)"
+
+#: files/usr/bin/apogee-privacy
+msgid "If the network blocks ECH, sites behind Cloudflare don't open"
+msgstr "Si la red bloquea ECH, los sitios que usan Cloudflare no se abren"
+
+#: files/usr/bin/apogee-privacy
+msgid "the Helium rule is in place"
+msgstr "la regla de Helium está puesta"
+
+#: files/usr/bin/apogee-privacy
+msgid "WebRTC in Helium only through a proxy"
+msgstr "WebRTC en Helium solo a través de un proxy"
+
+#: files/usr/bin/apogee-privacy
+msgid "Without a proxy, calls in the browser don't work"
+msgstr "Sin un proxy, las llamadas en el navegador no funcionan"
+
+#: files/usr/bin/apogee-privacy
+msgid "Steam: stream and transfer games to other devices"
+msgstr "Steam: streaming y transferencia de juegos a otros dispositivos"
+
+#: files/usr/bin/apogee-privacy
+msgid "LocalSend: receive files"
+msgstr "LocalSend: recibir archivos"
+
+#: files/usr/bin/apogee-privacy
+msgid "KDE Connect: phone link"
+msgstr "KDE Connect: enlace con el teléfono"
+
+#: files/usr/bin/apogee-privacy
+msgid "Sound to AirPlay speakers"
+msgstr "Sonido en altavoces AirPlay"
+
+#: files/usr/bin/apogee-privacy
+msgid "Video from VLC to Chromecast"
+msgstr "Vídeo de VLC a Chromecast"
+
+#: files/usr/bin/apogee-privacy
+msgid "Cable"
+msgstr "Cable"
+
+#: files/usr/bin/apogee-privacy
+msgid "No network connection"
+msgstr "Sin conexión de red"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "{} is not connected now"
+msgstr "{} no está conectado ahora"
+
+#: files/usr/bin/apogee-privacy
+msgid "Quad9 is not responding"
+msgstr "Quad9 no responde"
+
+#: files/usr/bin/apogee-privacy
+msgid "This network probably blocks encrypted DNS. For now its own DNS is used, without encryption"
+msgstr "Es probable que esta red bloquee el DNS cifrado. De momento se usa el DNS de la red, sin cifrado"
+
+#: files/usr/bin/apogee-privacy
+msgid "DNS requests are encrypted again"
+msgstr "Las consultas DNS vuelven a cifrarse"
+
+#: files/usr/bin/apogee-privacy
+msgid "This network intercepts DNS"
+msgstr "Esta red intercepta el DNS"
+
+#: files/usr/bin/apogee-privacy
+msgid "It answers in place of Quad9, so it can see site names and replace addresses. On a network like this, use a VPN"
+msgstr "Responde en lugar de Quad9, así que puede ver los nombres de los sitios y sustituir direcciones. En una red así, usa una VPN"
+
+#: files/usr/bin/apogee-privacy
+msgid "DNS is not encrypted on this network"
+msgstr "El DNS no está cifrado en esta red"
+
+#: files/usr/bin/apogee-privacy
+msgid "It blocks encryption, so it can see site names and replace addresses. On a network like this, use a VPN"
+msgstr "Bloquea el cifrado, así que puede ver los nombres de los sitios y sustituir direcciones. En una red así, usa una VPN"
+
+#: files/usr/bin/apogee-privacy
+msgid "Quad9 is responding again"
+msgstr "Quad9 vuelve a responder"
+
+#: files/usr/bin/apogee-privacy
+msgid "Is this your home network?"
+msgstr "¿Es tu red doméstica?"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "{}. On a home network, the printer, phone and speakers are available. On a public one, the PC is hidden"
+msgstr "{}. En una red doméstica, la impresora, el teléfono y los altavoces están disponibles. En una pública, el PC se oculta"
+
+#: files/usr/bin/apogee-privacy
+msgid "Home"
+msgstr "Doméstica"
+
+#: files/usr/bin/apogee-privacy
+msgid "Public"
+msgstr "Pública"
+
+#: files/usr/bin/apogee-privacy
+msgid "Couldn't save your answer"
+msgstr "No se ha guardado la respuesta"
+
+#: files/usr/bin/apogee-privacy
+msgid "Try in Settings, on the Privacy page"
+msgstr "Prueba en Ajustes, en la página Privacidad"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "No browser found. Open {} yourself"
+msgstr "No hay ningún navegador. Abre {} por tu cuenta"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "off together with “{}”"
+msgstr "desactivado junto con “{}”"
+
+#: files/usr/bin/apogee-privacy
+msgid "can only be turned on manually"
+msgstr "solo se puede activar a mano"
+
+#: files/usr/bin/apogee-privacy
+msgid "not part of this level"
+msgstr "no forma parte de este nivel"
+
+#: files/usr/bin/apogee-privacy
+msgid "turned off manually"
+msgstr "desactivado a mano"
+
+#: files/usr/bin/apogee-privacy
+msgid "home"
+msgstr "doméstica"
+
+#: files/usr/bin/apogee-privacy
+msgid "no answer, treated as public"
+msgstr "sin respuesta, se trata como pública"
+
+#: files/usr/bin/apogee-privacy
+msgid "public"
+msgstr "pública"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "Level: {}"
+msgstr "Nivel: {}"
+
+#: files/usr/bin/apogee-privacy
+msgid "(manual)"
+msgstr "(manual)"
+
+#: files/usr/bin/apogee-privacy
+msgid "off"
+msgstr "no"
+
+#: files/usr/bin/apogee-privacy
+msgid "on"
+msgstr "sí"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "NOT WORKING: {proof}. Cost: {cost}"
+msgstr "NO FUNCIONA: {proof}. Coste: {cost}"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "{proof}. Cost: {cost}"
+msgstr "{proof}. Coste: {cost}"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "Open at home: {}"
+msgstr "Abierto en casa: {}"
+
+#: files/usr/bin/apogee-privacy
+msgid "nothing"
+msgstr "nada"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "Network {name} ({iface}): {place}"
+msgstr "Red {name} ({iface}): {place}"
+
+#: files/usr/bin/apogee-privacy
+msgid "No password entered, nothing changed"
+msgstr "No se ha introducido la contraseña; no ha cambiado nada"
+
+#: files/usr/bin/apogee-privacy
+msgid "This session has no password window. From a terminal: sudo apogee-privacy"
+msgstr "Esta sesión no tiene ventana de contraseña. Desde un terminal: sudo apogee-privacy"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "No level “{}”. Available: normal, strict, max"
+msgstr "No existe el nivel “{}”. Disponibles: normal, strict, max"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "No measure “{}”. apogee-privacy status lists the names"
+msgstr "No existe la medida “{}”. apogee-privacy status muestra los nombres"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "No service “{}”. Available: {}"
+msgstr "No existe el servicio “{}”. Disponibles: {}"
+
+#: files/usr/bin/apogee-privacy
+msgid "restore expects the state field of an earlier reply"
+msgstr "restore espera el campo state de una respuesta anterior"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "Unknown command “{}”. Commands: apogee-privacy --help"
+msgstr "Comando desconocido “{}”. Comandos: apogee-privacy --help"
+
+#: files/usr/bin/apogee-privacy
+msgid "Only the system calls this command"
+msgstr "Este comando solo lo usa el sistema"
+
+#: files/usr/bin/apogee-privacy
+msgid "Anonymity"
+msgstr "Anonimato"
+
+#: files/usr/bin/apogee-privacy
+msgid "Camera and microphone"
+msgstr "Cámara y micrófono"
+
+#: files/usr/bin/apogee-privacy
+msgid "Ads and trackers are blocked in every app, DNS is encrypted only. Signing in to a hotel network takes a button, and again after a restart"
+msgstr "Los anuncios y rastreadores se bloquean en todas las apps y el DNS siempre va cifrado. Para entrar en la red de un hotel hay que pulsar un botón, y otra vez tras reiniciar"
+
+#: files/usr/bin/apogee-privacy
+msgid "A new MAC address on every connection, sites over HTTPS only, Flatpak apps see only the files you open. Printers by address, thumbnails off"
+msgstr "Nueva dirección MAC en cada conexión, sitios solo por HTTPS, las apps de Flatpak ven solo los archivos que abres. Impresoras por dirección, sin miniaturas"
+
+#: files/usr/bin/apogee-privacy
+msgid "All traffic through Tor"
+msgstr "Todo el tráfico a través de Tor"
+
+#: files/usr/bin/apogee-privacy
+msgid "Sites don't see your address, your provider sees only Tor. Sites open much slower, games and calls don't work. Sites you sign in to still know it's you"
+msgstr "Los sitios no ven tu dirección y tu proveedor solo ve Tor. Los sitios se abren mucho más despacio; los juegos y las llamadas no funcionan. Los sitios en los que inicias sesión siguen sabiendo que eres tú"
+
+#: files/usr/bin/apogee-privacy
+msgid "Internet only through a VPN"
+msgstr "Internet solo a través de una VPN"
+
+#: files/usr/bin/apogee-privacy
+msgid "If the VPN drops, the internet stops until it's back. Sign in to a hotel network before you turn this on"
+msgstr "Si la VPN se corta, internet se detiene hasta que vuelva. Entra en la red del hotel antes de activar esto"
+
+#: files/usr/bin/apogee-privacy
+msgid "Turn the camera off for all apps"
+msgstr "Desactivar la cámara para todas las apps"
+
+#: files/usr/bin/apogee-privacy
+msgid "Video calls go without your picture"
+msgstr "Las videollamadas van sin tu imagen"
+
+#: files/usr/bin/apogee-privacy
+msgid "Turn microphones off for all apps"
+msgstr "Desactivar los micrófonos para todas las apps"
+
+#: files/usr/bin/apogee-privacy
+msgid "Nobody hears you in games and calls, including through a headset. Sound breaks off for a second when you switch"
+msgstr "Nadie te oye en juegos ni llamadas, tampoco con auriculares. El sonido se corta un segundo al cambiar"
+
+#: files/usr/bin/apogee-privacy
+msgid "Block ads and trackers in all apps"
+msgstr "Bloquear anuncios y rastreadores en todas las apps"
+
+#: files/usr/bin/apogee-privacy
+msgid "Now and then a site or a link from an email doesn't open. Add it to the exceptions"
+msgstr "De vez en cuando no se abre un sitio o un enlace de un correo. Añádelo a las excepciones"
+
+#: files/usr/bin/apogee-privacy
+msgid "Keep the system log only in memory"
+msgstr "Guardar el registro del sistema solo en memoria"
+
+#: files/usr/bin/apogee-privacy
+msgid "The saved log is deleted. After a restart, the cause of a failure can't be found"
+msgstr "El registro guardado se elimina. Tras reiniciar no se puede averiguar la causa de un fallo"
+
+#: files/usr/bin/apogee-privacy
+msgid "Flatpak apps see only the files you open"
+msgstr "Las apps de Flatpak ven solo los archivos que abres"
+
+#: files/usr/bin/apogee-privacy
+msgid "Players, editors and launchers don't find their folders until you give access"
+msgstr "Los reproductores, editores y lanzadores no encuentran sus carpetas hasta que les das acceso"
+
+#: files/usr/bin/apogee-privacy
+msgid "Hide local addresses from sites (WebRTC)"
+msgstr "Ocultar las direcciones locales a los sitios (WebRTC)"
+
+#: files/usr/bin/apogee-privacy
+msgid "The browser sends nothing before you press Enter"
+msgstr "El navegador no envía nada antes de que pulses Intro"
+
+#: files/usr/bin/apogee-privacy
+msgid "No search suggestions, and sites open a little slower"
+msgstr "Sin sugerencias de búsqueda; los sitios se abren algo más despacio"
+
+#: files/usr/bin/apogee-privacy
+msgid "Sites can't ask for your location, sensors or USB devices"
+msgstr "Los sitios no pueden pedir tu ubicación, los sensores ni los dispositivos USB"
+
+#: files/usr/bin/apogee-privacy
+msgid "Maps don't find you by themselves, and a keyboard can't be set up on its maker's site through WebUSB"
+msgstr "Los mapas no te localizan solos y un teclado no se puede configurar en la web del fabricante por WebUSB"
+
+#: files/usr/bin/apogee-privacy
+msgid "Look the same as other people in Firefox"
+msgstr "No distinguirse de los demás en Firefox"
+
+#: files/usr/bin/apogee-privacy
+msgid "Sites see UTC time and a light theme, and ask you to prove you're not a robot more often"
+msgstr "Los sitios ven la hora UTC y un tema claro, y te piden más a menudo que demuestres que no eres un robot"
+
+#: files/usr/bin/apogee-privacy
+msgid "Ignore new USB devices while the screen is locked"
+msgstr "Ignorar dispositivos USB nuevos con la pantalla bloqueada"
+
+#: files/usr/bin/apogee-privacy
+msgid "A flash drive or a new keyboard connects after you unlock. The old keyboard comes back only in the same port"
+msgstr "Una memoria USB o un teclado nuevo se conecta tras desbloquear. El teclado de antes solo vuelve en el mismo puerto"
+
+#: files/usr/bin/apogee-privacy
+msgid "The browser forgets everything when it closes"
+msgstr "El navegador lo olvida todo al cerrarse"
+
+#: files/usr/bin/apogee-privacy
+msgid "You sign in to every site again, and the history is empty"
+msgstr "Hay que volver a iniciar sesión en todos los sitios y el historial está vacío"
+
+#: files/usr/bin/apogee-privacy
+msgid "DNS goes through Tor"
+msgstr "El DNS pasa por Tor"
+
+#: files/usr/bin/apogee-privacy
+msgid "the firewall rules are not loaded"
+msgstr "las reglas del cortafuegos no están cargadas"
+
+#: files/usr/bin/apogee-privacy
+msgid "Tor is not running, so the network is closed"
+msgstr "Tor no está activo, así que la red está cerrada"
+
+#: files/usr/bin/apogee-privacy
+msgid "Tor is connected and answers"
+msgstr "Tor está conectado y responde"
+
+#: files/usr/bin/apogee-privacy
+msgid "Tor is still connecting"
+msgstr "Tor aún se está conectando"
+
+#: files/usr/bin/apogee-privacy
+msgid "no VPN now, the network is closed"
+msgstr "ahora no hay VPN, la red está cerrada"
+
+#: files/usr/bin/apogee-privacy
+msgid "the camera driver is still loaded"
+msgstr "el controlador de la cámara sigue cargado"
+
+#: files/usr/bin/apogee-privacy
+msgid "the camera driver is not loaded"
+msgstr "controlador de la cámara sin cargar"
+
+#: files/usr/bin/apogee-privacy
+msgid "PipeWire doesn't answer"
+msgstr "PipeWire no responde"
+
+#: files/usr/bin/apogee-privacy
+msgid "apps see no microphones"
+msgstr "las apps no ven ningún micrófono"
+
+#: files/usr/bin/apogee-privacy
+msgid "the list is empty"
+msgstr "la lista está vacía"
+
+#: files/usr/bin/apogee-privacy
+msgid "An app is using the camera now. Close it and try again"
+msgstr "Una app está usando la cámara. Ciérrala e inténtalo de nuevo"
+
+#: files/usr/bin/apogee-privacy
+msgid "waiting for the screen to lock"
+msgstr "espera el bloqueo de la pantalla"
+
+#: files/usr/bin/apogee-privacy
+msgid "the apogee-usb-lock service is not running"
+msgstr "el servicio apogee-usb-lock no está activo"
+
+#: files/usr/bin/apogee-privacy
+msgid "the Firefox setting is in place"
+msgstr "la configuración de Firefox está puesta"
+
+#: files/usr/bin/apogee-privacy
+msgid "Your DNS server is not responding"
+msgstr "Tu servidor DNS no responde"
+
+#: files/usr/bin/apogee-privacy
+msgid "Until it's back, Quad9 answers instead"
+msgstr "Hasta que vuelva, responde Quad9"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "DNS at home: your server {}"
+msgstr "DNS en casa: tu servidor {}"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "the internet goes through {}"
+msgstr "internet pasa por {}"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "{} is still available"
+msgstr "{} sigue disponible"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "{} still opens"
+msgstr "{} sigue abriéndose"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "checked on {}: blocked"
+msgstr "comprobado con {}: bloqueado"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "“{}” closes the way to the sign-in page. Turn it off, sign in and turn it on again"
+msgstr "“{}” cierra el paso a la página de acceso. Desactívalo, inicia sesión y vuelve a activarlo"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "“{}” is not an address on your network. Example: 192.168.1.5"
+msgstr "“{}” no es una dirección de tu red. Ejemplo: 192.168.1.5"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "“{}” is not a site name. Example: shop.example.com"
+msgstr "“{}” no es el nombre de un sitio. Ejemplo: shop.example.com"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "{} doesn't answer DNS requests. Check the address and that the server is on"
+msgstr "{} no responde a las consultas DNS. Comprueba la dirección y que el servidor esté encendido"

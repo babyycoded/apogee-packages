@@ -1,0 +1,44 @@
+# This file holds changes to other packages' files and the list of services. The measures are turned on by apogee-privacy setup, called by
+# zz-apogee-privacy.hook at the end of the installation, when chrony and avahi already have their users.
+_units='NetworkManager-dispatcher.service chronyd.service avahi-daemon.service ufw.service apogee-quiet.service apogee-dns-check.timer apogee-dns-vpn.path'
+
+# Whether this is a live system. In an image or the installer (chroot) services are only enabled, although /run there comes from the live system.
+_live() { [ -d /run/systemd/system ] && [ / -ef /proc/1/root ]; }
+_now() { ! _live || echo --now; }
+
+post_install() {
+  # chrony keeps the time: it supports signatures
+  systemctl disable $(_now) systemd-timesyncd.service 2> /dev/null
+  # Names like printer.local are looked up by avahi before systemd-resolved.
+  grep -q '^hosts:.*mdns' /etc/nsswitch.conf || sed -i '/^hosts:/s/\bresolve\b/mdns_minimal [NOTFOUND=return] resolve/' /etc/nsswitch.conf
+  # If this PC is already reached over ssh, the firewall must not lock its owner out. From a chroot the rule is only written
+  # to a file: without unshare, ufw would touch the firewall of whoever is building the image.
+  if systemctl -q is-enabled sshd.service 2> /dev/null; then
+    $(_live || echo unshare -n) ufw allow 22/tcp comment 'ssh was on before apogee-privacy' > /dev/null
+  fi
+  systemctl enable $_units 2> /dev/null
+}
+
+post_upgrade() {
+  ! _live || systemctl daemon-reload
+  /usr/bin/apogee-privacy refresh
+}
+
+pre_remove() {
+  /usr/bin/apogee-privacy remove
+  systemctl disable $(_now) $_units avahi-daemon.socket 2> /dev/null
+  systemctl enable NetworkManager-dispatcher.service systemd-timesyncd.service 2> /dev/null
+  sed -i '/^hosts:/s/mdns_minimal \[NOTFOUND=return\] //' /etc/nsswitch.conf
+}
+
+post_remove() {
+  rm -rf /etc/apogee/privacy /etc/dconf/db/apogee
+  rmdir /etc/apogee 2> /dev/null
+  _live || return 0
+  rm -rf /run/apogee/privacy*
+  systemctl daemon-reload
+  systemctl reload-or-restart systemd-resolved.service systemd-journald.service systemd-coredumpd.service
+  systemctl start systemd-timesyncd.service
+  nmcli general reload conf 2> /dev/null
+  return 0
+}

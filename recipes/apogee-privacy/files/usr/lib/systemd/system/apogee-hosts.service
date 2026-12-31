@@ -1,0 +1,6 @@
+[Unit]
+Description=Apogee: put /etc/hosts and the ad and tracker list together
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/apogee/hosts-join

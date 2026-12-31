@@ -1,0 +1,9 @@
+enable NetworkManager-dispatcher.service
+enable avahi-daemon.service
+enable ufw.service
+enable apogee-quiet.service
+enable apogee-dns-check.timer
+enable apogee-dns-vpn.path
+# chrony keeps the time: it supports signatures
+enable chronyd.service
+disable systemd-timesyncd.service

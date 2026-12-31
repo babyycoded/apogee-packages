@@ -1,0 +1,33 @@
+#!/bin/bash
+# Internet only through a VPN: outside the tunnel only the VPN itself, the router's DHCP and the clock get out. The home network stays reachable.
+# WireGuard, Mullvad and Tailscale mark their packets, which an ordinary program cannot do. OpenVPN and OpenConnect are recognized by user.
+users=; for u in nm-openvpn openvpn nm-openconnect; do id -u $u &> /dev/null && users+="$u, "; done
+exec nft -f - << END
+table inet apogee_vpn
+delete table inet apogee_vpn
+table inet apogee_vpn {
+  set home { type ifname; }
+  chain output {
+    type filter hook output priority filter + 10; policy accept;
+    oifname { "wl*", "en*", "eth*", "ww*", "usb*", "bnep*" } goto bare
+  }
+  chain forward {
+    type filter hook forward priority filter + 10; policy accept;
+    oifname { "wl*", "en*", "eth*", "ww*", "usb*", "bnep*" } drop
+  }
+  chain bare {
+    meta mark != 0 accept
+    ${users:+meta skuid { ${users%, } \} accept}
+    meta l4proto { esp, ah } accept
+    meta skuid root udp dport { 500, 4500 } accept comment "IPsec"
+    udp dport { 67, 547 } accept comment "DHCP"
+    icmpv6 type { nd-router-solicit, nd-neighbor-solicit, nd-neighbor-advert, mld2-listener-report } accept
+    meta skuid systemd-resolve tcp dport 853 accept comment "look up the VPN server, encrypted"
+    meta skuid chrony meta l4proto { tcp, udp } th dport { 123, 4460 } accept
+    meta l4proto { tcp, udp } th dport { 53, 853 } reject with icmpx admin-prohibited
+    oifname @home ip daddr { 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 169.254.0.0/16, 224.0.0.0/4, 255.255.255.255 } accept
+    oifname @home ip6 daddr { fe80::/10, fc00::/7, ff00::/8 } accept
+    reject with icmpx admin-prohibited
+  }
+}
+END

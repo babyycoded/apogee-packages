@@ -1,0 +1,247 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: apogee-files\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Name, A to Z"
+msgstr "Nombre, A a Z"
+
+msgid "Name, Z to A"
+msgstr "Nombre, Z a A"
+
+msgid "Newest first"
+msgstr "Más recientes"
+
+msgid "Oldest first"
+msgstr "Más antiguos"
+
+msgid "Largest first"
+msgstr "Más grandes"
+
+msgid "Smallest first"
+msgstr "Más pequeños"
+
+msgid "Type"
+msgstr "Tipo"
+
+msgid "Icons"
+msgstr "Iconos"
+
+msgid "Details"
+msgstr "Detalles"
+
+msgid "Larger"
+msgstr "Más grande"
+
+msgid "Smaller"
+msgstr "Más pequeño"
+
+msgid "Default size"
+msgstr "Tamaño normal"
+
+msgid "Columns…"
+msgstr "Columnas…"
+
+msgid "Icon captions…"
+msgstr "Texto bajo los iconos…"
+
+msgid "Hidden files"
+msgstr "Archivos ocultos"
+
+msgid "Sidebar"
+msgstr "Barra lateral"
+
+msgid "Undo"
+msgstr "Deshacer"
+
+msgid "Redo"
+msgstr "Rehacer"
+
+msgid "Select all"
+msgstr "Seleccionar todo"
+
+msgid "Invert selection"
+msgstr "Invertir selección"
+
+msgid "Select by pattern…"
+msgstr "Seleccionar por patrón…"
+
+msgid "Pin folder to sidebar"
+msgstr "Fijar carpeta en la barra lateral"
+
+msgid "Open folder in terminal"
+msgstr "Abrir carpeta en el terminal"
+
+msgid "New window"
+msgstr "Ventana nueva"
+
+msgid "Files settings"
+msgstr "Ajustes de Archivos"
+
+msgid "Keyboard shortcuts"
+msgstr "Atajos de teclado"
+
+msgid "Folder"
+msgstr "Carpeta"
+
+msgid "New"
+msgstr "Nuevo"
+
+msgid "Cut (Ctrl+X)"
+msgstr "Cortar (Ctrl+X)"
+
+msgid "Copy (Ctrl+C)"
+msgstr "Copiar (Ctrl+C)"
+
+msgid "Paste (Ctrl+V)"
+msgstr "Pegar (Ctrl+V)"
+
+msgid "Rename (F2)"
+msgstr "Cambiar nombre (F2)"
+
+msgid "Move to trash (Delete)"
+msgstr "Mover a la papelera (Supr)"
+
+msgid "Sort"
+msgstr "Ordenar"
+
+msgctxt "toolbar"
+msgid "View"
+msgstr "Ver"
+
+msgid "More"
+msgstr "Más"
+
+msgid "Properties (Alt+Enter)"
+msgstr "Propiedades (Alt+Intro)"
+
+msgid "Open"
+msgstr "Abrir"
+
+msgid "Open in new tab"
+msgstr "Abrir en una pestaña nueva"
+
+msgid "Open in new window"
+msgstr "Abrir en una ventana nueva"
+
+msgid "Open with…"
+msgstr "Abrir con…"
+
+msgid "Open with"
+msgstr "Abrir con"
+
+msgid "Open in terminal"
+msgstr "Abrir en el terminal"
+
+msgid "Show in folder"
+msgstr "Mostrar en la carpeta"
+
+msgid "Extract"
+msgstr "Extraer"
+
+msgid "Run"
+msgstr "Ejecutar"
+
+msgid "Start"
+msgstr "Iniciar"
+
+msgid "Cut"
+msgstr "Cortar"
+
+msgid "Copy"
+msgstr "Copiar"
+
+msgid "Paste"
+msgstr "Pegar"
+
+msgid "Paste into folder"
+msgstr "Pegar en la carpeta"
+
+msgid "Rename"
+msgstr "Cambiar nombre"
+
+msgid "Rename…"
+msgstr "Cambiar nombre…"
+
+msgid "Delete"
+msgstr "Eliminar"
+
+msgid "Delete permanently…"
+msgstr "Eliminar definitivamente…"
+
+msgid "Restore"
+msgstr "Restaurar"
+
+msgid "Empty trash…"
+msgstr "Vaciar papelera…"
+
+msgid "Compress…"
+msgstr "Comprimir…"
+
+msgid "Properties"
+msgstr "Propiedades"
+
+msgid "View"
+msgstr "Ver"
+
+msgid "Sort by"
+msgstr "Ordenar por"
+
+msgid "Reload"
+msgstr "Recargar"
+
+msgid "Pin to sidebar"
+msgstr "Fijar en la barra lateral"
+
+msgid "Unpin"
+msgstr "Desfijar"
+
+msgid "Eject"
+msgstr "Expulsar"
+
+msgid "Copy path"
+msgstr "Copiar ruta"
+
+msgid "Extract to…"
+msgstr "Extraer en…"
+
+msgid "Paste as link"
+msgstr "Pegar como enlace"
+
+#, c-format
+msgid "%'u item selected"
+msgid_plural "%'u items selected"
+msgstr[0] "%'u elemento seleccionado"
+msgstr[1] "%'u elementos seleccionados"
+
+#, c-format
+msgid "%'u item"
+msgid_plural "%'u items"
+msgstr[0] "%'u elemento"
+msgstr[1] "%'u elementos"
+
+msgid "Close search (Esc)"
+msgstr "Cerrar búsqueda (Esc)"
+
+msgid "Search this folder (Ctrl+F)"
+msgstr "Buscar en esta carpeta (Ctrl+F)"
+
+msgid "New tab (Ctrl+T)"
+msgstr "Pestaña nueva (Ctrl+T)"
+
+msgid "Up one folder (Alt+↑)"
+msgstr "Subir una carpeta (Alt+↑)"
+
+msgid "Refresh (F5)"
+msgstr "Actualizar (F5)"
+
+msgid "Search"
+msgstr "Buscar"
+
+#, c-format
+msgid "Properties: %s"
+msgstr "Propiedades: %s"

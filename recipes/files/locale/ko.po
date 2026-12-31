@@ -1,0 +1,245 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: apogee-files\n"
+"Language: ko\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "Name, A to Z"
+msgstr "이름(오름차순)"
+
+msgid "Name, Z to A"
+msgstr "이름(내림차순)"
+
+msgid "Newest first"
+msgstr "최신순"
+
+msgid "Oldest first"
+msgstr "오래된순"
+
+msgid "Largest first"
+msgstr "큰 파일순"
+
+msgid "Smallest first"
+msgstr "작은 파일순"
+
+msgid "Type"
+msgstr "유형"
+
+msgid "Icons"
+msgstr "아이콘"
+
+msgid "Details"
+msgstr "자세히"
+
+msgid "Larger"
+msgstr "더 크게"
+
+msgid "Smaller"
+msgstr "더 작게"
+
+msgid "Default size"
+msgstr "기본 크기"
+
+msgid "Columns…"
+msgstr "열…"
+
+msgid "Icon captions…"
+msgstr "아이콘 캡션…"
+
+msgid "Hidden files"
+msgstr "숨긴 파일"
+
+msgid "Sidebar"
+msgstr "사이드바"
+
+msgid "Undo"
+msgstr "실행 취소"
+
+msgid "Redo"
+msgstr "다시 실행"
+
+msgid "Select all"
+msgstr "모두 선택"
+
+msgid "Invert selection"
+msgstr "선택 영역 반전"
+
+msgid "Select by pattern…"
+msgstr "패턴으로 선택…"
+
+msgid "Pin folder to sidebar"
+msgstr "사이드바에 폴더 고정"
+
+msgid "Open folder in terminal"
+msgstr "터미널에서 폴더 열기"
+
+msgid "New window"
+msgstr "새 창"
+
+msgid "Files settings"
+msgstr "파일 설정"
+
+msgid "Keyboard shortcuts"
+msgstr "키보드 단축키"
+
+msgid "Folder"
+msgstr "폴더"
+
+msgid "New"
+msgstr "새로 만들기"
+
+msgid "Cut (Ctrl+X)"
+msgstr "잘라내기(Ctrl+X)"
+
+msgid "Copy (Ctrl+C)"
+msgstr "복사(Ctrl+C)"
+
+msgid "Paste (Ctrl+V)"
+msgstr "붙여넣기(Ctrl+V)"
+
+msgid "Rename (F2)"
+msgstr "이름 바꾸기(F2)"
+
+msgid "Move to trash (Delete)"
+msgstr "휴지통으로 이동(Delete)"
+
+msgid "Sort"
+msgstr "정렬"
+
+msgctxt "toolbar"
+msgid "View"
+msgstr "보기"
+
+msgid "More"
+msgstr "더 보기"
+
+msgid "Properties (Alt+Enter)"
+msgstr "속성(Alt+Enter)"
+
+msgid "Open"
+msgstr "열기"
+
+msgid "Open in new tab"
+msgstr "새 탭에서 열기"
+
+msgid "Open in new window"
+msgstr "새 창에서 열기"
+
+msgid "Open with…"
+msgstr "연결 프로그램…"
+
+msgid "Open with"
+msgstr "연결 프로그램"
+
+msgid "Open in terminal"
+msgstr "터미널에서 열기"
+
+msgid "Show in folder"
+msgstr "폴더에서 보기"
+
+msgid "Extract"
+msgstr "압축 풀기"
+
+msgid "Run"
+msgstr "실행"
+
+msgid "Start"
+msgstr "시작"
+
+msgid "Cut"
+msgstr "잘라내기"
+
+msgid "Copy"
+msgstr "복사"
+
+msgid "Paste"
+msgstr "붙여넣기"
+
+msgid "Paste into folder"
+msgstr "폴더에 붙여넣기"
+
+msgid "Rename"
+msgstr "이름 바꾸기"
+
+msgid "Rename…"
+msgstr "이름 바꾸기…"
+
+msgid "Delete"
+msgstr "삭제"
+
+msgid "Delete permanently…"
+msgstr "영구적으로 삭제…"
+
+msgid "Restore"
+msgstr "복원"
+
+msgid "Empty trash…"
+msgstr "휴지통 비우기…"
+
+msgid "Compress…"
+msgstr "압축…"
+
+msgid "Properties"
+msgstr "속성"
+
+msgid "View"
+msgstr "보기"
+
+msgid "Sort by"
+msgstr "정렬 기준"
+
+msgid "Reload"
+msgstr "새로 고침"
+
+msgid "Pin to sidebar"
+msgstr "사이드바에 고정"
+
+msgid "Unpin"
+msgstr "고정 해제"
+
+msgid "Eject"
+msgstr "꺼내기"
+
+msgid "Copy path"
+msgstr "경로 복사"
+
+msgid "Extract to…"
+msgstr "압축 풀 위치…"
+
+msgid "Paste as link"
+msgstr "링크로 붙여넣기"
+
+#, c-format
+msgid "%'u item selected"
+msgid_plural "%'u items selected"
+msgstr[0] "%'u개 항목 선택됨"
+
+#, c-format
+msgid "%'u item"
+msgid_plural "%'u items"
+msgstr[0] "%'u개 항목"
+
+msgid "Close search (Esc)"
+msgstr "검색 닫기(Esc)"
+
+msgid "Search this folder (Ctrl+F)"
+msgstr "이 폴더에서 검색(Ctrl+F)"
+
+msgid "New tab (Ctrl+T)"
+msgstr "새 탭(Ctrl+T)"
+
+msgid "Up one folder (Alt+↑)"
+msgstr "상위 폴더로(Alt+↑)"
+
+msgid "Refresh (F5)"
+msgstr "새로 고침(F5)"
+
+msgid "Search"
+msgstr "검색"
+
+#, c-format
+msgid "Properties: %s"
+msgstr "속성: %s"

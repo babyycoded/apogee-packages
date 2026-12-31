@@ -1,0 +1,12 @@
+#!/bin/sh
+# Every two minutes: a cheap check that Quad9 is the one answering. The full check (Python) runs on a new network, once an hour and when this one fails.
+conf=/run/systemd/resolved.conf.d run=/run/apogee/privacy
+if [ ! -e $conf/90-apogee-net.conf ] && [ ! -e $run/own-dead ] &&
+   said=$(LC_ALL=C timeout 4 resolvectl --no-ask-password --cache=no query dns.quad9.net 2> /dev/null); then
+  # names come from your own server or the VPN: it is enough that they answer
+  if [ -e $conf/85-apogee-own.conf ] || [ -e $conf/95-apogee-vpn.conf ]; then exit 0; fi
+  # An answer proves nothing by itself, anyone could have given it. Neither does encryption: on the standard level resolved accepts
+  # any certificate. The full check verifies it, and this one shows that encryption has not disappeared since.
+  case $said in *"encrypted transport: yes"*) [ -z "$(find $run/dns-proven -mmin -60 2> /dev/null)" ] || exit 0 ;; esac
+fi
+exec apogee-privacy dns-check

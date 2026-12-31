@@ -1,0 +1,6 @@
+// The answer to “Is this your home network?” needs no password: it opens only what the owner of the PC has already allowed with one.
+polkit.addRule(function (action, subject) {
+  if (action.id == "org.apogee.privacy.change" && subject.active && subject.local &&
+      /^\/usr\/bin\/apogee-privacy net (home|away)( [a-zA-Z0-9._-]+)?( --json)?$/.test(action.lookup("command_line")))
+    return polkit.Result.YES;
+});

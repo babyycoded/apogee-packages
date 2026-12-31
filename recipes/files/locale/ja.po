@@ -1,0 +1,245 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: apogee-files\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "Name, A to Z"
+msgstr "名前 (昇順)"
+
+msgid "Name, Z to A"
+msgstr "名前 (降順)"
+
+msgid "Newest first"
+msgstr "新しい順"
+
+msgid "Oldest first"
+msgstr "古い順"
+
+msgid "Largest first"
+msgstr "大きい順"
+
+msgid "Smallest first"
+msgstr "小さい順"
+
+msgid "Type"
+msgstr "種類"
+
+msgid "Icons"
+msgstr "アイコン"
+
+msgid "Details"
+msgstr "詳細"
+
+msgid "Larger"
+msgstr "大きく"
+
+msgid "Smaller"
+msgstr "小さく"
+
+msgid "Default size"
+msgstr "標準サイズ"
+
+msgid "Columns…"
+msgstr "列…"
+
+msgid "Icon captions…"
+msgstr "アイコンの説明…"
+
+msgid "Hidden files"
+msgstr "隠しファイル"
+
+msgid "Sidebar"
+msgstr "サイドバー"
+
+msgid "Undo"
+msgstr "元に戻す"
+
+msgid "Redo"
+msgstr "やり直す"
+
+msgid "Select all"
+msgstr "すべて選択"
+
+msgid "Invert selection"
+msgstr "選択の切り替え"
+
+msgid "Select by pattern…"
+msgstr "パターンで選択…"
+
+msgid "Pin folder to sidebar"
+msgstr "フォルダーをサイドバーにピン留め"
+
+msgid "Open folder in terminal"
+msgstr "フォルダーをターミナルで開く"
+
+msgid "New window"
+msgstr "新しいウィンドウ"
+
+msgid "Files settings"
+msgstr "「ファイル」の設定"
+
+msgid "Keyboard shortcuts"
+msgstr "キーボードショートカット"
+
+msgid "Folder"
+msgstr "フォルダー"
+
+msgid "New"
+msgstr "新規作成"
+
+msgid "Cut (Ctrl+X)"
+msgstr "切り取り (Ctrl+X)"
+
+msgid "Copy (Ctrl+C)"
+msgstr "コピー (Ctrl+C)"
+
+msgid "Paste (Ctrl+V)"
+msgstr "貼り付け (Ctrl+V)"
+
+msgid "Rename (F2)"
+msgstr "名前の変更 (F2)"
+
+msgid "Move to trash (Delete)"
+msgstr "ゴミ箱に移動 (Delete)"
+
+msgid "Sort"
+msgstr "並べ替え"
+
+msgctxt "toolbar"
+msgid "View"
+msgstr "表示"
+
+msgid "More"
+msgstr "その他"
+
+msgid "Properties (Alt+Enter)"
+msgstr "プロパティ (Alt+Enter)"
+
+msgid "Open"
+msgstr "開く"
+
+msgid "Open in new tab"
+msgstr "新しいタブで開く"
+
+msgid "Open in new window"
+msgstr "新しいウィンドウで開く"
+
+msgid "Open with…"
+msgstr "プログラムから開く…"
+
+msgid "Open with"
+msgstr "プログラムから開く"
+
+msgid "Open in terminal"
+msgstr "ターミナルで開く"
+
+msgid "Show in folder"
+msgstr "フォルダーに表示"
+
+msgid "Extract"
+msgstr "展開"
+
+msgid "Run"
+msgstr "実行"
+
+msgid "Start"
+msgstr "起動"
+
+msgid "Cut"
+msgstr "切り取り"
+
+msgid "Copy"
+msgstr "コピー"
+
+msgid "Paste"
+msgstr "貼り付け"
+
+msgid "Paste into folder"
+msgstr "フォルダーに貼り付け"
+
+msgid "Rename"
+msgstr "名前の変更"
+
+msgid "Rename…"
+msgstr "名前の変更…"
+
+msgid "Delete"
+msgstr "削除"
+
+msgid "Delete permanently…"
+msgstr "完全に削除…"
+
+msgid "Restore"
+msgstr "復元"
+
+msgid "Empty trash…"
+msgstr "ゴミ箱を空にする…"
+
+msgid "Compress…"
+msgstr "圧縮…"
+
+msgid "Properties"
+msgstr "プロパティ"
+
+msgid "View"
+msgstr "表示"
+
+msgid "Sort by"
+msgstr "並べ替え"
+
+msgid "Reload"
+msgstr "再読み込み"
+
+msgid "Pin to sidebar"
+msgstr "サイドバーにピン留め"
+
+msgid "Unpin"
+msgstr "ピン留めを外す"
+
+msgid "Eject"
+msgstr "取り出す"
+
+msgid "Copy path"
+msgstr "パスのコピー"
+
+msgid "Extract to…"
+msgstr "展開先を指定…"
+
+msgid "Paste as link"
+msgstr "リンクとして貼り付け"
+
+#, c-format
+msgid "%'u item selected"
+msgid_plural "%'u items selected"
+msgstr[0] "%'u個の項目を選択"
+
+#, c-format
+msgid "%'u item"
+msgid_plural "%'u items"
+msgstr[0] "%'u個の項目"
+
+msgid "Close search (Esc)"
+msgstr "検索を閉じる (Esc)"
+
+msgid "Search this folder (Ctrl+F)"
+msgstr "このフォルダーを検索 (Ctrl+F)"
+
+msgid "New tab (Ctrl+T)"
+msgstr "新しいタブ (Ctrl+T)"
+
+msgid "Up one folder (Alt+↑)"
+msgstr "1つ上のフォルダー (Alt+↑)"
+
+msgid "Refresh (F5)"
+msgstr "更新 (F5)"
+
+msgid "Search"
+msgstr "検索"
+
+#, c-format
+msgid "Properties: %s"
+msgstr "プロパティ: %s"

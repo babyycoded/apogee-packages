@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD polkit Policy Configuration 1.0//EN" "http://www.freedesktop.org/software/polkit/policyconfig-1.dtd">
+<policyconfig>
+  <vendor>Apogee</vendor>
+  <icon_name>preferences-system-privacy</icon_name>
+  <action id="org.apogee.privacy.change">
+    <description>Change privacy settings</description>
+    <description xml:lang="ru">Изменить настройки приватности</description>
+    <description xml:lang="ko">개인 정보 보호 설정 변경</description>
+    <description xml:lang="zh">更改隐私设置</description>
+    <description xml:lang="ja">プライバシー設定の変更</description>
+    <description xml:lang="it">Modificare le impostazioni di privacy</description>
+    <description xml:lang="uk">Змінити налаштування приватності</description>
+    <description xml:lang="pl">Zmiana ustawień prywatności</description>
+    <description xml:lang="pt">Alterar as configurações de privacidade</description>
+    <description xml:lang="es">Cambiar los ajustes de privacidad</description>
+    <description xml:lang="fr">Modifier les paramètres de confidentialité</description>
+    <description xml:lang="de">Privatsphäre-Einstellungen ändern</description>
+    <message>Enter your password to change the privacy settings of this PC</message>
+    <message xml:lang="ru">Нужен пароль, чтобы изменить приватность этого ПК</message>
+    <message xml:lang="ko">이 PC의 개인 정보 보호 설정을 변경하려면 암호를 입력하세요</message>
+    <message xml:lang="zh">输入密码以更改这台电脑的隐私设置</message>
+    <message xml:lang="ja">このPCのプライバシー設定を変更するには、パスワードを入力してください</message>
+    <message xml:lang="it">Inserire la password per modificare le impostazioni di privacy di questo PC</message>
+    <message xml:lang="uk">Введіть пароль, щоб змінити налаштування приватності цього ПК</message>
+    <message xml:lang="pl">Wpisz hasło, aby zmienić ustawienia prywatności tego komputera</message>
+    <message xml:lang="pt">Digite sua senha para alterar as configurações de privacidade deste PC</message>
+    <message xml:lang="es">Escribe tu contraseña para cambiar los ajustes de privacidad de este PC</message>
+    <message xml:lang="fr">Saisissez votre mot de passe pour modifier les paramètres de confidentialité de ce PC</message>
+    <message xml:lang="de">Geben Sie Ihr Passwort ein, um die Privatsphäre-Einstellungen dieses PCs zu ändern</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/apogee-privacy</annotate>
+  </action>
+</policyconfig>

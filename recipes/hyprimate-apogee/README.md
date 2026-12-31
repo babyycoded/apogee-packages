@@ -67,6 +67,9 @@ Our own behaviour is marked with the word `Apogee` in the code; plain fixes are 
 - Smoke does not stop halfway through closing and Cloth does not refuse to play at 144 Hz: the size limit is compared with what is visible on screen.
 - Known issue: on 4K, opening a window with Fire while the previous window's ash still glows delays one frame by up to 0.55 s (RTX 3050, the driver is busy all that time). It does not happen at 1440p and below.
 
+**Artwork**
+- The author's pictures are not covered by the license, so they are not shipped. Swarm plays with bees and Construction with our own worker and crane. `make-art.py` draws both; `prepare()` puts them in place and drops the originals.
+
 ## Updating
 ```bash
 git clone https://github.com/JustinBacher/hyprimate && cd hyprimate

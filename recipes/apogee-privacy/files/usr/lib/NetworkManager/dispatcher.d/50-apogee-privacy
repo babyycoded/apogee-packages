@@ -1,0 +1,2 @@
+#!/bin/sh
+exec /usr/bin/apogee-privacy event "$1" "$2"

@@ -1,0 +1,887 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: apogee-privacy\n"
+"Language: uk\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: files/usr/bin/apogee-privacy
+msgid "Apogee privacy: a level, separate measures, home networks.\n\n  apogee-privacy status                    what is on, how it was checked, what it costs\n  apogee-privacy level normal|strict|max   standard, strict, maximum\n  apogee-privacy set MEASURE on|off        override the level for one measure; status prints the names\n  apogee-privacy net status                connected networks: home, public, no answer\n  apogee-privacy net home|away [INTERFACE] answer for a network; without an interface, the one that leads to the internet\n  apogee-privacy net login                 sign-in window of a hotel or café network\n  apogee-privacy allow SERVICE on|off      open at home: steam localsend kdeconnect airplay chromecast\n  apogee-privacy sites [NAME…]             sites the ad and tracker list must not touch; without names, none\n  apogee-privacy server ADDRESS|off        your own DNS at home, such as Pi-hole or AdGuard Home; off means Quad9\n  apogee-privacy undo                      standard level without overrides, home services closed\n  apogee-privacy restore STATE             put things back: STATE is the state field of an earlier reply\n\nWith --json and outside a terminal, every command replies in JSON: the same as status, or {\"ok\": false, \"code\": …, \"error\": \"phrase\"}.\ncode: usage (wrong command), cancelled (no password entered), denied (no permission), failed (did not work)."
+msgstr "Приватність Apogee: рівень, окремі заходи, домашні мережі.\n\n  apogee-privacy status                    що ввімкнено, як це перевірено, чого це коштує\n  apogee-privacy level normal|strict|max   стандартний, суворий, максимальний\n  apogee-privacy set ЗАХІД on|off          змінити один захід попри рівень; назви показує status\n  apogee-privacy net status                підключені мережі: домашня, громадська, без відповіді\n  apogee-privacy net home|away [ІНТЕРФЕЙС] відповідь для мережі; без інтерфейсу для тієї, що веде в інтернет\n  apogee-privacy net login                 вікно входу в мережу готелю чи кафе\n  apogee-privacy allow СЛУЖБА on|off       відкрити вдома: steam localsend kdeconnect airplay chromecast\n  apogee-privacy sites [НАЗВА…]            сайти, яких не чіпає список реклами й трекерів; без назв таких немає\n  apogee-privacy server АДРЕСА|off         власний DNS удома, як-от Pi-hole чи AdGuard Home; off означає Quad9\n  apogee-privacy undo                      стандартний рівень без окремих змін, домашні служби закрито\n  apogee-privacy restore СТАН              повернути як було: СТАН це поле state з попередньої відповіді\n\nІз --json і поза терміналом кожна команда відповідає в JSON: так само, як status, або {\"ok\": false, \"code\": …, \"error\": \"фраза\"}.\ncode: usage (хибна команда), cancelled (пароль не введено), denied (немає дозволу), failed (не вдалося)."
+
+#: files/usr/bin/apogee-privacy
+msgid "Permission denied: an administrator password and an open session are required"
+msgstr "У дозволі відмовлено: потрібні пароль адміністратора та відкритий сеанс"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "Failed: {}. Details: journalctl -t apogee-privacy"
+msgstr "Не вдалося: {}. Подробиці: journalctl -t apogee-privacy"
+
+#: files/usr/bin/apogee-privacy
+msgid "no such setting"
+msgstr "немає налаштування"
+
+#: files/usr/bin/apogee-privacy
+msgid "visible only from the session"
+msgstr "видно лише із сеансу"
+
+#: files/usr/bin/apogee-privacy
+msgid "DNS is provided by the VPN"
+msgstr "DNS надає VPN"
+
+#: files/usr/bin/apogee-privacy
+msgid "The network answers in place of Quad9: it can see site names and replace addresses"
+msgstr "Замість Quad9 відповідає мережа: вона бачить назви сайтів і може підміняти адреси"
+
+#: files/usr/bin/apogee-privacy
+msgid "The network blocks encryption: it can see site names and replace Quad9's answers"
+msgstr "Мережа блокує шифрування: вона бачить назви сайтів і може підміняти відповіді Quad9"
+
+#: files/usr/bin/apogee-privacy
+msgid "Quad9 failed to answer three times in a row, the network's DNS is used"
+msgstr "Quad9 не відповів тричі поспіль, використовується DNS мережі"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "systemd-resolved: {} Quad9 addresses, encrypted only"
+msgstr "systemd-resolved: адрес Quad9: {}, лише із шифруванням"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "systemd-resolved: {} Quad9 addresses, encrypted if the network allows it"
+msgstr "systemd-resolved: адрес Quad9: {}, із шифруванням, якщо мережа дозволяє"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "systemd-resolved: {} Quad9 addresses, not encrypted"
+msgstr "systemd-resolved: адрес Quad9: {}, без шифрування"
+
+#: files/usr/bin/apogee-privacy
+msgid "ufw is off"
+msgstr "ufw вимкнено"
+
+#: files/usr/bin/apogee-privacy
+msgid "ufw is running, incoming connections are dropped"
+msgstr "ufw працює, вхідні підключення відкидаються"
+
+#: files/usr/bin/apogee-privacy
+msgid "nftables drops broadcasts on public networks"
+msgstr "розсилку в громадських мережах відкидає nftables"
+
+#: files/usr/bin/apogee-privacy
+msgid "the apogee-quiet service is not running"
+msgstr "службу apogee-quiet не запущено"
+
+#: files/usr/bin/apogee-privacy
+msgid "this PC has no Wi-Fi"
+msgstr "на цьому ПК немає Wi-Fi"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "{}: factory address for now, changes on the next connection"
+msgstr "{}: поки що заводська адреса, зміниться під час наступного підключення"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "{}: not the factory address"
+msgstr "{}: адреса не заводська"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "{} is missing"
+msgstr "немає {}"
+
+#: files/usr/bin/apogee-privacy
+msgid "NetworkManager doesn't send the name over Wi-Fi, avahi runs without announcements"
+msgstr "NetworkManager не передає ім’я через Wi-Fi, avahi працює без оголошень"
+
+#: files/usr/bin/apogee-privacy
+msgid "avahi runs with other settings"
+msgstr "avahi працює з іншими налаштуваннями"
+
+#: files/usr/bin/apogee-privacy
+msgid "chrony is not running"
+msgstr "chrony не запущено"
+
+#: files/usr/bin/apogee-privacy
+msgid "chrony has no signed answer yet"
+msgstr "chrony ще не отримав підписаної відповіді"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "chrony: servers answering with a signature: {}"
+msgstr "chrony: серверів, що відповідають із підписом: {}"
+
+#: files/usr/bin/apogee-privacy
+msgid "NetworkManager doesn't check the network"
+msgstr "NetworkManager не перевіряє мережу"
+
+#: files/usr/bin/apogee-privacy
+msgid "NetworkManager still checks the network"
+msgstr "NetworkManager досі перевіряє мережу"
+
+#: files/usr/bin/apogee-privacy
+msgid "avahi is off"
+msgstr "avahi вимкнено"
+
+#: files/usr/bin/apogee-privacy
+msgid "avahi is running"
+msgstr "avahi працює"
+
+#: files/usr/bin/apogee-privacy
+msgid "cleanup starts after the next sign-in"
+msgstr "очищення почнеться після наступного входу"
+
+#: files/usr/bin/apogee-privacy
+msgid "systemd-tmpfiles cleans up once a day"
+msgstr "systemd-tmpfiles очищує раз на день"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "no block in {}"
+msgstr "у {} немає заборони"
+
+#: files/usr/bin/apogee-privacy
+msgid "the system-wide Flatpak block is in place"
+msgstr "загальна заборона для Flatpak на місці"
+
+#: files/usr/bin/apogee-privacy
+msgid "the system-wide Flatpak block is in place, but it doesn't cover apps installed with --user"
+msgstr "загальна заборона для Flatpak на місці, але не діє на програми, встановлені з --user"
+
+#: files/usr/bin/apogee-privacy
+msgid "session apps receive DO_NOT_TRACK=1"
+msgstr "програми сеансу отримують DO_NOT_TRACK=1"
+
+#: files/usr/bin/apogee-privacy
+msgid "takes effect after the next sign-in"
+msgstr "подіє після наступного входу"
+
+#: files/usr/bin/apogee-privacy
+msgid "IPv6 is disabled in the kernel"
+msgstr "IPv6 вимкнено в ядрі"
+
+#: files/usr/bin/apogee-privacy
+msgid "Apps"
+msgstr "Програми"
+
+#: files/usr/bin/apogee-privacy
+msgid "Data on disk"
+msgstr "Дані на диску"
+
+#: files/usr/bin/apogee-privacy
+msgid "Network"
+msgstr "Мережа"
+
+#: files/usr/bin/apogee-privacy
+msgid "Games, calls, shopping and home printing work without limits"
+msgstr "Ігри, дзвінки, покупки й домашній друк працюють без обмежень"
+
+#: files/usr/bin/apogee-privacy
+msgid "Standard"
+msgstr "Стандартний"
+
+#: files/usr/bin/apogee-privacy
+msgid "Strict"
+msgstr "Суворий"
+
+#: files/usr/bin/apogee-privacy
+msgid "Maximum"
+msgstr "Максимальний"
+
+#: files/usr/bin/apogee-privacy
+msgid "DNS through Quad9"
+msgstr "DNS через Quad9"
+
+#: files/usr/bin/apogee-privacy
+msgid "The sites you visit are seen by Quad9, not your provider. If the network blocks encryption, requests go out unencrypted and you get a notification"
+msgstr "Які сайти ви відвідуєте, бачить Quad9, а не ваш провайдер. Якщо мережа блокує шифрування, запити йдуть відкрито, а ви отримуєте сповіщення"
+
+#: files/usr/bin/apogee-privacy
+msgid "Encrypted DNS only"
+msgstr "Лише шифрований DNS"
+
+#: files/usr/bin/apogee-privacy
+msgid "If the network blocks encryption, sites don't open for about 15 seconds, then the network's DNS is used and you get a notification"
+msgstr "Якщо мережа блокує шифрування, сайти не відкриваються близько 15 секунд, потім використовується DNS мережі, а ви отримуєте сповіщення"
+
+#: files/usr/bin/apogee-privacy
+msgid "Never use the network's DNS"
+msgstr "Ніколи не використовувати DNS мережі"
+
+#: files/usr/bin/apogee-privacy
+msgid "If Quad9 is unavailable or the PC clock is wrong, sites don't open"
+msgstr "Якщо Quad9 недоступний або годинник ПК неточний, сайти не відкриваються"
+
+#: files/usr/bin/apogee-privacy
+msgid "Block incoming connections"
+msgstr "Блокувати вхідні підключення"
+
+#: files/usr/bin/apogee-privacy
+msgid "LocalSend, your phone, Steam streaming and game transfer are allowed separately and only on the home network"
+msgstr "LocalSend, телефон, трансляція Steam і передавання ігор дозволяються окремо й лише в домашній мережі"
+
+#: files/usr/bin/apogee-privacy
+msgid "Hide the PC on public networks"
+msgstr "Приховувати ПК у громадських мережах"
+
+#: files/usr/bin/apogee-privacy
+msgid "Your phone, speakers and other PCs with Steam are not found there, and games don't open a port on the router"
+msgstr "Телефон, колонки та інші ПК зі Steam там не знаходяться, а ігри не відкривають порт на роутері"
+
+#: files/usr/bin/apogee-privacy
+msgid "Separate MAC address for each Wi-Fi network"
+msgstr "Окрема MAC-адреса для кожної мережі Wi-Fi"
+
+#: files/usr/bin/apogee-privacy
+msgid "IP reservations and MAC filters on the router need to be set up again"
+msgstr "Резервування IP та фільтри MAC на роутері потрібно налаштувати заново"
+
+#: files/usr/bin/apogee-privacy
+msgid "New Wi-Fi MAC address after a restart"
+msgstr "Нова MAC-адреса Wi-Fi після перезавантаження"
+
+#: files/usr/bin/apogee-privacy
+msgid "NetworkManager changes the address when it connects after a restart"
+msgstr "NetworkManager змінює адресу під час підключення після перезавантаження"
+
+#: files/usr/bin/apogee-privacy
+msgid "You need to sign in to hotel and café networks again"
+msgstr "У мережі готелів і кафе потрібно входити заново"
+
+#: files/usr/bin/apogee-privacy
+msgid "New Wi-Fi MAC address on every connection"
+msgstr "Нова MAC-адреса Wi-Fi для кожного підключення"
+
+#: files/usr/bin/apogee-privacy
+msgid "NetworkManager changes the address on the next connection"
+msgstr "NetworkManager змінює адресу під час наступного підключення"
+
+#: files/usr/bin/apogee-privacy
+msgid "You need to sign in to a hotel network after every dropped connection"
+msgstr "У мережу готелю потрібно входити після кожного обриву"
+
+#: files/usr/bin/apogee-privacy
+msgid "Hide the PC name on Wi-Fi"
+msgstr "Приховувати ім’я ПК у Wi-Fi"
+
+#: files/usr/bin/apogee-privacy
+msgid "The router lists a device without a name, and the PC can't be found by name"
+msgstr "Роутер показує пристрій без імені, і ПК не можна знайти за іменем"
+
+#: files/usr/bin/apogee-privacy
+msgid "Hide the PC name on wired networks"
+msgstr "Приховувати ім’я ПК у дротових мережах"
+
+#: files/usr/bin/apogee-privacy
+msgid "NetworkManager doesn't send the name over cable"
+msgstr "NetworkManager не передає ім’я через кабель"
+
+#: files/usr/bin/apogee-privacy
+msgid "The router doesn't show the name of a PC connected by cable"
+msgstr "Роутер не показує ім’я ПК, підключеного кабелем"
+
+#: files/usr/bin/apogee-privacy
+msgid "Temporary IPv6 addresses"
+msgstr "Тимчасові адреси IPv6"
+
+#: files/usr/bin/apogee-privacy
+msgid "No effect on everyday use"
+msgstr "На щоденну роботу не впливає"
+
+#: files/usr/bin/apogee-privacy
+msgid "Secure time sync (NTS)"
+msgstr "Захищена синхронізація часу (NTS)"
+
+#: files/usr/bin/apogee-privacy
+msgid "If port 4460 is closed, the time is requested without protection"
+msgstr "Якщо порт 4460 закрито, час запитується без захисту"
+
+#: files/usr/bin/apogee-privacy
+msgid "Secure time sync only"
+msgstr "Лише захищена синхронізація часу"
+
+#: files/usr/bin/apogee-privacy
+msgid "If port 4460 is closed, the time is not synced"
+msgstr "Якщо порт 4460 закрито, час не синхронізується"
+
+#: files/usr/bin/apogee-privacy
+msgid "Turn off the internet connection check"
+msgstr "Вимкнути перевірку підключення до інтернету"
+
+#: files/usr/bin/apogee-privacy
+msgid "The sign-in page of a public network doesn't open by itself. Open it with “Public network sign-in” in the Network section"
+msgstr "Сторінка входу громадської мережі не відкривається сама. Відкрийте її кнопкою «Вхід у громадську мережу» в розділі «Мережа»"
+
+#: files/usr/bin/apogee-privacy
+msgid "Turn off device discovery on the network"
+msgstr "Вимкнути пошук пристроїв у мережі"
+
+#: files/usr/bin/apogee-privacy
+msgid "Network printers are added by address, AirPlay speakers are not found"
+msgstr "Мережеві принтери додаються за адресою, колонки AirPlay не знаходяться"
+
+#: files/usr/bin/apogee-privacy
+msgid "Don't save memory dumps"
+msgstr "Не зберігати дампи пам’яті"
+
+#: files/usr/bin/apogee-privacy
+msgid "Without a dump, the developer may not find why an app crashed"
+msgstr "Без дампа розробник може не знайти причину збою програми"
+
+#: files/usr/bin/apogee-privacy
+msgid "Keep the system log for a month"
+msgstr "Зберігати системний журнал місяць"
+
+#: files/usr/bin/apogee-privacy
+msgid "The cause of older failures can't be found"
+msgstr "Причину давніших збоїв знайти не можна"
+
+#: files/usr/bin/apogee-privacy
+msgid "Keep the system log for a week"
+msgstr "Зберігати системний журнал тиждень"
+
+#: files/usr/bin/apogee-privacy
+msgid "The cause of failures older than a week can't be found"
+msgstr "Причину збоїв, давніших за тиждень, знайти не можна"
+
+#: files/usr/bin/apogee-privacy
+msgid "Clear recent files after a month"
+msgstr "Очищати недавні файли через місяць"
+
+#: files/usr/bin/apogee-privacy
+msgid "days in the recent list"
+msgstr "днів у списку недавніх"
+
+#: files/usr/bin/apogee-privacy
+msgid "Don't save recent files"
+msgstr "Не зберігати недавні файли"
+
+#: files/usr/bin/apogee-privacy
+msgid "The recent list is empty when you open a file"
+msgstr "Під час відкриття файлу список недавніх порожній"
+
+#: files/usr/bin/apogee-privacy
+msgid "remember recent files"
+msgstr "запам’ятовувати недавні файли"
+
+#: files/usr/bin/apogee-privacy
+msgid "Clear thumbnails after a month"
+msgstr "Очищати мініатюри через місяць"
+
+#: files/usr/bin/apogee-privacy
+msgid "Thumbnails in folders you haven't opened for a while are created again"
+msgstr "Мініатюри в папках, яких ви давно не відкривали, створюються знову"
+
+#: files/usr/bin/apogee-privacy
+msgid "Turn off thumbnails"
+msgstr "Вимкнути мініатюри"
+
+#: files/usr/bin/apogee-privacy
+msgid "Icons are shown instead of photo and video thumbnails"
+msgstr "Замість мініатюр фото й відео показуються значки"
+
+#: files/usr/bin/apogee-privacy
+msgid "thumbnails are off"
+msgstr "мініатюри вимкнено"
+
+#: files/usr/bin/apogee-privacy
+msgid "Hide keys and passwords from Flatpak apps"
+msgstr "Приховати ключі й паролі від програм Flatpak"
+
+#: files/usr/bin/apogee-privacy
+msgid "A code editor from Flatpak needs separate access to SSH keys"
+msgstr "Редактору коду з Flatpak потрібен окремий доступ до ключів SSH"
+
+#: files/usr/bin/apogee-privacy
+msgid "Turn off telemetry in Firefox and developer tools"
+msgstr "Вимкнути телеметрію у Firefox та інструментах розробника"
+
+#: files/usr/bin/apogee-privacy
+msgid "Other apps may ignore this request"
+msgstr "Інші програми можуть ігнорувати цей запит"
+
+#: files/usr/bin/apogee-privacy
+msgid "Kernel protection"
+msgstr "Захист ядра"
+
+#: files/usr/bin/apogee-privacy
+msgid "Kernel addresses are hidden, and the kernel can't be replaced without a restart: kexec and kdump don't work"
+msgstr "Адреси ядра приховано, а ядро не можна замінити без перезавантаження: kexec і kdump не працюють"
+
+#: files/usr/bin/apogee-privacy
+msgid "HTTPS only in the browser"
+msgstr "Лише HTTPS у браузері"
+
+#: files/usr/bin/apogee-privacy
+msgid "Old sites and the router page open after a warning"
+msgstr "Старі сайти та сторінка роутера відкриваються після попередження"
+
+#: files/usr/bin/apogee-privacy
+msgid "the Firefox and Helium settings are in place"
+msgstr "налаштування Firefox і Helium на місці"
+
+#: files/usr/bin/apogee-privacy
+msgid "Turn Bluetooth off at startup"
+msgstr "Вимикати Bluetooth під час запуску"
+
+#: files/usr/bin/apogee-privacy
+msgid "A wireless keyboard doesn't work while Bluetooth is off, including on the sign-in screen"
+msgstr "Бездротова клавіатура не працює, поки Bluetooth вимкнено, зокрема на екрані входу"
+
+#: files/usr/bin/apogee-privacy
+msgid "takes effect from the next startup"
+msgstr "подіє з наступного запуску"
+
+#: files/usr/bin/apogee-privacy
+msgid "Encrypt site names in Helium (ECH)"
+msgstr "Шифрувати назви сайтів у Helium (ECH)"
+
+#: files/usr/bin/apogee-privacy
+msgid "If the network blocks ECH, sites behind Cloudflare don't open"
+msgstr "Якщо мережа блокує ECH, сайти за Cloudflare не відкриваються"
+
+#: files/usr/bin/apogee-privacy
+msgid "the Helium rule is in place"
+msgstr "правило для Helium на місці"
+
+#: files/usr/bin/apogee-privacy
+msgid "WebRTC in Helium only through a proxy"
+msgstr "WebRTC у Helium лише через проксі"
+
+#: files/usr/bin/apogee-privacy
+msgid "Without a proxy, calls in the browser don't work"
+msgstr "Без проксі дзвінки в браузері не працюють"
+
+#: files/usr/bin/apogee-privacy
+msgid "Steam: stream and transfer games to other devices"
+msgstr "Steam: трансляція й передавання ігор на інші пристрої"
+
+#: files/usr/bin/apogee-privacy
+msgid "LocalSend: receive files"
+msgstr "LocalSend: отримання файлів"
+
+#: files/usr/bin/apogee-privacy
+msgid "KDE Connect: phone link"
+msgstr "KDE Connect: зв’язок із телефоном"
+
+#: files/usr/bin/apogee-privacy
+msgid "Sound to AirPlay speakers"
+msgstr "Звук на колонки AirPlay"
+
+#: files/usr/bin/apogee-privacy
+msgid "Video from VLC to Chromecast"
+msgstr "Відео з VLC на Chromecast"
+
+#: files/usr/bin/apogee-privacy
+msgid "Cable"
+msgstr "Кабель"
+
+#: files/usr/bin/apogee-privacy
+msgid "No network connection"
+msgstr "Немає підключення до мережі"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "{} is not connected now"
+msgstr "{} зараз не підключено"
+
+#: files/usr/bin/apogee-privacy
+msgid "Quad9 is not responding"
+msgstr "Quad9 не відповідає"
+
+#: files/usr/bin/apogee-privacy
+msgid "This network probably blocks encrypted DNS. For now its own DNS is used, without encryption"
+msgstr "Імовірно, ця мережа блокує шифрований DNS. Поки що використовується її власний DNS, без шифрування"
+
+#: files/usr/bin/apogee-privacy
+msgid "DNS requests are encrypted again"
+msgstr "Запити DNS знову шифруються"
+
+#: files/usr/bin/apogee-privacy
+msgid "This network intercepts DNS"
+msgstr "Ця мережа перехоплює DNS"
+
+#: files/usr/bin/apogee-privacy
+msgid "It answers in place of Quad9, so it can see site names and replace addresses. On a network like this, use a VPN"
+msgstr "Вона відповідає замість Quad9, тому бачить назви сайтів і може підміняти адреси. У такій мережі користуйтеся VPN"
+
+#: files/usr/bin/apogee-privacy
+msgid "DNS is not encrypted on this network"
+msgstr "У цій мережі DNS не шифрується"
+
+#: files/usr/bin/apogee-privacy
+msgid "It blocks encryption, so it can see site names and replace addresses. On a network like this, use a VPN"
+msgstr "Вона блокує шифрування, тому бачить назви сайтів і може підміняти адреси. У такій мережі користуйтеся VPN"
+
+#: files/usr/bin/apogee-privacy
+msgid "Quad9 is responding again"
+msgstr "Quad9 знову відповідає"
+
+#: files/usr/bin/apogee-privacy
+msgid "Is this your home network?"
+msgstr "Це ваша домашня мережа?"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "{}. On a home network, the printer, phone and speakers are available. On a public one, the PC is hidden"
+msgstr "{}. У домашній мережі доступні принтер, телефон і колонки. У громадській ПК приховано"
+
+#: files/usr/bin/apogee-privacy
+msgid "Home"
+msgstr "Домашня"
+
+#: files/usr/bin/apogee-privacy
+msgid "Public"
+msgstr "Громадська"
+
+#: files/usr/bin/apogee-privacy
+msgid "Couldn't save your answer"
+msgstr "Не вдалося зберегти відповідь"
+
+#: files/usr/bin/apogee-privacy
+msgid "Try in Settings, on the Privacy page"
+msgstr "Спробуйте в налаштуваннях, на сторінці «Приватність»"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "No browser found. Open {} yourself"
+msgstr "Браузера не знайдено. Відкрийте {} самостійно"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "off together with “{}”"
+msgstr "вимкнено разом із «{}»"
+
+#: files/usr/bin/apogee-privacy
+msgid "can only be turned on manually"
+msgstr "вмикається лише вручну"
+
+#: files/usr/bin/apogee-privacy
+msgid "not part of this level"
+msgstr "не входить до цього рівня"
+
+#: files/usr/bin/apogee-privacy
+msgid "turned off manually"
+msgstr "вимкнено вручну"
+
+#: files/usr/bin/apogee-privacy
+msgid "home"
+msgstr "домашня"
+
+#: files/usr/bin/apogee-privacy
+msgid "no answer, treated as public"
+msgstr "без відповіді, вважається громадською"
+
+#: files/usr/bin/apogee-privacy
+msgid "public"
+msgstr "громадська"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "Level: {}"
+msgstr "Рівень: {}"
+
+#: files/usr/bin/apogee-privacy
+msgid "(manual)"
+msgstr "(вручну)"
+
+#: files/usr/bin/apogee-privacy
+msgid "off"
+msgstr "вимк"
+
+#: files/usr/bin/apogee-privacy
+msgid "on"
+msgstr "увімк"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "NOT WORKING: {proof}. Cost: {cost}"
+msgstr "НЕ ПРАЦЮЄ: {proof}. Ціна: {cost}"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "{proof}. Cost: {cost}"
+msgstr "{proof}. Ціна: {cost}"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "Open at home: {}"
+msgstr "Відкрито вдома: {}"
+
+#: files/usr/bin/apogee-privacy
+msgid "nothing"
+msgstr "нічого"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "Network {name} ({iface}): {place}"
+msgstr "Мережа {name} ({iface}): {place}"
+
+#: files/usr/bin/apogee-privacy
+msgid "No password entered, nothing changed"
+msgstr "Пароль не введено, нічого не змінено"
+
+#: files/usr/bin/apogee-privacy
+msgid "This session has no password window. From a terminal: sudo apogee-privacy"
+msgstr "У цьому сеансі немає вікна пароля. З термінала: sudo apogee-privacy"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "No level “{}”. Available: normal, strict, max"
+msgstr "Немає рівня «{}». Доступні: normal, strict, max"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "No measure “{}”. apogee-privacy status lists the names"
+msgstr "Немає заходу «{}». Назви показує apogee-privacy status"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "No service “{}”. Available: {}"
+msgstr "Немає служби «{}». Доступні: {}"
+
+#: files/usr/bin/apogee-privacy
+msgid "restore expects the state field of an earlier reply"
+msgstr "restore очікує поле state з попередньої відповіді"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "Unknown command “{}”. Commands: apogee-privacy --help"
+msgstr "Невідома команда «{}». Команди: apogee-privacy --help"
+
+#: files/usr/bin/apogee-privacy
+msgid "Only the system calls this command"
+msgstr "Цю команду викликає лише система"
+
+#: files/usr/bin/apogee-privacy
+msgid "Anonymity"
+msgstr "Анонімність"
+
+#: files/usr/bin/apogee-privacy
+msgid "Camera and microphone"
+msgstr "Камера й мікрофон"
+
+#: files/usr/bin/apogee-privacy
+msgid "Ads and trackers are blocked in every app, DNS is encrypted only. Signing in to a hotel network takes a button, and again after a restart"
+msgstr "Реклама й трекери блокуються в усіх програмах, DNS лише шифрований. Для входу в мережу готелю потрібно натиснути кнопку, після перезавантаження ще раз"
+
+#: files/usr/bin/apogee-privacy
+msgid "A new MAC address on every connection, sites over HTTPS only, Flatpak apps see only the files you open. Printers by address, thumbnails off"
+msgstr "Нова MAC-адреса для кожного підключення, сайти лише через HTTPS, програми Flatpak бачать лише відкриті вами файли. Принтери за адресою, мініатюри вимкнено"
+
+#: files/usr/bin/apogee-privacy
+msgid "All traffic through Tor"
+msgstr "Увесь трафік через Tor"
+
+#: files/usr/bin/apogee-privacy
+msgid "Sites don't see your address, your provider sees only Tor. Sites open much slower, games and calls don't work. Sites you sign in to still know it's you"
+msgstr "Сайти не бачать вашої адреси, провайдер бачить лише Tor. Сайти відкриваються значно повільніше, ігри та дзвінки не працюють. Сайти, на яких ви ввійшли, однаково знають, що це ви"
+
+#: files/usr/bin/apogee-privacy
+msgid "Internet only through a VPN"
+msgstr "Інтернет лише через VPN"
+
+#: files/usr/bin/apogee-privacy
+msgid "If the VPN drops, the internet stops until it's back. Sign in to a hotel network before you turn this on"
+msgstr "Якщо VPN обірветься, інтернет зупиниться до його відновлення. У мережу готелю ввійдіть до ввімкнення"
+
+#: files/usr/bin/apogee-privacy
+msgid "Turn the camera off for all apps"
+msgstr "Вимкнути камеру для всіх програм"
+
+#: files/usr/bin/apogee-privacy
+msgid "Video calls go without your picture"
+msgstr "Відеодзвінки йдуть без вашого зображення"
+
+#: files/usr/bin/apogee-privacy
+msgid "Turn microphones off for all apps"
+msgstr "Вимкнути мікрофони для всіх програм"
+
+#: files/usr/bin/apogee-privacy
+msgid "Nobody hears you in games and calls, including through a headset. Sound breaks off for a second when you switch"
+msgstr "В іграх і дзвінках вас ніхто не чує, навіть через гарнітуру. Під час перемикання звук переривається на секунду"
+
+#: files/usr/bin/apogee-privacy
+msgid "Block ads and trackers in all apps"
+msgstr "Блокувати рекламу й трекери в усіх програмах"
+
+#: files/usr/bin/apogee-privacy
+msgid "Now and then a site or a link from an email doesn't open. Add it to the exceptions"
+msgstr "Інколи сайт або посилання з листа не відкривається. Додайте його до винятків"
+
+#: files/usr/bin/apogee-privacy
+msgid "Keep the system log only in memory"
+msgstr "Зберігати системний журнал лише в пам’яті"
+
+#: files/usr/bin/apogee-privacy
+msgid "The saved log is deleted. After a restart, the cause of a failure can't be found"
+msgstr "Збережений журнал видаляється. Після перезавантаження причину збою знайти не можна"
+
+#: files/usr/bin/apogee-privacy
+msgid "Flatpak apps see only the files you open"
+msgstr "Програми Flatpak бачать лише відкриті вами файли"
+
+#: files/usr/bin/apogee-privacy
+msgid "Players, editors and launchers don't find their folders until you give access"
+msgstr "Програвачі, редактори й лаунчери не знаходять своїх папок, доки ви не надасте доступ"
+
+#: files/usr/bin/apogee-privacy
+msgid "Hide local addresses from sites (WebRTC)"
+msgstr "Приховувати місцеві адреси від сайтів (WebRTC)"
+
+#: files/usr/bin/apogee-privacy
+msgid "The browser sends nothing before you press Enter"
+msgstr "Браузер нічого не надсилає, доки ви не натиснете Enter"
+
+#: files/usr/bin/apogee-privacy
+msgid "No search suggestions, and sites open a little slower"
+msgstr "Немає пошукових підказок, а сайти відкриваються трохи повільніше"
+
+#: files/usr/bin/apogee-privacy
+msgid "Sites can't ask for your location, sensors or USB devices"
+msgstr "Сайти не можуть запитувати розташування, датчики та пристрої USB"
+
+#: files/usr/bin/apogee-privacy
+msgid "Maps don't find you by themselves, and a keyboard can't be set up on its maker's site through WebUSB"
+msgstr "Карти не знаходять вас самі, а клавіатуру не можна налаштувати на сайті виробника через WebUSB"
+
+#: files/usr/bin/apogee-privacy
+msgid "Look the same as other people in Firefox"
+msgstr "Не вирізнятися серед інших у Firefox"
+
+#: files/usr/bin/apogee-privacy
+msgid "Sites see UTC time and a light theme, and ask you to prove you're not a robot more often"
+msgstr "Сайти бачать час UTC і світлу тему та частіше просять довести, що ви не робот"
+
+#: files/usr/bin/apogee-privacy
+msgid "Ignore new USB devices while the screen is locked"
+msgstr "Ігнорувати нові USB-пристрої, поки екран заблоковано"
+
+#: files/usr/bin/apogee-privacy
+msgid "A flash drive or a new keyboard connects after you unlock. The old keyboard comes back only in the same port"
+msgstr "Флешка або нова клавіатура підключиться після розблокування. Стара клавіатура повернеться лише в тому самому порту"
+
+#: files/usr/bin/apogee-privacy
+msgid "The browser forgets everything when it closes"
+msgstr "Браузер забуває все після закриття"
+
+#: files/usr/bin/apogee-privacy
+msgid "You sign in to every site again, and the history is empty"
+msgstr "На кожен сайт потрібно входити знову, а історія порожня"
+
+#: files/usr/bin/apogee-privacy
+msgid "DNS goes through Tor"
+msgstr "DNS іде через Tor"
+
+#: files/usr/bin/apogee-privacy
+msgid "the firewall rules are not loaded"
+msgstr "правила брандмауера не завантажено"
+
+#: files/usr/bin/apogee-privacy
+msgid "Tor is not running, so the network is closed"
+msgstr "Tor не запущено, тому мережу закрито"
+
+#: files/usr/bin/apogee-privacy
+msgid "Tor is connected and answers"
+msgstr "Tor підключено, він відповідає"
+
+#: files/usr/bin/apogee-privacy
+msgid "Tor is still connecting"
+msgstr "Tor ще підключається"
+
+#: files/usr/bin/apogee-privacy
+msgid "no VPN now, the network is closed"
+msgstr "VPN зараз немає, мережу закрито"
+
+#: files/usr/bin/apogee-privacy
+msgid "the camera driver is still loaded"
+msgstr "драйвер камери досі завантажено"
+
+#: files/usr/bin/apogee-privacy
+msgid "the camera driver is not loaded"
+msgstr "драйвер камери не завантажено"
+
+#: files/usr/bin/apogee-privacy
+msgid "PipeWire doesn't answer"
+msgstr "PipeWire не відповідає"
+
+#: files/usr/bin/apogee-privacy
+msgid "apps see no microphones"
+msgstr "програми не бачать жодного мікрофона"
+
+#: files/usr/bin/apogee-privacy
+msgid "the list is empty"
+msgstr "список порожній"
+
+#: files/usr/bin/apogee-privacy
+msgid "An app is using the camera now. Close it and try again"
+msgstr "Камеру зараз використовує програма. Закрийте її та спробуйте ще раз"
+
+#: files/usr/bin/apogee-privacy
+msgid "waiting for the screen to lock"
+msgstr "чекає на блокування екрана"
+
+#: files/usr/bin/apogee-privacy
+msgid "the apogee-usb-lock service is not running"
+msgstr "службу apogee-usb-lock не запущено"
+
+#: files/usr/bin/apogee-privacy
+msgid "the Firefox setting is in place"
+msgstr "налаштування Firefox на місці"
+
+#: files/usr/bin/apogee-privacy
+msgid "Your DNS server is not responding"
+msgstr "Ваш DNS-сервер не відповідає"
+
+#: files/usr/bin/apogee-privacy
+msgid "Until it's back, Quad9 answers instead"
+msgstr "Доки він не повернеться, відповідає Quad9"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "DNS at home: your server {}"
+msgstr "DNS удома: ваш сервер {}"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "the internet goes through {}"
+msgstr "інтернет іде через {}"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "{} is still available"
+msgstr "{} досі доступний"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "{} still opens"
+msgstr "{} досі відкривається"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "checked on {}: blocked"
+msgstr "перевірено на {}: блокується"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "“{}” closes the way to the sign-in page. Turn it off, sign in and turn it on again"
+msgstr "«{}» закриває шлях до сторінки входу. Вимкніть, увійдіть і знову ввімкніть"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "“{}” is not an address on your network. Example: 192.168.1.5"
+msgstr "«{}» не є адресою у вашій мережі. Приклад: 192.168.1.5"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "“{}” is not a site name. Example: shop.example.com"
+msgstr "«{}» не є назвою сайту. Приклад: shop.example.com"
+
+#: files/usr/bin/apogee-privacy
+#, python-brace-format
+msgid "{} doesn't answer DNS requests. Check the address and that the server is on"
+msgstr "{} не відповідає на запити DNS. Перевірте адресу та чи ввімкнено сервер"

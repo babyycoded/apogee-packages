@@ -1,0 +1,69 @@
+# Maintainer: Apogee Packages <packages@apogee.invalid>
+# The files/ tree goes into the package as is. Each file says what it does; the measures and levels are in files/usr/bin/apogee-privacy.
+pkgname=apogee-privacy
+pkgver=0.3.0
+pkgrel=1
+pkgdesc='Apogee privacy: encrypted DNS, blocked incoming connections, a PC hidden on public networks, ads and trackers blocked, Tor for the whole PC, three protection levels'
+arch=('any')
+license=('GPL-3.0-or-later' 'GPL-3.0-only' 'MIT' 'CC-BY-3.0' 'CC-BY-4.0' 'CC-BY-SA-4.0')  # all but the first: the list of blocked hosts
+depends=('systemd' 'networkmanager' 'polkit' 'python' 'python-gobject' 'iproute2' 'nftables' 'ufw' 'avahi' 'nss-mdns' 'chrony'
+         'dconf' 'gsettings-desktop-schemas' 'tor')
+optdepends=('firefox: hotel network sign-in window, telemetry switched off'
+            'helium-browser: hotel network sign-in window, HTTPS, ECH and WebRTC rules'
+            'flatpak: keys and passwords are hidden from apps')
+backup=('etc/ufw/applications.d/apogee' 'etc/dconf/profile/user')
+install=apogee-privacy.install
+
+# Blocked ad and tracker hosts. make-trackers says which lists they come from and why some popular ones are left out.
+# To update: new commits, then updpkgsums.
+_hosts=0097ddebeced34b7fbd7bebf014116606ad800b8
+_adguard=5fac368789995e2d3d1c0370d81f5dcd01eabefd
+_lists=(StevenBlack adaway.org KADhosts tiuxo hostsVN Badd-Boyz-Hosts add.2o7Net add.Risk add.Spam UncheckyAds)
+_raw=https://raw.githubusercontent.com
+source=("adguard-$_adguard.txt::$_raw/AdguardTeam/AdGuardSDNSFilter/$_adguard/Filters/filter.txt"
+        "license-$_hosts::$_raw/StevenBlack/hosts/$_hosts/license.txt")
+for _l in "${_lists[@]}"; do source+=("hosts-$_l-$_hosts::$_raw/StevenBlack/hosts/$_hosts/data/$_l/hosts"); done
+sha256sums=('cdf303f9c020cef3852bad35c67710bbf0ee0267493da64e3b941d6c95e9039e'
+            '8fea4b3d2ea66f1186ab6a029231441d6f3a9b4a36648d63711eb25f9eb72aa5'
+            'dd3b360ca3536424a4cbfb6ef0af72291b0831892f9fea7e11fb53c82038bdf2'
+            '6a5014de43a796b72fe3ed190b45fb4754a808361c5e59212a40f47d9ff1b86f'
+            '898567942869601c86b5616df74f7992d8493329180604c9be6572913215e62a'
+            '326cbb475a5866bad5c218a218b16f46ad4abec9829dbec41dad3053a86e26a2'
+            '2fb14f92a512cd70e2efae741b040fd861d1c7f6b33b7d53e98cea3c65a700c4'
+            '0e8a05e0a2698b79f446abfe6299360d1af3be1fcd70c752d3f6952a26462359'
+            'e683123f72130881d146f3407308aecc7181e7d3ee11623d58e6da49c1949ead'
+            'baedee79b7a3b9e1825080f4daf42a7d9dc37eda03a4381b332b7ef807129b0e'
+            '5e925892954443b0b0dcbfc26926d2f48e86034935887aad75a9aaaa0a8eeccc'
+            'c60b7ee16362fa5848bd257a14854b240e793735a2310669f2f889f391a00d70')
+
+build() {
+  local l; mkdir -p lists
+  cp "adguard-$_adguard.txt" lists/adguard.txt
+  for l in "${_lists[@]}"; do cp "hosts-$l-$_hosts" "lists/hosts-$l"; done
+  "$startdir/make-trackers" lists trackers trackers-credits.txt
+}
+
+package() {
+  cp -a "$startdir/files/." "$pkgdir/"
+  install -Dm644 "$srcdir/trackers" "$pkgdir/usr/share/apogee/privacy/trackers"
+  install -Dm644 "$srcdir/trackers-credits.txt" "$pkgdir/usr/share/licenses/$pkgname/trackers.txt"
+  install -Dm644 "$srcdir/license-$_hosts" "$pkgdir/usr/share/licenses/$pkgname/stevenblack-hosts.txt"
+  chown -R 0:0 "$pkgdir"
+  # translations: the texts in the program are English, locale/<language>.po is next to files/
+  for po in "$startdir"/locale/*.po; do
+    install -d "$pkgdir/usr/share/locale/$(basename "$po" .po)/LC_MESSAGES"
+    msgfmt --check -o "$pkgdir/usr/share/locale/$(basename "$po" .po)/LC_MESSAGES/$pkgname.mo" "$po"
+  done
+  # both directories have to exist before the first change: a dconf hook watches one, the answers are kept in the other
+  install -d "$pkgdir/etc/dconf/db/apogee.d" "$pkgdir/etc/apogee/privacy"
+  # whose work it is and on what terms
+  install -d "$pkgdir/usr/share/licenses/$pkgname" && cat > "$pkgdir/usr/share/licenses/$pkgname/COPYRIGHT" << 'END'
+Copyright © 2026 babyycoded
+
+GNU General Public License, version 3 or later, with additional terms under its section 7.
+The terms: /usr/share/licenses/apogee-ui/ADDITIONAL-TERMS.md, or ADDITIONAL-TERMS.md in https://github.com/babyycoded/apogee
+The text of the license: /usr/share/licenses/spdx/GPL-3.0-or-later.txt
+
+Parts made by others keep their own licenses. Their texts are next to this file.
+END
+}

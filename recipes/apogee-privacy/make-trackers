@@ -1,0 +1,66 @@
+#!/usr/bin/python3 -I
+"""Build the list of blocked ad and tracker hosts from sources that may be redistributed.
+
+    make-trackers <folder with the sources> <list> <credits>
+
+The folder holds hosts-<name> files from StevenBlack/hosts and adguard.txt from AdguardTeam/AdGuardSDNSFilter.
+Three sources of the popular StevenBlack list are left out on purpose: MVPS and someonewhocares.org allow only
+non-commercial use, yoyo.org has no license. AdGuard covers what they would have added.
+"""
+import pathlib, re, sys
+
+HOSTS = {  # name in StevenBlack/hosts: (license, home page)
+    "StevenBlack": ("MIT", "https://github.com/StevenBlack/hosts"),
+    "adaway.org": ("CC BY 3.0", "https://adaway.org/"),
+    "KADhosts": ("CC BY-SA 4.0", "https://kadantiscam.netlify.app/"),
+    "tiuxo": ("CC BY 4.0", "https://github.com/tiuxo/hosts"),
+    "hostsVN": ("MIT", "https://github.com/bigdargon/hostsVN"),
+    "Badd-Boyz-Hosts": ("MIT", "https://github.com/mitchellkrogza/Badd-Boyz-Hosts"),
+    "add.2o7Net": ("MIT", "https://github.com/FadeMind/hosts.extras"),
+    "add.Risk": ("MIT", "https://github.com/FadeMind/hosts.extras"),
+    "add.Spam": ("MIT", "https://github.com/FadeMind/hosts.extras"),
+    "UncheckyAds": ("MIT", "https://github.com/FadeMind/hosts.extras"),
+}
+# Short-lived pop-up domains, 50 thousand of them: they cost memory on every PC and are gone in weeks.
+SKIP = "EasyList ad servers"
+# These answer on the real internet, so the self-check in Settings proves the block and not a dead domain.
+FIRST = "ad.doubleclick.net", "www.google-analytics.com"
+NAME = re.compile(r"(?=.{4,253}$)[a-z0-9_-]{1,63}(?:\.[a-z0-9_-]{1,63})*\.[a-z][a-z0-9-]*[a-z0-9]")
+
+
+def hosts(path):
+    for line in path.read_text(errors="replace").lower().splitlines():
+        word = line.split("#")[0].split()
+        if len(word) > 1 and word[0] in ("0.0.0.0", "127.0.0.1"): yield from word[1:]
+
+
+def adguard(path):
+    """Whole-domain rules, without the disguised subdomains of single companies, and the exceptions."""
+    block, allow, section, disguised = set(), set(), "", False
+    for line in path.read_text().splitlines():
+        if line.startswith("! Source name:"): section, disguised = line[14:].strip(), False
+        elif "SECTION: CNAME disguised tracking" in line: disguised = "!SECTION" not in line
+        elif m := re.fullmatch(r"@@\|\|([^/^$*]+)\^.*", line): allow.add(m[1])
+        elif section != SKIP and not disguised and (m := re.fullmatch(r"\|\|([^/^$*]+)\^", line)): block.add(m[1])
+    return block, allow
+
+
+def under(name, zones):
+    parts = name.split(".")
+    return any(".".join(parts[i:]) in zones for i in range(len(parts)))
+
+
+src, out, credits = map(pathlib.Path, sys.argv[1:])
+block, allow = adguard(src / "adguard.txt")
+if len(block) < 20000: sys.exit("adguard.txt has changed its layout: check the sections")
+for name in HOSTS: block.update(hosts(src / f"hosts-{name}"))
+names = {n for n in block if NAME.fullmatch(n) and not under(n, allow)}
+if missing := set(FIRST) - names: sys.exit(f"not in the list: {missing}")
+out.write_text("".join(f"0.0.0.0 {n}\n" for n in [*FIRST, *sorted(names - set(FIRST))]))
+credits.write_text("The list of blocked hosts, /usr/share/apogee/privacy/trackers, is a combined work under GPL-3.0.\n"
+                   "Apogee took the names from these lists, removed duplicates and changed nothing else.\n\n"
+                   "AdGuard DNS filter, GPL-3.0, https://github.com/AdguardTeam/AdGuardSDNSFilter\n"
+                   "  with EasyList and EasyPrivacy, GPL-3.0 or CC BY-SA 3.0, https://easylist.to/\n"
+                   + "".join(f"{n}, {lic}, {url}\n" for n, (lic, url) in HOSTS.items())
+                   + "\nThe MIT text of StevenBlack/hosts is in stevenblack-hosts.txt.\n")
+print(len(names), "hosts")
