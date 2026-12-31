@@ -1,0 +1,151 @@
+--- a/grid.c
++++ b/grid.c
+@@ -812,6 +812,50 @@
+     return 0;
+ }
+ 
++/*
++ * Erase the line being edited, and place the cursor where the line
++ * editor expects it: 'prompt_rows' below the start of the prompt.
++ */
++static void
++grid_prepare_prompt_redraw(struct grid *grid, int screen_rows, int prompt_rows)
++{
++    const int mask = grid->num_rows - 1;
++
++    int start = grid->cursor.point.row;
++    while (start >= 0 &&
++           !grid->rows[(grid->offset + start) & mask]->shell_integration.prompt_marker)
++    {
++        start--;
++    }
++
++    if (start < 0)
++        return;
++
++    /* Make room below the prompt */
++    const int scroll = start + prompt_rows - (screen_rows - 1);
++    if (scroll > 0) {
++        const bool view_follows = grid->view == grid->offset;
++
++        grid->offset = (grid->offset + scroll) & mask;
++        if (view_follows)
++            grid->view = grid->offset;
++
++        start -= scroll;
++        grid->saved_cursor.point.row = max(grid->saved_cursor.point.row - scroll, 0);
++    }
++
++    for (int r = start; r < screen_rows; r++) {
++        const int idx = (grid->offset + r) & mask;
++        grid_row_free(grid->rows[idx]);
++        grid->rows[idx] = grid_row_alloc(grid->num_cols, true);
++    }
++
++    grid->rows[(grid->offset + start) & mask]->shell_integration.prompt_marker = true;
++    grid->cursor.point = (struct coord){.col = 0, .row = start + prompt_rows};
++    grid->cursor.lcf = false;
++    grid->cur_row = grid->rows[(grid->offset + grid->cursor.point.row) & mask];
++}
++
+ void
+ grid_resize_and_reflow(
+     struct grid *grid, const struct terminal *term, int new_rows, int new_cols,
+@@ -819,6 +863,28 @@
+     size_t tracking_points_count,
+     struct coord *const _tracking_points[static tracking_points_count])
+ {
++    /*
++     * Rows between the start of the prompt, and the cursor.
++     *
++     * A line editor that redraws its line on SIGWINCH knows nothing
++     * about text reflow. It moves the cursor up by the number of rows
++     * the line occupied *before* the resize. When this no longer
++     * matches the grid, part of the line is duplicated (narrower
++     * window), or the output above it is erased (wider window).
++     */
++    int prompt_rows = -1;
++    if (grid->prompt_redraw && grid->num_cols != new_cols) {
++        for (int r = grid->cursor.point.row; r >= 0; r--) {
++            const struct row *row =
++                grid->rows[(grid->offset + r) & (grid->num_rows - 1)];
++
++            if (row != NULL && row->shell_integration.prompt_marker) {
++                prompt_rows = grid->cursor.point.row - r;
++                break;
++            }
++        }
++    }
++
+ #if defined(TIME_REFLOW) && TIME_REFLOW
+     struct timespec start;
+     clock_gettime(CLOCK_MONOTONIC, &start);
+@@ -1029,7 +1095,9 @@
+                 line_wrap();
+             }
+ 
+-            new_row->shell_integration.prompt_marker = old_row->shell_integration.prompt_marker;
++            /* Only the row where the prompt *starts* is marked */
++            if (c == 0 && old_row->shell_integration.prompt_marker)
++                new_row->shell_integration.prompt_marker = true;
+ 
+             for (int i = 0; i < width; i++) {
+                 if (unlikely(uri_range != NULL && uri_range != uri_range_terminator)) {
+@@ -1278,6 +1346,9 @@
+     grid->cursor.point = cursor;
+     grid->saved_cursor.point = saved_cursor;
+ 
++    if (prompt_rows >= 0 && prompt_rows < new_screen_rows)
++        grid_prepare_prompt_redraw(grid, new_screen_rows, prompt_rows);
++
+     /* Free sixels we failed to "map" to the new grid */
+     tll_foreach(untranslated_sixels, it)
+         sixel_destroy(&it->item);
+--- a/input.c
++++ b/input.c
+@@ -1043,6 +1043,13 @@
+     if (ctx->compose_status == XKB_COMPOSE_COMPOSING)
+         return false;
+ 
++    /*
++     * Super belongs to the desktop. A shortcut that is not taken must
++     * not leave text, or an escape sequence, on the command line.
++     */
++    if (seat->kbd.super)
++        return false;
++
+     enum modifier keymap_mods = MOD_NONE;
+     keymap_mods |= seat->kbd.shift ? MOD_SHIFT : MOD_NONE;
+     keymap_mods |= seat->kbd.alt ? MOD_ALT : MOD_NONE;
+--- a/osc.c
++++ b/osc.c
+@@ -1618,6 +1618,7 @@
+                     term->grid->cursor.point.col);
+ 
+             term->grid->cur_row->shell_integration.prompt_marker = true;
++            term->grid->prompt_redraw = strstr(string, ";redraw=last") != NULL;
+             break;
+ 
+         case 'B':
+@@ -1629,6 +1630,7 @@
+                     term->grid->cursor.point.row,
+                     term->grid->cursor.point.col);
+             term->grid->cur_row->shell_integration.cmd_start = term->grid->cursor.point.col;
++            term->grid->prompt_redraw = false;
+             break;
+ 
+         case 'D':
+--- a/terminal.h
++++ b/terminal.h
+@@ -246,6 +246,11 @@
+         uint8_t idx;
+     } kitty_kbd;
+ 
++    /*
++     * The shell is waiting at a prompt, and will redraw the line being
++     * edited on SIGWINCH (OSC-133;A;redraw=last)
++     */
++    bool prompt_redraw;
+ };
+ 
+ struct vt_subparams {

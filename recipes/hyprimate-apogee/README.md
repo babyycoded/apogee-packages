@@ -37,6 +37,13 @@ Our own behaviour is marked with the word `Apogee` in the code; plain fixes are 
 **The workspace moved during an effect**
 - Opening ends there, and Hyprland itself fades a closing window. A late opening effect used to play on a window already in place, and a window closed during Rotation reappeared and closed a second time. The `during_workspace_switch` option does not cure this.
 
+**The next workspace was asked for before the switch ended**
+- The author's plugin plays the first switch to the end of its slow tail, then starts the second from rest. Now nothing waits. The new movement is laid over what is left of the old one, so the speed on screen never jumps, and it always arrives one turn after the last request. The pictures are swapped at the moment a workspace fills the screen.
+- Going back bends the movement: the present speed fades while the way back sets off. A workspace further back is reached past the one in between; asked for in the last 3 % of the turn, it comes in one swing.
+- A workspace that lies between the two on screen still waits for the landing and then comes from the other side.
+- The math is in `Transition::aim`, the change of pairs in `WorkspaceTurn::frame`.
+- While a third workspace was waiting, the plugin stopped refreshing the two pictures on screen: the wallpaper and the clock stood still until the landing, then jumped. Both are refreshed now, and on the way back too.
+
 **Liquid**
 - The drop takes the colour of the window itself (transparent `color`), is round and has no rim. A finished window is drawn as is, with no extra work for the graphics card.
 

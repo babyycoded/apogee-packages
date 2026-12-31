@@ -44,6 +44,73 @@ index e521941..7d6a7ed 100644
 +        ENVIRONMENT "EGL_PLATFORM=surfaceless"
 +        SKIP_RETURN_CODE 77)
 +endif()
+diff --git a/config/generated/config_parse_generated.hpp b/config/generated/config_parse_generated.hpp
+index 439f287..0b0f741 100644
+--- a/config/generated/config_parse_generated.hpp
++++ b/config/generated/config_parse_generated.hpp
+@@ -328,6 +328,7 @@ inline SConfig resolveConfig(const Values& values) {
+     config.workspace.cube.variant = detail::parse_cube_variant(detail::read_value(values.m_workspaceCubeVariant));
+     config.workspace.cube.duration = detail::clamp_float(detail::read_value(values.m_workspaceCubeDuration), 0.0F);
+     config.workspace.cube.curve = detail::read_value(values.m_workspaceCubeCurve);
++    config.workspace.cube.voidColor = static_cast<std::uint32_t>(detail::read_value(values.m_workspaceCubeVoidColor));
+     config.workspace.cube.solid.cubeTilt = detail::clamp_float(detail::read_value(values.m_workspaceCubeSolidCubeTilt), -20.0F, 20.0F);
+     config.workspace.cube.solid.zoom = detail::clamp_float(detail::read_value(values.m_workspaceCubeSolidZoom), 0.0F, 1.0F);
+     config.workspace.cube.insideOut.cubeTilt = detail::clamp_float(detail::read_value(values.m_workspaceCubeInsideOutCubeTilt), -20.0F, 20.0F);
+diff --git a/config/generated/config_settings_generated.hpp b/config/generated/config_settings_generated.hpp
+index 069f85d..2e63eb7 100644
+--- a/config/generated/config_settings_generated.hpp
++++ b/config/generated/config_settings_generated.hpp
+@@ -487,6 +487,7 @@ struct SWorkspaceCube {
+     CubeVariant variant{};
+     double duration{};
+     std::string curve;
++    std::uint32_t voidColor{};
+     SWorkspaceCubeSolid solid{};
+     SWorkspaceCubeInsideOut insideOut{};
+     bool operator==(const SWorkspaceCube &) const = default;
+diff --git a/config/generated/hyprland_config_generated.cpp b/config/generated/hyprland_config_generated.cpp
+index 882d16d..4188da1 100644
+--- a/config/generated/hyprland_config_generated.cpp
++++ b/config/generated/hyprland_config_generated.cpp
+@@ -223,6 +223,7 @@ constexpr Registration REGISTRATIONS[]{
+     {"plugin:hyprimate:workspace:options:cube:variant", "Changes where workspaces appear: `solid` uses the outside faces of a cube, while `inside_out` uses the walls of a room.", String{&SConfigValues::m_workspaceCubeVariant, "solid", {CHOICES_14, false}}, &SConfigValues::m_workspaceCubeVariantSet},
+     {"plugin:hyprimate:workspace:options:cube:duration", "Sets how long the cube turn takes in milliseconds. Zero skips the transition.", Float{&SConfigValues::m_workspaceCubeDuration, 600.0F, {.min = 0.0F}}, &SConfigValues::m_workspaceCubeDurationSet},
+     {"plugin:hyprimate:workspace:options:cube:curve", "Changes the pace of the turn using an animation curve name, as defined with hl.curve. An unknown name keeps the previous valid curve, or uses the default if none was valid.", String{&SConfigValues::m_workspaceCubeCurve, "default"}, &SConfigValues::m_workspaceCubeCurveSet},
++    {"plugin:hyprimate:workspace:options:cube:void_color", "Sets the color of the space around the cube.", Color{&SConfigValues::m_workspaceCubeVoidColor, 0xff1e252c}, &SConfigValues::m_workspaceCubeVoidColorSet},
+     {"plugin:hyprimate:workspace:options:cube:solid:cube_tilt", "Tilts the cube halfway through the turn, in degrees. Positive values tip the workspace face up; zero keeps it level.", Float{&SConfigValues::m_workspaceCubeSolidCubeTilt, 0.0F, {.min = -20.0F, .max = 20.0F}}, &SConfigValues::m_workspaceCubeSolidCubeTiltSet},
+     {"plugin:hyprimate:workspace:options:cube:solid:zoom", "Pulls the viewpoint back during the middle of the turn, measured in workspace widths.", Float{&SConfigValues::m_workspaceCubeSolidZoom, 0.25F, {.min = 0.0F, .max = 1.0F}}, &SConfigValues::m_workspaceCubeSolidZoomSet},
+     {"plugin:hyprimate:workspace:options:cube:inside_out:cube_tilt", "Tilts the room halfway through the turn, in degrees. Positive values tip the workspace face up; zero keeps it level.", Float{&SConfigValues::m_workspaceCubeInsideOutCubeTilt, 0.0F, {.min = -20.0F, .max = 20.0F}}, &SConfigValues::m_workspaceCubeInsideOutCubeTiltSet},
+diff --git a/config/generated/hyprland_config_generated.hpp b/config/generated/hyprland_config_generated.hpp
+index ce9c510..f0a6ab4 100644
+--- a/config/generated/hyprland_config_generated.hpp
++++ b/config/generated/hyprland_config_generated.hpp
+@@ -212,6 +212,8 @@ struct SConfigValues {
+     CConfigValue<Config::FLOAT> m_workspaceCubeDurationSet;
+     SP<Config::Values::CStringValue> m_workspaceCubeCurve;
+     CConfigValue<Config::STRING> m_workspaceCubeCurveSet;
++    SP<Config::Values::CColorValue> m_workspaceCubeVoidColor;
++    CConfigValue<Config::INTEGER> m_workspaceCubeVoidColorSet;
+     SP<Config::Values::CFloatValue> m_workspaceCubeSolidCubeTilt;
+     CConfigValue<Config::FLOAT> m_workspaceCubeSolidCubeTiltSet;
+     SP<Config::Values::CFloatValue> m_workspaceCubeSolidZoom;
+diff --git a/config/settings.json b/config/settings.json
+index 27843e5..4a32008 100644
+--- a/config/settings.json
++++ b/config/settings.json
+@@ -432,6 +432,13 @@
+     "default": "default",
+     "description": "Changes the pace of the turn using an animation curve name, as defined with hl.curve. An unknown name keeps the previous valid curve, or uses the default if none was valid."
+   },
++  {
++    "path": "workspace.options.cube.void_color",
++    "member": "m_workspaceCubeVoidColor",
++    "type": "color",
++    "default": "0xff1e252c",
++    "description": "Sets the color of the space around the cube."
++  },
+   {
+     "path": "workspace.options.cube.solid.cube_tilt",
+     "member": "m_workspaceCubeSolidCubeTilt",
 diff --git a/effects/bubble/effect.json b/effects/bubble/effect.json
 index 4131aeb..90a900d 100644
 --- a/effects/bubble/effect.json
@@ -235,7 +302,7 @@ index 79d1a22..54e5771 100644
                  float e = 0.0002;
                  n = normalize(cross(sheet(uv + vec2(e, 0.0)) - sheet(uv - vec2(e, 0.0)),
 diff --git a/effects/burn/effect.json b/effects/burn/effect.json
-index a3791ff..895115c 100644
+index a3791ff..c126300 100644
 --- a/effects/burn/effect.json
 +++ b/effects/burn/effect.json
 @@ -4,7 +4,7 @@
@@ -243,7 +310,7 @@ index a3791ff..895115c 100644
    "environment": {"original": true},
    "wasm": {"path": "simulation.wasm", "abi": 1},
 -  "window_lifecycle": {"version": 1, "drive_body": true, "settle_open_fade": true, "mapped_blur": true, "blur_source": "shape", "close_blur": "native_unwarped", "partial_close_source": true},
-+  "window_lifecycle": {"version": 1, "drive_body": true, "settle_open_fade": true, "mapped_blur": true, "blur_source": "shape", "close_blur": "posed", "partial_close_source": true},
++  "window_lifecycle": {"version": 1, "fuel_per_quantum": 96000000, "drive_body": true, "settle_open_fade": true, "mapped_blur": true, "blur_source": "shape", "close_blur": "posed", "partial_close_source": true},
    "parameters": {
      "body_capture": {"type": "vec4", "default": [0, 0, 1, 1]},
      "closing": {"type": "int", "default": 0, "min": 0, "max": 1},
@@ -788,6 +855,43 @@ index 445c102..4bd142b 100644
          const float focal =
              static_cast<float>(1.0 / (4 * std::max({state->body.w, state->body.h, 64.0})));
          if (stage_quads(batch, mesh ? 1 : 0) || set_geometry(px, py, focal) ||
+diff --git a/effects/cube/config.json b/effects/cube/config.json
+index c35aa29..abeb5e9 100644
+--- a/effects/cube/config.json
++++ b/effects/cube/config.json
+@@ -8,6 +8,7 @@
+     "duration": {"type": "float", "duration": true, "default": 600},
+     "curve": {"type": "string", "default": "default", "host": "curve"},
+     "variant": {"type": "choice", "choices": ["solid", "inside_out"], "default": "solid"},
++    "void_color": {"type": "color", "default": "0xff1e252c"},
+     "solid.cube_tilt": {"type": "float", "default": 0, "min": -20, "max": 20, "bind": {"parameter": "tiltDegrees", "when": {"variant": "solid"}}},
+     "solid.zoom": {"type": "float", "default": 0.25, "min": 0, "max": 1, "bind": {"parameter": "zoom", "when": {"variant": "solid"}}},
+     "inside_out.cube_tilt": {"type": "float", "default": 0, "min": -20, "max": 20, "bind": {"parameter": "tiltDegrees", "when": {"variant": "inside_out"}}},
+diff --git a/effects/cube/cube.frag b/effects/cube/cube.frag
+index bd4ad06..191f5d5 100644
+--- a/effects/cube/cube.frag
++++ b/effects/cube/cube.frag
+@@ -11,7 +11,7 @@ void main() {
+     } else if (face == 2) {
+         vec2 p = hypr_uv * vec2(0.88, 0.83) + vec2(0.14, 0.19);
+         float light = exp(-dot(p, p));
+-        rgb = mix(vec3(0.048, 0.060, 0.075), vec3(0.119, 0.147, 0.173), light);
++        rgb = mix(void_color.rgb * 0.42, void_color.rgb, light);      // Apogee: the space takes the color of the theme
+     }
+     color = vec4(rgb, 1.0);
+ }
+diff --git a/effects/cube/effect.json b/effects/cube/effect.json
+index e54e7fa..133939f 100644
+--- a/effects/cube/effect.json
++++ b/effects/cube/effect.json
+@@ -3,6 +3,7 @@
+   "events": ["workspace"],
+   "workspace_capture": {"profile": "composite"},
+   "parameters": {
++    "void_color": {"type": "vec4", "default": [0.1176, 0.1451, 0.1725, 1], "min": 0, "max": 1},
+     "variant": {"type": "int", "default": 0, "min": 0, "max": 1},
+     "tiltDegrees": {"type": "float", "default": 0.0, "min": -20.0, "max": 20.0},
+     "zoom": {"type": "float", "default": 0.25, "min": 0.0, "max": 1.0}
 diff --git a/effects/liquid/README.md b/effects/liquid/README.md
 index c42bc5f..f664538 100644
 --- a/effects/liquid/README.md
@@ -1287,6 +1391,132 @@ index 96e2b3c..ba438c1 100644
 -    color = hypr_sample_source(source_uv);
 +    color = image;
  }
+diff --git a/effects/planet-hop/planet-geometry.glsl b/effects/planet-hop/planet-geometry.glsl
+index 7a7be0a..07846a1 100644
+--- a/effects/planet-hop/planet-geometry.glsl
++++ b/effects/planet-hop/planet-geometry.glsl
+@@ -27,13 +27,13 @@ PlanetVertex planet_geometry(int vertexID,int endpoint,int layer,highp sampler2D
+  if(sampling_quality==0)guv=floor(uv*24.0+0.5)/24.0;
+  else if(sampling_quality==1)guv=floor(uv*40.0+0.5)/40.0;
+  float p=clamp(hypr_progress,0.0,1.0),env=16.0*p*p*(1.0-p)*(1.0-p);
+- float travel=p>=0.9?1.0:planet_quintic((p-0.1)/0.8),dir=hypr_direction<0.0?-1.0:1.0;
++ float travel=p>=0.84?1.0:planet_quintic((p-0.16)/0.68),dir=hypr_direction<0.0?-1.0:1.0;
+  float a=max(hypr_size.x/hypr_size.y,0.001),f=2.414213562373095;
+  float r=planet_size,spacing=planet_spacing();
+- float pull=planet_quintic((p-0.09)/0.23)*planet_quintic((1.0-p-0.09)/0.23)*(2.0*r+f*0.65*spacing/a),cz=r+f+pull;
++ float pull=f/mix(1.0,f/(f+0.62*(2.0*r+f*0.65*spacing/a)),planet_quintic((p-0.03)/0.46)*planet_quintic((1.0-p-0.03)/0.46))-f,cz=r+f+pull;
+  float sx=-dir*spacing*travel,dx=dir*spacing*(1.0-travel);
+  float bc=f/max(0.001,length(vec2(sx,cz))-r),bd=f/max(0.001,length(vec2(dx,cz))-r);
+- float bend=endpoint==0?max(planet_quintic((1.0-bc)/0.18),planet_quintic(p/0.15)):max(planet_quintic((1.0-bd)/0.18),planet_quintic((1.0-p)/0.15));
++ float bend=endpoint==0?max(planet_quintic((1.0-bc)/0.18),planet_quintic(p/0.24)):max(planet_quintic((1.0-bd)/0.18),planet_quintic((1.0-p)/0.24));
+  float curve=bend,hemi=hemisphere==0?1.0:-1.0;
+  vec2 n=vec2(2.0*guv.x-1.0,1.0-2.0*guv.y),density=planet_coverage*vec2(min(1.0,a),min(1.0,1.0/a));
+  vec2 q=n*(density+(1.0-density)*n*n),root=sqrt(max(vec2(0.0),1.0-0.5*q.yx*q.yx));
+@@ -73,6 +73,8 @@ PlanetVertex planet_geometry(int vertexID,int endpoint,int layer,highp sampler2D
+  vec4 c0=texelFetch(frame,ivec2(0,0),0),c1=texelFetch(frame,ivec2(1,0),0),c2=texelFetch(frame,ivec2(2,0),0),c3=texelFetch(frame,ivec2(3,0),0);
+  vec4 clip=mat4(c0,c1,c2,c3)*vec4(world,1.0);
+  clip.y=-clip.y;
++ // Apogee: elevation fades with the bend, so near rest the layers shared one depth and tore through each other.
++ clip.z-=float(layer+1)*0.00004*clip.w;
+  result.clip=clip;result.uv=guv;result.world=world;result.normal=normal;result.localNormal=localNormal;result.hemisphere=hemi;result.envelope=bend;
+  return result;
+ }
+diff --git a/effects/planet-hop/planet-opaque.vert b/effects/planet-hop/planet-opaque.vert
+index 966ea08..e5f3f4a 100644
+--- a/effects/planet-hop/planet-opaque.vert
++++ b/effects/planet-hop/planet-opaque.vert
+@@ -17,8 +17,8 @@ void main(){
+  float p=clamp(hypr_progress,0.0,1.0),envelope=clamp(v.envelope,0.0,1.0);
+  float focal=2.414213562373095,a=max(hypr_size.x/hypr_size.y,0.001);
+  float spacing=planet_spacing();
+- float pull=planet_quintic((p-0.09)/0.23)*planet_quintic((1.0-p-0.09)/0.23)*(2.0*planet_size+focal*0.65*spacing/a);
+- float cameraZ=planet_size+focal+pull,travel=p>=0.9?1.0:planet_quintic((p-0.1)/0.8);
++ float pull=focal/mix(1.0,focal/(focal+0.62*(2.0*planet_size+focal*0.65*spacing/a)),planet_quintic((p-0.03)/0.46)*planet_quintic((1.0-p-0.03)/0.46))-focal;
++ float cameraZ=planet_size+focal+pull,travel=p>=0.84?1.0:planet_quintic((p-0.16)/0.68);
+  float direction=hypr_direction<0.0?-1.0:1.0;
+  float centerX=endpoint==0?-direction*spacing*travel:direction*spacing*(1.0-travel);
+  float spin=(rotation_enabled?rotation_limit:0.0)*(16.0*p*p*(1.0-p)*(1.0-p))*direction*(endpoint==0?1.0:-1.0)*envelope;
+diff --git a/effects/planet-hop/scene.frag b/effects/planet-hop/scene.frag
+index ea84281..3d85fa7 100644
+--- a/effects/planet-hop/scene.frag
++++ b/effects/planet-hop/scene.frag
+@@ -7,13 +7,15 @@ float quintic(float x) {
+ void main() {
+     float p=clamp(hypr_progress,0.0,1.0);
+     float a=max(hypr_size.x/hypr_size.y,0.001);
+-    float travel=p>=0.9?1.0:quintic((p-0.1)/0.8);
+-    float reveal=quintic((p-0.09)/0.23);
+-    float approach=quintic((1.0-p-0.09)/0.23);
++    float travel=p>=0.84?1.0:quintic((p-0.16)/0.68);
++    // Apogee: no cruise. The camera is always climbing or coming down, and it is the size on screen
++    // that is eased, not the distance (same in planet-geometry.glsl, planet-opaque.vert, sky.frag).
++    float reveal=quintic((p-0.03)/0.46);
++    float approach=quintic((1.0-p-0.03)/0.46);
+     float focal=2.414213562373095;
+     float spacing=planet_spacing();
+     float fit=focal*0.65*spacing/a;
+-    float pullback=reveal*approach*(2.0*planet_size+fit);
++    float pullback=focal/mix(1.0,focal/(focal+0.62*(2.0*planet_size+fit)),reveal*approach)-focal;
+     float cameraZ=planet_size+focal+pullback;
+     float signDir=hypr_direction<0.0?-1.0:1.0;
+     float aim=0.30+0.70*quintic((p-0.32)/0.36);
+diff --git a/effects/planet-hop/sky.frag b/effects/planet-hop/sky.frag
+index 996e46d..5d739bd 100644
+--- a/effects/planet-hop/sky.frag
++++ b/effects/planet-hop/sky.frag
+@@ -19,11 +19,11 @@ vec3 stars(vec3 direction,vec3 offset,float scale,float seed,float density){
+ float quintic(float x){x=clamp(x,0.0,1.0);return x*x*x*(x*(x*6.0-15.0)+10.0);}
+ void main(){
+  float p=clamp(hypr_progress,0.0,1.0),env=16.0*p*p*(1.0-p)*(1.0-p),f=2.414213562373095;
+- float a=max(hypr_size.x/hypr_size.y,0.001),travel=p>=0.9?1.0:quintic((p-0.1)/0.8);
++ float a=max(hypr_size.x/hypr_size.y,0.001),travel=p>=0.84?1.0:quintic((p-0.16)/0.68);
+  float spacing=planet_spacing();
+- float pull=quintic((p-0.09)/0.23)*quintic((1.0-p-0.09)/0.23)*(2.0*planet_size+f*0.65*spacing/a),cameraZ=planet_size+f+pull;
++ float pull=f/mix(1.0,f/(f+0.62*(2.0*planet_size+f*0.65*spacing/a)),quintic((p-0.03)/0.46)*quintic((1.0-p-0.03)/0.46))-f,cameraZ=planet_size+f+pull;
+  float dir=hypr_direction<0.0?-1.0:1.0,aim=0.30+0.70*quintic((p-0.32)/0.36);
+- float targetX=dir*spacing*aim*(1.0-travel)*quintic((p-0.09)/0.23);
++ float targetX=dir*spacing*aim*(1.0-travel)*quintic((p-0.03)/0.46);
+  vec3 back=normalize(vec3(-targetX,0.0,cameraZ)),right=normalize(cross(vec3(0,1,0),back));
+  vec3 vertical=cross(back,right),ndc=vec3(2.0*hypr_uv.x-1.0,2.0*hypr_uv.y-1.0,0.0);
+  vec3 direction=normalize(right*(ndc.x*a/f)+vertical*(ndc.y/f)-back);
+diff --git a/effects/planet-hop/wide-geometry.glsl b/effects/planet-hop/wide-geometry.glsl
+index 6a76802..1e35179 100644
+--- a/effects/planet-hop/wide-geometry.glsl
++++ b/effects/planet-hop/wide-geometry.glsl
+@@ -70,6 +70,8 @@ PlanetVertex planet_geometry(int vertexID,int endpoint,int layer){
+  vec4 clip=hypr_scene_projection*vec4(world,1.0);
+  if(layer<0)clip.z+=clip.w*(8.0/16777216.0)*(1.0-bend);
+  clip.y=-clip.y;
++ // Apogee: elevation fades with the bend, so near rest the layers shared one depth and tore through each other.
++ clip.z-=float(layer+1)*0.00004*clip.w;
+  result.clip=clip;result.uv=guv;result.world=world;result.normal=normal;result.localNormal=localNormal;result.hemisphere=hemi;result.envelope=bend;
+  return result;
+ }
+diff --git a/effects/rotation/rotation.frag b/effects/rotation/rotation.frag
+index 707a9bc..d8bd8df 100644
+--- a/effects/rotation/rotation.frag
++++ b/effects/rotation/rotation.frag
+@@ -63,8 +63,9 @@ vec4 still_scene(highp sampler2D shell, highp sampler2D bottom,
+     vec4 scene = textureLod(shell, uv(local), 0.0);
+     vec3 wallpaper = textureLod(original_wall, uv(local), 0.0).rgb;
+     float coverage = scene_coverage(bottom, windows, shell, local);
+-    vec3 background = textureLod(sourceWall, uv(p), 0.0).rgb;
+-    if (use_b && !hypr_workspace_same_wallpaper) background = wallpaper;
++    // Apogee: one wallpaper lies under every workspace and keeps living while windows swing over it. The author
++    // compared two pictures of it, found them different (parallax, the clock) and swung the second one in with a seam.
++    vec3 background = textureLod(destinationWall, uv(p), 0.0).rgb;
+     vec3 foreground = max(scene.rgb - wallpaper * (1.0 - coverage), vec3(0.0));
+     return vec4(foreground + background * (1.0 - coverage), 1.0);
+ }
+@@ -78,7 +79,7 @@ vec3 still_wall(highp sampler2D image, vec2 p) {
+ }
+ 
+ vec4 still_gap() {
+-    return vec4(still_wall(sourceWall, hypr_uv * hypr_target_size), 1.0);
++    return vec4(still_wall(destinationWall, hypr_uv * hypr_target_size), 1.0);
+ }
+ 
+ vec4 compose_still(vec2 local, vec2 p, bool use_b) {
 diff --git a/effects/smoke/dye.frag b/effects/smoke/dye.frag
 index b7aa0cc..ab65da4 100644
 --- a/effects/smoke/dye.frag
@@ -1313,10 +1543,43 @@ index b7aa0cc..ab65da4 100644
      // While it remains smoke, the body is kept full: denser the further it has contracted and
      // the higher the density setting, with slow seeded variations through its volume. Only
 diff --git a/effects/smoke/simulation.cpp b/effects/smoke/simulation.cpp
-index 06e5f30..d28180a 100644
+index 06e5f30..cd45f2b 100644
 --- a/effects/smoke/simulation.cpp
 +++ b/effects/smoke/simulation.cpp
-@@ -139,7 +139,8 @@ namespace {
+@@ -28,6 +28,7 @@ namespace {
+         SmokeFrame frame{};
+         Vec2 domain{}, centre{}, resize_rate{};
+         std::uint32_t width = 0, height = 0;
++        double crowd = 0;  // Apogee: 0 for a window on its own, 1 for one of many.
+         bool primed = false;
+     };
+     enum class PendingKind : std::uint32_t { None, Prime, Step, Keep };
+@@ -127,8 +128,22 @@ namespace {
+         pending = {};
+         return true;
+     }
+-    Vec2 domain(const SmokeFrame &f) {
+-        return smoke_domain(f.size, f.trail_length);
++    // Apogee: many windows closed at once cover each other with smoke, and each of them costs as
++    // much as one alone. Together they get a tighter domain, larger cells and fewer steps.
++    double crowd(std::uint32_t running) {
++        return std::clamp((double(running) - 2.0) / 5.0, 0.0, 1.0);
++    }
++    Vec2 domain(const SmokeFrame &f, double crowded) {
++        const auto whole = smoke_domain(f.size, f.trail_length);
++        const double keep = 1.0 - .4 * crowded;
++        return {.x = f.size.x + (whole.x - f.size.x) * keep,
++            .y = f.size.y + (whole.y - f.size.y) * keep};
++    }
++    // Steps of windows closed together fall on different frames.
++    bool step_due(const SmokeFrame &f, double last, double crowded) {
++        if (crowded <= 0) return true;
++        const double interval = 1.0 / (120.0 - 60.0 * crowded), offset = f.seed * interval;
++        return std::floor((f.time + offset) / interval) > std::floor((last + offset) / interval);
+     }
+     int pack(const SmokeFrame &f,
+         const FluidHistory &old,
+@@ -139,7 +154,8 @@ namespace {
          Vec2 domain_now,
          std::uint32_t width,
          std::uint32_t height,
@@ -1326,7 +1589,7 @@ index 06e5f30..d28180a 100644
          const auto body = smoke_body(f);
          const auto compositeBody = f.close_source_body.value_or(body);
          const std::uint32_t tint = f.color;
-@@ -169,7 +170,7 @@ namespace {
+@@ -169,7 +185,7 @@ namespace {
              {float(old.frame.smoke), float(f.presence), float(f.cohesion), float(f.dispersal)},
              {float(f.turbulence), float(f.trail), float(f.trail_length), float(f.trail_thickness)},
              {float(std::max(f.life, .05)), float(f.gather), float(f.fade), float(f.wind)},
@@ -1335,7 +1598,7 @@ index 06e5f30..d28180a 100644
              {float((tint >> 16) & 255) / 255.F,
                  float((tint >> 8) & 255) / 255.F,
                  float(tint & 255) / 255.F,
-@@ -186,7 +187,7 @@ namespace {
+@@ -186,7 +202,7 @@ namespace {
                  float(presented.centre.y - f.position.y),
                  float(f.size.x),
                  float(f.size.y)},
@@ -1344,9 +1607,29 @@ index 06e5f30..d28180a 100644
          }};
          if (put_bool(WRITE_PROJECT_ADVANCE_FLUID, advance) ||
              put_int(WRITE_PROJECT_GRID_WIDTH, width) || put_int(WRITE_PROJECT_GRID_HEIGHT, height))
-@@ -321,6 +322,14 @@ namespace {
-             width = static_cast<std::uint32_t>(grid.width);
-             height = static_cast<std::uint32_t>(grid.height);
+@@ -289,9 +305,11 @@ namespace {
+         FluidHistory &history,
+         bool capture) {
+         const auto &acknowledged = history;
+-        const auto d = domain(f);
+         const bool first = !acknowledged.primed;
+-        const bool positive = !first && f.time > acknowledged.frame.time;
++        const double crowded = first ? crowd(o.running) : acknowledged.crowd;
++        const auto d = domain(f, crowded);
++        const bool positive = !first && f.time > acknowledged.frame.time &&
++                              step_due(f, acknowledged.frame.time, crowded);
+         const auto kind =
+             first ? PendingKind::Prime : (positive ? PendingKind::Step : PendingKind::Keep);
+         const double dt = positive ? std::min(f.time - acknowledged.frame.time, .05) : 0;
+@@ -318,10 +336,20 @@ namespace {
+             height = acknowledged.height;
+         } else {
+             const auto grid = smoke_grid(d);
+-            width = static_cast<std::uint32_t>(grid.width);
+-            height = static_cast<std::uint32_t>(grid.height);
++            const double coarse = 1.0 / (1.0 + .7 * crowded);
++            width = static_cast<std::uint32_t>(std::max(16.0, std::round(grid.width * coarse)));
++            height = static_cast<std::uint32_t>(std::max(16.0, std::round(grid.height * coarse)));
          }
 +        // Apogee: the picture also holds the shadow around the window: left, top, right, bottom.
 +        const auto margin = [](double value) {
@@ -1357,9 +1640,11 @@ index 06e5f30..d28180a 100644
 +            margin(o.capture[0] + o.capture[2] - o.body[0] - o.body[2]),
 +            margin(o.capture[1] + o.capture[3] - o.body[1] - o.body[3])};
          FluidHistory staged = acknowledged;
++        staged.crowd = crowded;
          if (kind == PendingKind::Prime || kind == PendingKind::Step)
              store(staged, f, d, rate, width, height);
-@@ -333,7 +342,8 @@ namespace {
+         if (pack(f,
+@@ -333,7 +361,8 @@ namespace {
                  d,
                  width,
                  height,
@@ -1370,11 +1655,19 @@ index 06e5f30..d28180a 100644
          HyprimateWindowPoseResultV1 pose{};
          const Box bounds{
 diff --git a/effects/smoke/smoke.frag b/effects/smoke/smoke.frag
-index 62b9cb2..6fb1461 100644
+index 62b9cb2..2b1ce28 100644
 --- a/effects/smoke/smoke.frag
 +++ b/effects/smoke/smoke.frag
-@@ -170,6 +170,16 @@ vec4 windowAt(vec2 luv) {
-     return hypr_sample_source(u_window, luv);
+@@ -166,10 +166,23 @@ uniform lowp sampler2D u_window, u_dye, u_velocity_field, u_age;
+ 
+ layout(location = 0) out vec4 frag;
+ 
++// Apogee: the backdrop stays blurred behind the window's whole glass, however clear it is, until
++// that glass turns to smoke. The pass that draws this coverage reads the window's shape in red.
+ vec4 windowAt(vec2 luv) {
+-    return hypr_sample_source(u_window, luv);
++    vec4 texel = hypr_sample_source(u_window, luv);
++    return hypr_blur_mask ? vec4(texel.r) : texel;
  }
  float dyeAt(vec2 uv) { return texture(u_dye, uv).a; }
 +// Apogee: how deep a point lies in the window itself, in logical pixels. The picture is wider: it
@@ -1390,7 +1683,7 @@ index 62b9cb2..6fb1461 100644
  
  void main() {
      vec2 local = hypr_physical_window_uv();
-@@ -185,7 +195,8 @@ void main() {
+@@ -185,37 +198,54 @@ void main() {
      float extent = max(min(p20.zw.x, p20.zw.y), 48.0);
  
      bool opening = p09.z < 0.0;
@@ -1400,7 +1693,112 @@ index 62b9cb2..6fb1461 100644
          frag = windowAt(local);
          return;
      }
-@@ -287,6 +298,13 @@ void main() {
+     vec4 solid = vec4(0.0);
+     if (!opening) {
+         vec2 luv = mix(bodyUV(rel), wuv, p09.y);
+-        float phase = conversionPhase(luv, p12.w, p12.z);
+-        float speed = length(p04.xy);
+-        vec2 heading = speed > .001 ? p04.xy / speed : vec2(0.0);
+-        float moving = smoothstep(30.0, 700.0, speed);
+-        float grain = noise3(vec3(luv * vec2(p20.zw.x / extent, p20.zw.y / extent) * 9.0,
+-            p12.z * 23.0));
+-        vec2 flow = vec2(noise3(vec3(luv * 4.0, p12.y * .5 + 2.0)),
+-                        noise3(vec3(luv * 4.0 + 5.0, p12.y * .5))) - .5;
+-        vec2 stretch = heading * moving * (.35 + grain) * .16;
+-        // A contracting window's outline boils like the smoke it is becoming.
+-        vec2 boil = vec2(noise3(vec3(luv * 3.1, p12.y * .9 + 7.0)),
+-                        noise3(vec3(luv * 3.1 + 11.0, p12.y * .9))) - .5;
+-        vec2 tuv = luv + ((flow * .09 + stretch) * phase + boil * .22 * p07.w) * phase *
+-            extent / p20.zw + boil * .12 * p07.w * extent / p20.zw;
+-        float fray = 1.0 - smoothstep(.1 + .55 * grain, .3 + .6 * grain, phase);
+-        vec2 aa = fwidth(tuv);
+-        vec2 edge = smoothstep(vec2(0.0), aa, tuv) * (1.0 - smoothstep(1.0 - aa, vec2(1.0), tuv));
+-        float corner = 1.0;
+-        if (p19.z > 0.0) {
+-            float sd = bodyDistance(rel);
+-            float width = max(fwidth(sd), 1e-3);
+-            corner = mix(1.0 - smoothstep(-width, width, sd), 1.0, p09.y);
++        // Apogee: most of the raster is open air the smoke may drift through. Glass is only looked
++        // for as far as the flow can carry it, and no longer where it has all turned to smoke.
++        vec2 stray = (.27 + .18 * p07.w) * extent / p20.zw;
++        bool near = all(greaterThan(luv, -stray)) && all(lessThan(luv, 1.0 + stray));
++        float phase = near ? conversionPhase(luv, p12.w, p12.z) : 1.0;
++        if (phase < .9) {
++            float speed = length(p04.xy);
++            vec2 heading = speed > .001 ? p04.xy / speed : vec2(0.0);
++            float moving = smoothstep(30.0, 700.0, speed);
++            float grain = noise3(vec3(luv * vec2(p20.zw.x / extent, p20.zw.y / extent) * 9.0,
++                p12.z * 23.0));
++            vec2 flow = vec2(0.0), boil = vec2(0.0);
++            if (phase > 0.0) {
++                flow = vec2(noise3(vec3(luv * 4.0, p12.y * .5 + 2.0)),
++                            noise3(vec3(luv * 4.0 + 5.0, p12.y * .5))) - .5;
++            }
++            // A contracting window's outline boils like the smoke it is becoming.
++            if (p07.w > 0.0) {
++                boil = vec2(noise3(vec3(luv * 3.1, p12.y * .9 + 7.0)),
++                            noise3(vec3(luv * 3.1 + 11.0, p12.y * .9))) - .5;
++            }
++            vec2 stretch = heading * moving * (.35 + grain) * .16;
++            vec2 tuv = luv + ((flow * .09 + stretch) * phase + boil * .22 * p07.w) * phase *
++                extent / p20.zw + boil * .12 * p07.w * extent / p20.zw;
++            float fray = 1.0 - smoothstep(.1 + .55 * grain, .3 + .6 * grain, phase);
++            vec2 aa = fwidth(luv);
++            vec2 edge = smoothstep(vec2(0.0), aa, tuv) * (1.0 - smoothstep(1.0 - aa, vec2(1.0), tuv));
++            float corner = 1.0;
++            if (p19.z > 0.0 && p09.y < 1.0) {
++                float sd = bodyDistance(rel);
++                float width = max(fwidth(sd), 1e-3);
++                corner = mix(1.0 - smoothstep(-width, width, sd), 1.0, p09.y);
++            }
++            solid = windowAt(clamp(tuv, vec2(.0005), vec2(.9995))) * edge.x * edge.y * corner * fray;
++        }
++        // The smoke a closed window leaves is no glass: what lies behind it stays sharp.
++        if (hypr_blur_mask && hypr_event == 1) {
++            frag = solid;
++            return;
+         }
+-        solid = windowAt(clamp(tuv, vec2(.0005), vec2(.9995))) * edge.x * edge.y * corner * fray;
+     }
+ 
+     vec2 texel = 1.0 / p00.xy;
+@@ -230,15 +260,17 @@ void main() {
+     if (dye.a > .002 && wake > 0.0) {
+         // Density gradient gives billows a surface; marching toward the light gives
+         // dense folds their own shadow.
+-        vec2 tap = 1.5 * texel;
+-        vec2 gradient = vec2(dyeAt(guv + vec2(tap.x, 0)) - dyeAt(guv - vec2(tap.x, 0)),
+-            dyeAt(guv + vec2(0, tap.y)) - dyeAt(guv - vec2(0, tap.y)));
+-        vec3 normal = normalize(vec3(-gradient * 2.2, .5));
+-        const vec3 light = vec3(-.38, -.72, .58);
+-        float diffuse = max(dot(normal, normalize(light)), 0.0);
+-        float occlusion = 0.0;
+-        for (int i = 1; i <= 6; ++i) {
+-            occlusion += dyeAt(guv + normalize(light.xy) * texel * float(i * i) * 1.6);
++        float diffuse = 0.0, occlusion = 0.0;
++        if (!hypr_blur_mask) {
++            vec2 tap = 1.5 * texel;
++            vec2 gradient = vec2(dyeAt(guv + vec2(tap.x, 0)) - dyeAt(guv - vec2(tap.x, 0)),
++                dyeAt(guv + vec2(0, tap.y)) - dyeAt(guv - vec2(0, tap.y)));
++            vec3 normal = normalize(vec3(-gradient * 2.2, .5));
++            const vec3 light = vec3(-.38, -.72, .58);
++            diffuse = max(dot(normal, normalize(light)), 0.0);
++            for (int i = 1; i <= 6; ++i) {
++                occlusion += dyeAt(guv + normalize(light.xy) * texel * float(i * i) * 1.6);
++            }
+         }
+         // Density thickens the smoke optically: dense folds shade and hide more of what is
+         // behind them while thin smoke stays translucent.
+@@ -279,7 +311,7 @@ void main() {
+         colour = mix(colour, p17.rgb, .8 * p17.a);
+         colour *= .45 + .45 * shadow + .4 * diffuse * shadow;
+         float alpha = (1.0 - exp(-density * 2.3 * thickness)) * p15.z * wake;
+-        smoke = vec4(colour * alpha, alpha);
++        smoke = hypr_blur_mask ? vec4(alpha) : vec4(colour * alpha, alpha);
+     }
+     if (opening) {
+         if (!within) {
+@@ -287,6 +319,13 @@ void main() {
              return;
          }
          float formed = openingMaterial(rel, wuv, dye.a, p12.w, p12.z, extent);
@@ -1414,13 +1812,15 @@ index 62b9cb2..6fb1461 100644
          if (formed <= 0.0) {
              frag = smoke;
              return;
-@@ -300,12 +318,21 @@ void main() {
+@@ -299,13 +338,22 @@ void main() {
+         vec2 uv = wuv + offset * loose;
          vec2 spread = (.05 * loose * extent) / p20.zw;
          vec4 content = windowAt(clamp(uv, vec2(0.0), vec2(1.0)));
-         if (loose > .02) {
+-        if (loose > .02) {
 -            vec4 across = windowAt(clamp(uv + spread, vec2(0.0), vec2(1.0))) +
 -                windowAt(clamp(uv - spread, vec2(0.0), vec2(1.0)));
 -            content = mix(content, .5 * across, loose * .75);
++        if (loose > .02 && !hypr_blur_mask) {
 +            // Apogee: only the colours inside the window are blurred. The shifted samples held its
 +            // outline and its shadow too, and they showed as a ladder of rectangles around it,
 +            // plainest on a light window.
@@ -1440,18 +1840,23 @@ index 62b9cb2..6fb1461 100644
      }
      frag = smoke + solid * (1.0 - smoke.a);
 diff --git a/effects/smoke/stage.py b/effects/smoke/stage.py
-index 1ad98ae..ecb3f86 100755
+index 1ad98ae..1f37dda 100755
 --- a/effects/smoke/stage.py
 +++ b/effects/smoke/stage.py
-@@ -92,7 +92,7 @@ passes = [
+@@ -90,10 +90,11 @@ passes = [
+     {'name':'composite','phase':'render','fragment':'smoke.frag','inputs':fluid | noise_binding | {'u_window':'source'},
+      'outputs':['output']},
  ]
- manifest = {'version':2, 'events':['open','close','move','resize'],
+-manifest = {'version':2, 'events':['open','close','move','resize'],
++manifest = {'version':2, 'events':['open','close','move','resize'], 'blur_mask':True,
      'wasm':{'path':'simulation.wasm','abi':1},
 -    'window_lifecycle':{'version':1,'drive_body':True,'settle_open_fade':True,
 +    'window_lifecycle':{'version':1,'drive_body':True,'settle_open_fade':True,'partial_close_source':True,
          'motion_trigger':'selected','close_placement':'fixed',
++        'mapped_blur':True,'blur_source':'shape','close_blur':'posed',
          'edge_frame':{
              'open':{'bounds':'screen','preferred_parameter':'direction'},
+             'close':{'bounds':'screen','fallback':'bottom','preferred_parameter':'direction'}},
 diff --git a/effects/swarm/effect.json b/effects/swarm/effect.json
 index 95a6578..406678c 100644
 --- a/effects/swarm/effect.json
@@ -1465,8 +1870,24 @@ index 95a6578..406678c 100644
    "parameters": {
      "body_count": {"type": "int", "default": 0, "min": 0, "max": 400},
      "cohesion": {"type": "float", "default": 0.5, "min": 0, "max": 1},
+diff --git a/sdk/include/hyprimate_window_v1.h b/sdk/include/hyprimate_window_v1.h
+index 08dd680..9e52f31 100644
+--- a/sdk/include/hyprimate_window_v1.h
++++ b/sdk/include/hyprimate_window_v1.h
+@@ -53,7 +53,10 @@ enum HyprimateWindowPoseFlagsV1 { HyprimateWindowClipPresent = 1u << 0 };
+ 
+ typedef struct {
+     uint64_t tick, acquisition_seed, event_seed;
+-    uint32_t event, previous_event, phase, flags, motion_flags, edge, opening_edge, reserved;
++    uint32_t event, previous_event, phase, flags, motion_flags, edge, opening_edge;
++    /* Apogee: how many windows are animating right now, this one included. A heavy effect can
++     * work more coarsely while it shares the graphics card with many others. */
++    uint32_t running;
+     double delta_s, event_elapsed_s, sample_s, requested_duration_s, scale;
+     double body[4], capture[4], goal_body[4], rest_capture[4], screen[4], work_area[4];
+     double motion_from_body[4], motion_from_capture[4], motion_body[4], motion_capture[4];
 diff --git a/src/compositors/hyprland/PluginRuntime.cpp b/src/compositors/hyprland/PluginRuntime.cpp
-index 951173c..0f84850 100644
+index 951173c..7dd6f0b 100644
 --- a/src/compositors/hyprland/PluginRuntime.cpp
 +++ b/src/compositors/hyprland/PluginRuntime.cpp
 @@ -183,6 +183,9 @@ class CPluginRuntime::Impl {
@@ -1479,15 +1900,31 @@ index 951173c..0f84850 100644
      bool m_inert = false;
      bool m_close_available = false;
      hyprimate::animation::FrameId m_frame = 0;
-@@ -233,6 +236,7 @@ void CPluginRuntime::Impl::initialize() {
+@@ -233,10 +236,10 @@ void CPluginRuntime::Impl::initialize() {
  #endif
      hyprimate::config::registerConfigValues(m_handle, m_values);
      m_config = hyprimate::config::readConfig(m_values);
+-    if (m_config.enabled && *m_wobble != 0) {
+-        notify(WOBBLE_MESSAGE);
+-        throw std::runtime_error(WOBBLE_MESSAGE);
+-    }
 +    apply_native_switch();
-     if (m_config.enabled && *m_wobble != 0) {
++    // Apogee: at login our settings arrive after the plugin, so its default movement meets wobbly
++    // windows. Stay inert until the configuration says who moves the windows; do not refuse to load.
++    m_inert = m_config.enabled && m_config.movement.enabled && *m_wobble != 0;
+     m_close = std::make_unique<CAnimationCloseRenderer>(m_handle, m_animations, m_port);
+     std::string error;
+     m_close_available = m_close->install(error);
+@@ -617,15 +620,23 @@ void CPluginRuntime::Impl::configure_wallpaper(bool force) {
+ }
+ 
+ void CPluginRuntime::Impl::update_inert() {
+-    const bool inert = m_config.enabled && *m_wobble != 0;
++    // Apogee: only our own movement clashes with it. Opening and closing live well next to wobbly windows.
++    const bool inert = m_config.enabled && m_config.movement.enabled && *m_wobble != 0;
+     if (inert && !m_inert) {
          notify(WOBBLE_MESSAGE);
-         throw std::runtime_error(WOBBLE_MESSAGE);
-@@ -624,8 +628,15 @@ void CPluginRuntime::Impl::update_inert() {
+     }
      m_inert = inert;
  }
  
@@ -1503,6 +1940,17 @@ index 951173c..0f84850 100644
      hyprimate::shader::OptionValues options;
      hyprimate::config::visitEffectOptions(
          m_values, [&](std::string_view path, hyprimate::config::EffectOptionValue value) {
+@@ -718,6 +729,10 @@ void CPluginRuntime::Impl::render_pre(const PHLMONITOR &monitor) {
+ 
+ void CPluginRuntime::Impl::render_stage(const Event::SRenderStageEvent &event) {
+     HYPRIMATE_TRACE_ZONE("Hyprimate compositor render pass");
++    // Apogee: a workspace capture announces its last moment for other plugins only.
++    if (event.stage == RENDER_LAST_MOMENT && event.context &&
++        event.context->get().m_mode != Render::RENDER_MODE_NORMAL)
++        return;
+     HYPRIMATE_TRACE_GPU_FRAME_BEGIN(event.stage == RENDER_BEGIN && event.context &&
+                                     event.context->get().active() &&
+                                     static_cast<bool>(event.context->get().m_data.currentFB));
 diff --git a/src/compositors/hyprland/main.cpp b/src/compositors/hyprland/main.cpp
 index 59df625..3ead928 100644
 --- a/src/compositors/hyprland/main.cpp
@@ -1607,7 +2055,7 @@ index ed72932..93db615 100644
      if (fadeoutValue && hyprimate::window_evidence::lifecycle_enabled() &&
          std::ranges::none_of(m_state.fadeout_receipts,
 diff --git a/src/compositors/hyprland/window/AnimationCloseRenderer.cpp b/src/compositors/hyprland/window/AnimationCloseRenderer.cpp
-index c8c1456..db833bf 100644
+index c8c1456..ba1e633 100644
 --- a/src/compositors/hyprland/window/AnimationCloseRenderer.cpp
 +++ b/src/compositors/hyprland/window/AnimationCloseRenderer.cpp
 @@ -442,6 +442,7 @@ CAnimationCloseRenderer::RetainedClosePlan CAnimationCloseRenderer::prepare_owne
@@ -1650,15 +2098,23 @@ index c8c1456..db833bf 100644
          [[maybe_unused]] const bool queuedValue =
              submit_close([&] { return native_guard.valid(ctx, true); },
                  [&] {
-@@ -715,6 +716,7 @@ void CAnimationCloseRenderer::draw_item(
+@@ -715,7 +716,14 @@ void CAnimationCloseRenderer::draw_item(
                                      .monitor = bridgePlan.monitor,
                                      .native_monitor = guard.monitor,
                                      .damage = native.damage(),
+-                                    .close_guard = guard});
 +                                    .posed_blur = bridgePlan.posed_blur,
-                                     .close_guard = guard});
++                                    .close_guard = guard,
++                                    .backdrop = bridgePlan.posed_blur
++                                                    ? CloseBackdrop::join(ctx,
++                                                          bridgePlan.monitor,
++                                                          static_cast<int>(item.plane),
++                                                          bridgePlan.canvas_box)
++                                                    : nullptr});
                          },
                          [] {},
-@@ -746,7 +748,7 @@ void CAnimationCloseRenderer::draw_item(
+                         submit);
+@@ -746,7 +754,7 @@ void CAnimationCloseRenderer::draw_item(
              CloseRenderGuard::NativeFallbackRoute{CloseRenderGuard::NativeFallbackKind::Workspace};
          const auto framebufferValue = item.fadeout->framebuffer(Render::eSceneMode::MONITOR);
          if (framebufferValue && framebufferValue->getTexture()) {
@@ -1667,7 +2123,22 @@ index c8c1456..db833bf 100644
              const bool queuedValue2 = submit_close([&] { return guard.valid(ctx, true); },
                  [&] {
                      return native.prepare_texture(
-@@ -897,7 +899,7 @@ void CAnimationCloseRenderer::draw_item(
+@@ -820,7 +828,13 @@ void CAnimationCloseRenderer::draw_item(
+                             .handoff = outgoing && !plan.recenter_after_submit ? &handoff : nullptr,
+                             .handoff_output = handoffOutput,
+                             .handoff_box = outgoing ? outgoing->box : hyprimate::Box{},
+-                            .close_guard = guard});
++                            .close_guard = guard,
++                            .backdrop = plan.posed_blur
++                                            ? CloseBackdrop::join(ctx,
++                                                  plan.monitor,
++                                                  static_cast<int>(item.plane),
++                                                  plan.canvas_box)
++                                            : nullptr});
+                     },
+                     [&] {
+                         if (plan.draw_backdrop) {
+@@ -897,7 +911,7 @@ void CAnimationCloseRenderer::draw_item(
      if (!framebufferValue2 || !framebufferValue2->getTexture()) {
          return;
      }
@@ -2323,10 +2794,18 @@ index 0000000..8373c11
 +    }
 +}  // namespace hyprimate::hyprland
 diff --git a/src/compositors/hyprland/window/WindowAnimationPass.cpp b/src/compositors/hyprland/window/WindowAnimationPass.cpp
-index fb81bbc..62571eb 100644
+index fb81bbc..b3fb8be 100644
 --- a/src/compositors/hyprland/window/WindowAnimationPass.cpp
 +++ b/src/compositors/hyprland/window/WindowAnimationPass.cpp
-@@ -49,6 +49,8 @@ namespace {
+@@ -10,6 +10,7 @@
+ #include <hyprland/src/debug/log/Logger.hpp>
+ #include <hyprland/src/render/OpenGL.hpp>
+ #include <hyprland/src/render/Renderer.hpp>
++#include <hyprland/src/render/SceneResources.hpp>
+ #include <hyprland/src/render/pass/TexPassElement.hpp>
+ 
+ #include "HyprWindowPort.hpp"
+@@ -49,6 +50,8 @@ namespace {
      const hyprimate::animation::ClosePreBlur *posed_blur_payload(
          const CloseRenderGuard *guard, bool posed_blur) {
          if (!posed_blur || !guard) return nullptr;
@@ -2335,11 +2814,142 @@ index fb81bbc..62571eb 100644
          const auto *pose = guard->pose_route();
          if (!pose) return nullptr;
          if (pose->receipt.pre_blur) return &*pose->receipt.pre_blur;
+@@ -70,6 +73,60 @@ namespace {
+     }
+ }  // namespace
+ 
++std::shared_ptr<CloseBackdrop> CloseBackdrop::join(const Render::CRenderContext &context,
++    hyprimate::animation::MonitorId monitor,
++    int plane,
++    const hyprimate::Box &box) {
++    // The passes own it. Once a frame is done they are gone, and the next frame starts afresh.
++    static std::weak_ptr<CloseBackdrop> current;
++    auto shared = current.lock();
++    if (!shared || shared->blurred || shared->context != &context || shared->monitor != monitor ||
++        shared->plane != plane) {
++        shared = std::make_shared<CloseBackdrop>();
++        shared->context = &context;
++        shared->monitor = monitor;
++        shared->plane = plane;
++        current = shared;
++    }
++    shared->wanted.add(CBox{box.x, box.y, box.w, box.h});
++    ++shared->windows;
++    return shared;
++}
++
++namespace {
++    // Blurs what is behind the whole group on its first window. False: this window needs its own.
++    bool shared_backdrop(CloseBackdrop *shared,
++        Render::CRenderContext &ctx,
++        float strength,
++        const CRegion &damage,
++        const CBox &box) {
++        if (!shared || shared->context != &ctx ||
++            (ctx.sceneResources() && ctx.sceneResources()->isolated()) || !ctx.m_data.currentFB ||
++            !ctx.m_data.pMonitor || !ctx.m_backdropCaptures.empty() ||
++            (ctx.m_data.renderModif.enabled && !ctx.m_data.renderModif.modifs.empty()) ||
++            shared->windows < 2 ||
++            g_pHyprRenderer->blurProviderRequiresLiveBlur())
++            return false;
++        if (!shared->blurred) {
++            CRegion region{shared->wanted};
++            region.intersect(damage);
++            if (region.empty()) return false;
++            const auto &size = ctx.m_data.pMonitor->m_transformedSize;
++            shared->blurred = g_pHyprRenderer->blurMainFramebuffer(
++                ctx, strength, region, {.patternBox = CBox{0, 0, size.x, size.y}});
++            shared->target = ctx.m_data.currentFB;
++            shared->covered = region;
++        }
++        if (!shared->blurred || !shared->blurred->getTexture() ||
++            shared->target != ctx.m_data.currentFB)
++            return false;
++        CRegion missing{box};
++        missing.intersect(damage);
++        missing.subtract(shared->covered);
++        return missing.empty();
++    }
++}  // namespace
++
+ CWindowAnimationPass::CWindowAnimationPass(SData data) : m_data(std::move(data)) {
+ }
+ 
+@@ -243,7 +300,17 @@ std::vector<UP<IPassElement>> CWindowAnimationPass::draw(Render::CRenderContext
+                 data.blurAlphaMatte = matte->getTexture();
+                 data.blurShapeInvalid = true;
+                 data.discardMode = 0;
+-                g_pHyprRenderer->draw(ctx, data, m_data.damage);
++                if (data.liveBlurOverride.value_or(false) &&
++                    shared_backdrop(m_data.backdrop.get(), ctx, alpha, m_data.damage, boxValue)) {
++                    // Hyprland takes a ready picture from here instead of blurring again.
++                    auto &ready = ctx.m_data.pMonitor->resources()->m_blurFB;
++                    const auto native = std::exchange(ready, m_data.backdrop->blurred);
++                    data.liveBlurOverride = false;
++                    g_pHyprRenderer->draw(ctx, data, m_data.damage);
++                    ready = native;
++                } else {
++                    g_pHyprRenderer->draw(ctx, data, m_data.damage);
++                }
+             } else {
+                 Render::GL::CHyprOpenGLImpl::STextureRenderData texture_data{};
+                 texture_data.damage = &m_data.damage;
+diff --git a/src/compositors/hyprland/window/WindowAnimationPass.hpp b/src/compositors/hyprland/window/WindowAnimationPass.hpp
+index eb96e6e..17d67cd 100644
+--- a/src/compositors/hyprland/window/WindowAnimationPass.hpp
++++ b/src/compositors/hyprland/window/WindowAnimationPass.hpp
+@@ -1,5 +1,8 @@
+ #pragma once
+ 
++#include <memory>
++
++#include <hyprland/src/render/Framebuffer.hpp>
+ #include <hyprland/src/render/pass/PassElement.hpp>
+ #include <hyprutils/math/Region.hpp>
+ 
+@@ -11,6 +14,23 @@
+ #include "window/WindowAnimationFacts.hpp"
+ #include "window/WindowAnimationHandle.hpp"
+ 
++// Apogee: windows closing together are drawn one right after another, so one blurred picture of
++// what lies behind them serves them all. Blurring it again under every window took more of the
++// graphics card than the effects themselves.
++struct CloseBackdrop {
++    const Render::CRenderContext *context = nullptr;
++    hyprimate::animation::MonitorId monitor = 0;
++    int plane = 0, windows = 0;
++    CRegion wanted;   // Everything the queued windows cover.
++    CRegion covered;  // What the picture holds, once the first of them has drawn.
++    SP<Render::IFramebuffer> target, blurred;
++    // The one for windows queued into the same frame and plane, or a new one.
++    static std::shared_ptr<CloseBackdrop> join(const Render::CRenderContext &context,
++        hyprimate::animation::MonitorId monitor,
++        int plane,
++        const hyprimate::Box &box);
++};
++
+ class CWindowAnimationPass final : public IPassElement {
+   public:
+     struct SData {
+@@ -39,6 +59,7 @@ class CWindowAnimationPass final : public IPassElement {
+         CWindowEffectHandoff::Output handoff_output;
+         hyprimate::Box handoff_box{};
+         std::optional<CloseRenderGuard> close_guard;
++        std::shared_ptr<CloseBackdrop> backdrop;
+     };
+     explicit CWindowAnimationPass(SData data);
+     ~CWindowAnimationPass() override;
 diff --git a/src/compositors/hyprland/window/shared/PackageWindowStyle.cpp b/src/compositors/hyprland/window/shared/PackageWindowStyle.cpp
-index 2fecef9..01b5eec 100644
+index 2fecef9..b8f61ce 100644
 --- a/src/compositors/hyprland/window/shared/PackageWindowStyle.cpp
 +++ b/src/compositors/hyprland/window/shared/PackageWindowStyle.cpp
-@@ -657,8 +657,11 @@ bool SPackageWindowBackend::retain_during_motion(
+@@ -1,3 +1,5 @@
++#include <vector>
++#include <chrono>
+ #include <algorithm>
+ #include <atomic>
+ #include <bit>
+@@ -657,8 +659,11 @@ bool SPackageWindowBackend::retain_during_motion(
          !active_duration(selected))
          return false;
      const auto &profile = current.program->program.package().window_lifecycle;
@@ -2352,11 +2962,66 @@ index 2fecef9..01b5eec 100644
  }
  
  bool SPackageWindowBackend::can_retain_close(
+@@ -982,8 +987,24 @@ bool SPackageWindowBackend::bind_interior_close_source(State &state,
+ }
+ 
+ namespace {
++    // Apogee: windows observed within the last moment, this one included.
++    std::uint32_t windows_running(const SPackageWindowState &state) {
++        using Clock = std::chrono::steady_clock;
++        struct Seen {
++            const void *state;
++            Clock::time_point at;
++        };
++        static std::vector<Seen> seen;
++        const auto now = Clock::now();
++        std::erase_if(seen, [&](const Seen &item) {
++            return item.state == &state || now - item.at > std::chrono::milliseconds{100};
++        });
++        seen.push_back({&state, now});
++        return static_cast<std::uint32_t>(seen.size());
++    }
+     HyprimateWindowObservationV1 observe_wire(SPackageWindowState &state, const Step &step) {
+         HyprimateWindowObservationV1 wire{};
++        wire.running = windows_running(state);
+         if (state.plain_timing.pointer_valid) {
+             wire.pointer[0] = state.source.observation.pointer[0];
+             wire.pointer[1] = state.source.observation.pointer[1];
+diff --git a/src/compositors/hyprland/workspace/WorkspaceAnimation.cpp b/src/compositors/hyprland/workspace/WorkspaceAnimation.cpp
+index 486833a..9567fee 100644
+--- a/src/compositors/hyprland/workspace/WorkspaceAnimation.cpp
++++ b/src/compositors/hyprland/workspace/WorkspaceAnimation.cpp
+@@ -966,6 +966,16 @@ bool CWorkspaceAnimation::Impl::TurnPort::capture_inactive_source(
+         true);
+ }
+ 
++bool CWorkspaceAnimation::Impl::TurnPort::capture_inactive_destination(
++    const hyprimate::workspace::TurnComposition<Workspace> &composition) {
++    return owner->capture(*entry,
++        entry->monitor.lock(),
++        owner->resolve_workspace(composition.workspace),
++        TurnKind::DestinationLive,
++        entry->destination,
++        true);
++}
++
+ bool CWorkspaceAnimation::Impl::TurnPort::clone_capture(TurnKind kind) {
+     return owner->begin_refresh(*entry, entry->monitor.lock(), kind);
+ }
 diff --git a/src/compositors/hyprland/workspace/WorkspaceAnimationImpl.hpp b/src/compositors/hyprland/workspace/WorkspaceAnimationImpl.hpp
-index 5f63614..fd4e43e 100644
+index 5f63614..636f12e 100644
 --- a/src/compositors/hyprland/workspace/WorkspaceAnimationImpl.hpp
 +++ b/src/compositors/hyprland/workspace/WorkspaceAnimationImpl.hpp
-@@ -545,6 +545,7 @@ class CWorkspaceAnimation::Impl : public std::enable_shared_from_this<Impl> {
+@@ -258,6 +258,8 @@ class CWorkspaceAnimation::Impl : public std::enable_shared_from_this<Impl> {
+             const hyprimate::workspace::TurnComposition<Workspace> &composition) override;
+         [[nodiscard]] bool capture_inactive_source(
+             const hyprimate::workspace::TurnComposition<Workspace> &composition) override;
++        [[nodiscard]] bool capture_inactive_destination(
++            const hyprimate::workspace::TurnComposition<Workspace> &composition) override;
+         void swap_slots() override;
+         void damage() override;
+         void diagnostic(std::string_view reason) override;
+@@ -545,6 +547,7 @@ class CWorkspaceAnimation::Impl : public std::enable_shared_from_this<Impl> {
      template <class Style>
      void configure_style(bool enabled, bool package_window_planes, Style::Resources &resources);
      bool request_enabled();
@@ -2364,6 +3029,81 @@ index 5f63614..fd4e43e 100644
      void pre_checks(const PHLMONITOR &monitor);
      void pre_render(const PHLMONITOR &monitor);
      void remove_monitor(const PHLMONITOR &monitor);
+diff --git a/src/compositors/hyprland/workspace/WorkspaceCapture.cpp b/src/compositors/hyprland/workspace/WorkspaceCapture.cpp
+index 4e37379..6282956 100644
+--- a/src/compositors/hyprland/workspace/WorkspaceCapture.cpp
++++ b/src/compositors/hyprland/workspace/WorkspaceCapture.cpp
+@@ -1,10 +1,13 @@
+ #include <exception>
+ #include <utility>
+ 
++#include <hyprland/src/event/EventBus.hpp>
+ #include <hyprland/src/managers/SessionLockManager.hpp>
+ #include <hyprland/src/output/MonitorResources.hpp>
+ #include <hyprland/src/render/OpenGL.hpp>
+ 
++#include "compositors/hyprland/workspace/WorkspaceAnimationImpl.hpp"
++#include "compositors/hyprland/workspace/WorkspaceHookBridge.hpp"
+ #include "compositors/hyprland/gl/CompositorContext.hpp"
+ #include "compositors/hyprland/gl/NativeResource.hpp"
+ #include "compositors/hyprland/workspace/WorkspaceCapture.hpp"
+@@ -12,6 +15,37 @@
+ #include "workspace/WorkspaceCapturePlan.hpp"
+ #include "workspace/WorkspaceProfiling.hpp"
+ 
++namespace {
++    // Apogee: renderLayer can already be hooked by our motion plugin, and Hyprland hooks a function
++    // once. When panels are drawn live over the turn, empty the output's lists of layers above the
++    // wallpaper for the time of the capture, and put them back.
++    class LayersAway {
++      public:
++        explicit LayersAway(const PHLMONITOR &monitor) {
++            using hyprimate::workspace::WorkspaceHookBridge;
++            const auto *owner = static_cast<const CWorkspaceAnimation::Impl *>(
++                WorkspaceHookBridge::active_owner());
++            if (!monitor || !owner || !owner->replays_layers() ||
++                owner->m_hook_bridge.installed(WorkspaceHookBridge::Hook::Layer))
++                return;
++            m_monitor = monitor;
++            for (std::size_t i = 1; i < m_layers.size(); ++i)
++                m_layers[i].swap(monitor->m_layerSurfaceLayers[i]);
++        }
++        ~LayersAway() {
++            if (!m_monitor) return;
++            for (std::size_t i = 1; i < m_layers.size(); ++i)
++                m_layers[i].swap(m_monitor->m_layerSurfaceLayers[i]);
++        }
++        LayersAway(const LayersAway &) = delete;
++        LayersAway &operator=(const LayersAway &) = delete;
++
++      private:
++        PHLMONITOR m_monitor;
++        std::array<std::vector<PHLLSREF>, 4> m_layers;
++    };
++}  // namespace
++
+ namespace hyprimate::workspace {
+ 
+     // The capturer borrows target and resources for this pass only. It
+@@ -85,7 +119,17 @@ namespace hyprimate::workspace {
+                 context.m_blockSurfaceFeedback = blocks_surface_feedback(kind);
+                 renderer.draw(context, CClearPassElement::SClearData{CHyprColor(0, 0, 0, 0)});
+                 renderer.startRenderPass(context);
+-                draw(userdata, context);
++                {
++                    const LayersAway away{monitor};
++                    draw(userdata, context);
++                }
++                // Apogee: the native frame announces its last moment after the scene is queued, a capture
++                // did not. Our glass and title bars finish the queue there: without it the bar smeared the
++                // strip under it, together with the window titles, for the whole turn.
++                if (context.active()) {
++                    Event::bus()->m_events.render.stage.emit(Event::SRenderStageEvent{
++                        .stage = RENDER_LAST_MOMENT, .monitor = monitor, .context = context});
++                }
+                 return authorize == nullptr || authorize(userdata);
+             },
+             [&] {
 diff --git a/src/compositors/hyprland/workspace/WorkspaceHookTrampolines.cpp b/src/compositors/hyprland/workspace/WorkspaceHookTrampolines.cpp
 index cb8fe6d..80a6e87 100644
 --- a/src/compositors/hyprland/workspace/WorkspaceHookTrampolines.cpp
@@ -2411,7 +3151,7 @@ index cb8fe6d..80a6e87 100644
              (!manager->window_plane_capture_safe(oldMonitor, specialTarget) ||
                  !manager->window_plane_capture_safe(monitor, specialTarget))) {
 diff --git a/src/compositors/hyprland/workspace/WorkspaceStyleDispatch.cpp b/src/compositors/hyprland/workspace/WorkspaceStyleDispatch.cpp
-index e119aa3..2d99cbc 100644
+index e119aa3..03c52c6 100644
 --- a/src/compositors/hyprland/workspace/WorkspaceStyleDispatch.cpp
 +++ b/src/compositors/hyprland/workspace/WorkspaceStyleDispatch.cpp
 @@ -28,7 +28,20 @@ CWorkspaceAnimation::Impl::Impl(HANDLE handle, CHyprWindowPort &port)
@@ -2435,6 +3175,26 @@ index e119aa3..2d99cbc 100644
      if (m_style_capabilities.planes.native_direction && m_last_settings &&
          m_last_settings->enabled && !m_capture_activity.busy() && mutation_depth() == 0) {
          // Native animation settings can change without a plugin config callback.
+@@ -194,8 +207,7 @@ void CWorkspaceAnimation::Impl::configure(
+             (!policyValue.inherit_builtin ||
+                 ((!Style::needs_individual_windows(resources) ||
+                      m_hook_bridge.installed(HookBridge::Hook::Window)) &&
+-                    (!Style::uses_native_hud(resources) ||
+-                        m_hook_bridge.installed(HookBridge::Hook::Layer)))) &&
++                    true)) &&  // Apogee: LayersAway replaces the layer hook
+             has_latched_shader_turn();
+         if (capturePolicyChanged || previous != resources.settings.last ||
+             m_style_kind != Style::KIND || !settings.enabled ||
+@@ -229,8 +241,7 @@ void CWorkspaceAnimation::Impl::configure(
+         const bool supported =
+             scene_supported &&
+             (!m_style_capabilities.scene.individual_windows ||
+-                m_hook_bridge.installed(HookBridge::Hook::Window)) &&
+-            (!replays_layers() || m_hook_bridge.installed(HookBridge::Hook::Layer));
++                m_hook_bridge.installed(HookBridge::Hook::Window));  // Apogee: LayersAway replaces the layer hook
+         if (enabledValue && !supported && m_settings_changed) {
+             HyprlandAPI::addNotification(m_handle,
+                 "[hyprimate] Selected workspace options require an unavailable native capture hook",
 diff --git a/src/shader/EffectCatalog.cpp b/src/shader/EffectCatalog.cpp
 index 81ec541..d33150e 100644
 --- a/src/shader/EffectCatalog.cpp
@@ -2473,6 +3233,19 @@ index 8a0b0b2..a14f62e 100644
      inline constexpr std::array<GLfloat, 4> TRANSPARENT{};
      inline constexpr Statistics EMPTY_STATS{};
  #ifdef HYPRIMATE_SMOKE_DIAGNOSTICS
+diff --git a/src/shader/GlesWindowLifecycle.cpp b/src/shader/GlesWindowLifecycle.cpp
+index c4f9657..7e420b6 100644
+--- a/src/shader/GlesWindowLifecycle.cpp
++++ b/src/shader/GlesWindowLifecycle.cpp
+@@ -56,7 +56,7 @@ namespace hyprimate::shader {
+             return v.tick && v.event <= HyprimateResize &&
+                    (v.previous_event == HYPRIMATE_WINDOW_NO_PREVIOUS_EVENT ||
+                        v.previous_event <= HyprimateResize) &&
+-                   v.phase == phase && !v.reserved && !(v.flags & ~0x1FFFU) &&
++                   v.phase == phase && v.running <= 65536 && !(v.flags & ~0x1FFFU) &&
+                    !(v.motion_flags & ~0xFFU) && v.edge <= HyprimateWindowEdgeRight &&
+                    v.opening_edge <= HyprimateWindowEdgeRight && finite(v.delta_s) &&
+                    v.delta_s >= 0 && finite(v.event_elapsed_s) && v.event_elapsed_s >= 0 &&
 diff --git a/src/shader/Package.hpp b/src/shader/Package.hpp
 index 7c29480..882cd24 100644
 --- a/src/shader/Package.hpp
@@ -2856,8 +3629,64 @@ index 0000000..5b50aa4
 +    std::fprintf(stderr, "shadowed-close-tests: %s\n", error.what());
 +    return 1;
 +}
+diff --git a/src/shader/tests/WindowCloseGuest.c b/src/shader/tests/WindowCloseGuest.c
+index d5ee4f9..51623b4 100644
+--- a/src/shader/tests/WindowCloseGuest.c
++++ b/src/shader/tests/WindowCloseGuest.c
+@@ -25,7 +25,7 @@ int32_t worker(void) {
+     HyprimateWindowWorkerJobV1 job = {0};
+     HyprimateWindowWorkerPublicationV3 publication = {0};
+     if (hyprimate_worker_job(&job) != 0 || hyprimate_worker_publication(&publication) != 0 ||
+-        job.reserved || job.observation.reserved || job.observation.phase != HyprimateWindowProject) return 1;
++        job.reserved || job.observation.running > 65536 || job.observation.phase != HyprimateWindowProject) return 1;
+     if (job.observation.event == HyprimateOpen) {
+         if (publication.open_to_close || job.observation.delta_s != 0 ||
+             !(job.observation.flags & HyprimateWindowOpenEnabled)) return 1;
+diff --git a/src/shader/tests/WindowEdgeSidesGuest.c b/src/shader/tests/WindowEdgeSidesGuest.c
+index 1dfdac7..f7045b0 100644
+--- a/src/shader/tests/WindowEdgeSidesGuest.c
++++ b/src/shader/tests/WindowEdgeSidesGuest.c
+@@ -6,14 +6,14 @@ static uint32_t observations;
+ 
+ HYPRIMATE_ENTRY("begin") int32_t begin(void) {
+     HyprimateWindowObservationV1 input;
+-    if (hyprimate_window_observation(&input) || input.reserved) return 1;
++    if (hyprimate_window_observation(&input) || input.running > 65536) return 1;
+     initial_sides = hyprimate_window_edge_sides();
+     return 0;
+ }
+ 
+ HYPRIMATE_ENTRY("observe") int32_t observe(void) {
+     HyprimateWindowObservationV1 input;
+-    if (hyprimate_window_observation(&input) || input.reserved) return 1;
++    if (hyprimate_window_observation(&input) || input.running > 65536) return 1;
+     observed_sides = hyprimate_window_edge_sides();
+     if ((observations++ == 0 && observed_sides != initial_sides) ||
+         (((input.flags & HyprimateWindowWorkspaceBypass) || input.event == HyprimateMove ||
+diff --git a/src/shader/tests/WorkerLifecycleGuest.c b/src/shader/tests/WorkerLifecycleGuest.c
+index cbcc6e1..ec66ff7 100644
+--- a/src/shader/tests/WorkerLifecycleGuest.c
++++ b/src/shader/tests/WorkerLifecycleGuest.c
+@@ -119,7 +119,7 @@ int32_t worker(void) {
+             malformed();
+     }
+     if (job.observation.event == HyprimateOpen) {
+-        if (job.reserved || job.observation.reserved || job.observation.phase != HyprimateWindowProject ||
++        if (job.reserved || job.observation.running > 65536 || job.observation.phase != HyprimateWindowProject ||
+             !(job.observation.flags & HyprimateWindowOpenEnabled) || job.observation.delta_s != 0 ||
+             job.serial != last_serial + 1 || job.observation.tick < last_tick)
+             malformed();
+@@ -138,7 +138,7 @@ int32_t worker(void) {
+         return publish_pose(&job);
+     }
+     if (job.reserved != 0 ||
+-        job.observation.reserved != 0 || job.observation.event != HyprimateMove ||
++        job.observation.running > 65536 || job.observation.event != HyprimateMove ||
+         job.observation.phase != HyprimateWindowProject || job.observation.delta_s != 0.0 ||
+         !(job.observation.flags & HyprimateWindowMovementEnabled) ||
+         (job.observation.flags & (HyprimateWindowWorkspaceBypass | HyprimateWindowWorkspaceMoving |
 diff --git a/src/wasm/WasmRuntime.cpp b/src/wasm/WasmRuntime.cpp
-index efa32d5..275b190 100644
+index efa32d5..e185cf7 100644
 --- a/src/wasm/WasmRuntime.cpp
 +++ b/src/wasm/WasmRuntime.cpp
 @@ -185,7 +185,15 @@ namespace hyprimate::wasm {
@@ -2877,6 +3706,15 @@ index efa32d5..275b190 100644
  #endif
                  value = wasm_engine_new_with_config(config);
                  if (!value) error = "Wasmtime engine creation failed";
+@@ -1743,7 +1751,7 @@ namespace hyprimate::wasm {
+                     !(v3 && v.event == HyprimateResize)) ||
+                 (v.previous_event != HYPRIMATE_WINDOW_NO_PREVIOUS_EVENT &&
+                     v.previous_event > HyprimateResize) ||
+-                v.phase != HyprimateWindowProject || v.reserved || (v.flags & ~0x1fffU) ||
++                v.phase != HyprimateWindowProject || v.running > 65536 || (v.flags & ~0x1fffU) ||
+                 (v.motion_flags & ~0xffU) || v.edge > HyprimateWindowEdgeRight ||
+                 v.opening_edge > HyprimateWindowEdgeRight || v.delta_s != 0 ||
+                 !std::isfinite(v.event_elapsed_s) || v.event_elapsed_s < 0 ||
 diff --git a/src/window/ContinuationBroker.cpp b/src/window/ContinuationBroker.cpp
 index 3269fda..53c68ed 100644
 --- a/src/window/ContinuationBroker.cpp
@@ -3638,10 +4476,10 @@ index 519a1ca..2e46f05 100644
      struct BurnFragment {
          Vec2 position, size;
 diff --git a/src/window/burn/BurnGround.cpp b/src/window/burn/BurnGround.cpp
-index 435321a..21024f0 100644
+index 435321a..a10b081 100644
 --- a/src/window/burn/BurnGround.cpp
 +++ b/src/window/burn/BurnGround.cpp
-@@ -84,17 +84,39 @@ CBurnGround::Area *CBurnGround::area_for(const animation::Step &step) {
+@@ -84,17 +84,42 @@ CBurnGround::Area *CBurnGround::area_for(const animation::Step &step) {
      }
      return &**slot;
  }
@@ -3658,24 +4496,27 @@ index 435321a..21024f0 100644
 +    fresh = {seed, std::isfinite(front.from) ? std::clamp(front.from, 0.0, 1.0) : 1};
      return fresh;
  }
-+CBurnGround::Arrivals &CBurnGround::arrivals_for(
++CBurnGround::Arrivals *CBurnGround::arrivals_for(
 +    const BurnFront &front, double variation, const Box &screen) noexcept {
-+    auto *entry = &m_arrivals[0];
++    Arrivals *entry = nullptr;
 +    for (auto &item : m_arrivals) {
 +        if (item.used && item.seed == front.seed && item.variation == variation &&
 +            same(item.capture, front.capture) && same(item.screen, screen)) {
-+            item.used = ++m_arrivals_used;
-+            return item;
++            item.used = m_ticks;
++            return &item;
 +        }
-+        if (item.used < entry->used) entry = &item;
++        // A burning window asks on every tick, so a pause means it is done.
++        if ((!item.used || item.used + 2 < m_ticks) && (!entry || item.used < entry->used))
++            entry = &item;
 +    }
++    if (!entry) return nullptr;
 +    entry->seed = front.seed;
-+    entry->used = ++m_arrivals_used;
++    entry->used = m_ticks;
 +    entry->variation = variation;
 +    entry->capture = front.capture;
 +    entry->screen = screen;
 +    entry->at.fill(-1);
-+    return *entry;
++    return entry;
 +}
  void CBurnGround::stamp_routed(
      const BurnFront &front, const BurnParams &params, const animation::Step &step, bool opening) {
@@ -3684,7 +4525,7 @@ index 435321a..21024f0 100644
      stamp_area(front, params, step, opening, owner ? owner->progress : 0);
      if (owner) owner->progress = std::clamp(front.progress, 0.0, 1.0);
  }
-@@ -127,7 +149,7 @@ void CBurnGround::stamp(
+@@ -127,7 +152,7 @@ void CBurnGround::stamp(
      }
      // Only the closing front consumes progress intervals. Movement-only
      // acquisitions must not recycle the closing owners' history slots.
@@ -3693,16 +4534,17 @@ index 435321a..21024f0 100644
      const double previous = owner ? owner->progress : 0;
      stamp_area(front, params, step, opening, previous);
      for (const auto &screen : m_screens) {
-@@ -196,19 +218,24 @@ void CBurnGround::stamp_area(const BurnFront &front,
+@@ -196,19 +221,28 @@ void CBurnGround::stamp_area(const BurnFront &front,
          const auto [top, bottom] =
              yValue.crossed(front.capture.y, front.capture.y + front.capture.h);
          const double frontWidth = std::clamp(params.front_width, .001, .2);
-+        auto &known = arrivals_for(front, params.variation, area.screen).at;
+-        for (std::size_t row = top; row < bottom; ++row) {
++        auto *known = arrivals_for(front, params.variation, area.screen);
 +        // burn_arrival never exceeds max(r, r^.42 + .018), r being the distance from the middle.
 +        // Cells nearer than this are still ahead of the front and wait for their turn.
 +        const double early = progressValue - frontWidth;
 +        const double nearest = early > .03 ? std::pow(early - .018, 1 / .42) : 0;
-         for (std::size_t row = top; row < bottom; ++row) {
++        for (std::size_t row = top; known && row < bottom; ++row) {
              for (std::size_t column = left; column < right; ++column) {
                  const auto point = area.position(column, row);
                  if (!inside(point, front.capture)) continue;
@@ -3715,8 +4557,12 @@ index 435321a..21024f0 100644
 +                    (point.y - front.capture.y) / front.capture.h};
 +                if (std::max(std::abs(2 * uv.x - 1), std::abs(2 * uv.y - 1)) < nearest) continue;
 +                const auto index = row * WIDTH + column;
-+                double &arrival = known[index];
-+                if (arrival < 0) arrival = burn_arrival(uv, front.seed, params.variation);
++                float &arrival = known->at[index];
++                if (arrival < 0) {
++                    if (m_worked_out == ARRIVALS_PER_TICK) continue;
++                    ++m_worked_out;
++                    arrival = static_cast<float>(burn_arrival(uv, front.seed, params.variation));
++                }
                  if (!(arrival >= progressValue - frontWidth &&
                          arrival <= previousValue + frontWidth))
                      continue;
@@ -3724,11 +4570,20 @@ index 435321a..21024f0 100644
                  auto &cell = area.cells[index];
                  std::uint64_t hash = front.seed ^ index * 0x9E3779B97F4A7C15ULL;
                  const float severityValue = static_cast<float>(.89 * (.84 + .16 * unit_draw(hash)));
+@@ -223,6 +257,8 @@ void CBurnGround::stamp_area(const BurnFront &front,
+     if (moved) stamp_movement(area, front.seed, step.window, params, *step.motion);
+ }
+ void CBurnGround::tick(const ScreenFacts &screen) {
++    ++m_ticks;
++    m_worked_out = 0;
+     auto known = std::find_if(m_screens.begin(), m_screens.end(), [&](const ScreenFacts &item) {
+         return item.monitor == screen.monitor;
+     });
 diff --git a/src/window/burn/BurnGround.hpp b/src/window/burn/BurnGround.hpp
-index e22b5d0..4651399 100644
+index e22b5d0..6d813a2 100644
 --- a/src/window/burn/BurnGround.hpp
 +++ b/src/window/burn/BurnGround.hpp
-@@ -139,7 +139,18 @@ class CBurnGround {
+@@ -139,7 +139,20 @@ class CBurnGround {
          std::uint64_t seed = 0;
          double progress = 0;
      };
@@ -3738,22 +4593,28 @@ index e22b5d0..4651399 100644
 +    // while the window burns and costs a dozen sines, so a window as large as the screen ran out
 +    // of its frame budget and lost its trail. Every cell is worked out once, as the front nears.
 +    struct Arrivals {
-+        std::uint64_t seed = 0, used = 0;
++        std::uint64_t seed = 0, used = 0;  // used: the last tick the window asked for it.
 +        double variation = 0;
 +        hyprimate::Box capture{}, screen{};
-+        std::array<double, WIDTH * HEIGHT> at{};  // Below zero: not known yet.
++        std::array<float, WIDTH * HEIGHT> at{};  // Below zero: not known yet.
 +    };
-+    Arrivals &arrivals_for(
++    // Nothing when every entry serves another burning window. Such a window leaves no trail:
++    // taking an entry in use made both work everything out again on every frame.
++    Arrivals *arrivals_for(
 +        const hyprimate::BurnFront &front, double variation, const hyprimate::Box &screen) noexcept;
      void stamp_area(const hyprimate::BurnFront &front,
          const hyprimate::BurnParams &params,
          const hyprimate::animation::Step &step,
-@@ -161,5 +172,7 @@ class CBurnGround {
+@@ -161,5 +174,11 @@ class CBurnGround {
  #endif
      std::array<Owner, 256> m_owners{};
      std::size_t m_next_owner = 0;
-+    std::array<Arrivals, 4> m_arrivals{};
-+    std::uint64_t m_arrivals_used = 0;
++    std::array<Arrivals, 32> m_arrivals{};
++    std::uint64_t m_ticks = 1;
++    // Cells worked out in this tick. Many windows closed at once share the frame; what does not
++    // fit waits for the next one, still within the width of the front.
++    static constexpr std::size_t ARRIVALS_PER_TICK = 2600;
++    std::size_t m_worked_out = 0;
      std::uint64_t m_rng = 1;
  };
 diff --git a/src/window/burn/tests/BurnGroundTests.cpp b/src/window/burn/tests/BurnGroundTests.cpp
@@ -4834,6 +5695,1323 @@ index 19447c0..fe9d537 100644
      residual_wake_fades_out();
      substeps_are_rate_independent();
      frame_includes_unstepped_translation();
+diff --git a/src/workspace/WorkspaceTransition.cpp b/src/workspace/WorkspaceTransition.cpp
+index b95d4ca..d074399 100644
+--- a/src/workspace/WorkspaceTransition.cpp
++++ b/src/workspace/WorkspaceTransition.cpp
+@@ -7,18 +7,8 @@
+ namespace hyprimate::workspace {
+ 
+     namespace {
+-        // Braking can spend half of the last representable gap. Rounding that
+-        // displacement must not briefly show the rejected native endpoint.
+-        double brake_position(double start, double displacement) {
+-            const double position = start + displacement;
+-            if (start > 0.0 && start < 1.0 && (position == 0.0 || position == 1.0)) {
+-                return std::nextafter(position, start);
+-            }
+-            return position;
+-        }
+-
+-        // Retain the selected curve through most of the return. Ease only its
+-        // time input at the joins, so braking and landing both meet at rest.
++        // Retain the selected curve through most of the way. Ease only its
++        // time input at the joins, so setting off and landing both meet at rest.
+         double soften_ends(double time) {
+             constexpr double edge = 0.125;
+             const auto easeEdge = [](double unit) { return unit * unit * (2.0 - unit); };
+@@ -53,116 +43,191 @@ namespace hyprimate::workspace {
+     }  // namespace
+ 
+     bool Transition::begin(Direction direction, double duration_seconds, Curve curve) {
+-        auto selected = std::isfinite(duration_seconds) && duration_seconds > 0.0 && curve
+-                            ? std::make_shared<const Curve>(std::move(curve))
+-                            : nullptr;
++        const bool valid = std::isfinite(duration_seconds) && duration_seconds > 0.0 && curve;
+         m_direction = direction;
+-        m_position = m_start = 0.0;
+-        m_velocity = m_brake_time = m_brake_velocity = 0.0;
+-        m_retargeted = false;
+-        m_bounded_curve.reset();
++        m_moves.fill({});
++        m_count = 0;
++        m_base = m_position = m_velocity = 0.0;
++        m_glide = m_glide_elapsed = m_glide_time = 0.0;
+         m_target = 1.0;
+-        m_elapsed = 0.0;
+-        m_duration = duration_seconds;
+-        m_curve = std::move(selected);
+-        m_active = static_cast<bool>(m_curve);
+-        if (!m_active) {
++        m_active = valid;
++        if (!valid) {
+             m_position = 1.0;
++            return false;
+         }
+-        return m_active;
++        m_moves[m_count++] = {.span = 1.0,
++            .duration = duration_seconds,
++            .curve = std::make_shared<const Curve>(std::move(curve)),
++            .first = true};
++        return true;
+     }
+ 
+-    void Transition::retarget(bool destination,
++    void Transition::aim(double target,
+         double nominal_seconds,
+         WorkspaceMotion presented,
+-        WorkspaceTravel travel) {
+-        if (!m_curve || destination == target_destination() || !std::isfinite(nominal_seconds) ||
+-            nominal_seconds <= 0.0) {
++        std::optional<double> distance,
++        const Curve &curve) {
++        if (target == m_target || !std::isfinite(target) || !std::isfinite(nominal_seconds) ||
++            nominal_seconds <= 0.0 || (!curve && m_count == 0 && !m_moves[0].curve)) {
+             return;
+         }
+-        m_target = destination ? 1.0 : 0.0;
+-        m_start = m_position = presented.position;
++        Move move{.span = target - m_target,
++            .duration = nominal_seconds,
++            .curve = curve ? std::make_shared<const Curve>(curve)
++                           : m_moves[m_count > 0 ? m_count - 1 : 0].curve};
++        move.bounded = bounded_curve(*move.curve);
++        constexpr double glance = 1e-3;
++        move.soften = !move.bounded || (*move.curve)(glance) > .3 * glance;
++        // A curve that stops dead at its end would cut the speed of the sum in the middle of the
++        // way.
++        const bool rests = std::ranges::all_of(
++            m_moves.begin(), m_moves.begin() + m_count, [](const Move &running) {
++                return !running.first || 1.0 - (*running.curve)(1.0 - glance) < .3 * glance;
++            });
++        const bool onward = rests && move.span * (m_target - presented.position) > 0.0;
++        m_target = target;
++        m_active = true;
++        if (onward && m_count < m_moves.size()) {
++            m_moves[m_count++] = std::move(move);
++            return;
++        }
++        m_base = m_position = presented.position;
+         m_velocity = presented.velocity;
+-        m_elapsed = 0.0;
+-        m_retargeted = true;
+-        const double distance =
+-            travel != nullptr ? travel(m_start, destination) : std::abs(m_target - m_start);
+-        m_duration = nominal_seconds * distance;
+-        m_active = m_duration > 0.0;
+-        m_brake_time = 0.0;
+-        m_brake_velocity = 0.0;
+-        if (!m_active) {
+-            m_position = m_target;
+-            m_velocity = 0.0;
++        m_glide = m_glide_elapsed = m_glide_time = 0.0;
++        m_count = 0;
++        move.span = m_target - m_base;
++        if (move.span == 0.0 && m_velocity == 0.0) {
++            m_moves[0] = std::move(move);  // keeps the curve for a later aim
++            m_active = false;
+             return;
+         }
+-        if (!m_bounded_curve.has_value()) {
+-            m_bounded_curve = bounded_curve(*m_curve);
+-        }
++        // A short way back is shorter in time as well, but never abrupt.
++        const double share = std::min(1.0, distance.value_or(std::abs(move.span)));
++        move.duration = nominal_seconds * std::lerp(.4, 1.0, share);
+         if (m_velocity != 0.0) {
+-            const double room = m_velocity > 0.0 ? 1.0 - m_start : m_start;
+-            // Constant deceleration joins the return at rest. Budget at most
+-            // an eighth of the segment and half the available excursion.
+-            constexpr double brakeShare = .125;
+-            m_brake_time = std::min(m_duration * brakeShare, room / std::abs(m_velocity));
+-            if (m_brake_time > 0.0) {
+-                m_brake_velocity = m_velocity;
++            // Speed s fades as s*t*(1 - t/T)^3. It carries the picture on by .1055*s*T at most, and
++            // that has to fit in front of the workspace ahead: there is nothing to show behind it.
++            constexpr double reach = 27.0 / 256.0;
++            const double room = m_velocity > 0.0 ? std::max(1.0, m_target) - m_base
++                                                 : m_base - std::min(0.0, m_target);
++            m_glide_time = std::min(.6 * move.duration, .9 * room / (reach * std::abs(m_velocity)));
++            if (m_glide_time > 0.0) {
++                m_glide = m_velocity;
+             } else {
+-                m_velocity = 0.0;  // Outward velocity at a path boundary has no continuation.
++                m_glide_time = m_velocity = 0.0;  // Outward speed at the very end leads nowhere.
+             }
+         }
++        m_moves[m_count++] = std::move(move);
++    }
++
++    void Transition::hold(double seconds) {
++        if (m_count > 0 && m_moves[m_count - 1].elapsed == 0.0 && std::isfinite(seconds)) {
++            m_moves[m_count - 1].elapsed = -std::max(seconds, 0.0);
++            // Speed goes on through an ordinary frame. A stall stood still on screen: it is no way
++            // travelled.
++            constexpr double frame = 1.0 / 60.0;
++            if (m_glide_elapsed == 0.0) {
++                m_glide_elapsed = -std::max(seconds - frame, 0.0);
++            }
++        }
++    }
++
++    void Transition::mirror(double about) {
++        m_base = about - m_base;
++        m_position = about - m_position;
++        m_target = about - m_target;
++        m_velocity = -m_velocity;
++        m_glide = -m_glide;
++        for (std::size_t i = 0; i < m_count; ++i) {
++            m_moves[i].span = -m_moves[i].span;
++        }
++        m_direction = m_direction == Direction::Forward ? Direction::Backward : Direction::Forward;
++    }
++
++    void Transition::step_forward() {
++        m_base -= 1.0;
++        m_position -= 1.0;
++        m_target -= 1.0;
++    }
++
++    void Transition::step_back() {
++        mirror(0.0);
++    }
++
++    void Transition::turn_around() {
++        mirror(1.0);
++    }
++
++    Transition::Point Transition::sample(const Move &move) {
++        if (move.elapsed <= 0.0) {
++            return {};
++        }
++        const auto at = [&](double unit) {
++            if (move.first) {
++                return (*move.curve)(unit);
++            }
++            const double eased = move.soften ? soften_ends(unit) : unit;
++            return move.bounded ? std::clamp((*move.curve)(eased), 0.0, 1.0) : eased;
++        };
++        constexpr double step = 0.0001;
++        const double time = move.elapsed / move.duration;
++        const double lower = std::max(0.0, time - step);
++        const double upper = std::min(1.0, time + step);
++        const double value = at(time);
++        const double slope = upper > lower ? (at(upper) - at(lower)) / (upper - lower) : 0.0;
++        // An overshooting curve stands at the end of the path until it comes back.
++        return {.value = std::clamp(value, 0.0, 1.0),
++            .slope = value < 0.0 || value > 1.0 ? 0.0 : slope / move.duration};
+     }
+ 
+     void Transition::advance(double elapsed_seconds) {
+         if (!m_active) {
+             return;
+         }
+-        if (!std::isfinite(elapsed_seconds) || elapsed_seconds < 0.0 ||
+-            elapsed_seconds >= m_duration - m_elapsed) {
++        const bool valid = std::isfinite(elapsed_seconds) && elapsed_seconds >= 0.0;
++        double position = m_base;
++        double velocity = 0.0;
++        std::size_t kept = 0;
++        for (std::size_t i = 0; i < m_count; ++i) {
++            auto &move = m_moves[i];
++            if (!valid || elapsed_seconds >= move.duration - move.elapsed) {
++                m_base += move.span;
++                position += move.span;
++                continue;
++            }
++            move.elapsed += elapsed_seconds;
++            const auto point = sample(move);
++            position += move.span * point.value;
++            velocity += move.span * point.slope;
++            if (kept != i) {
++                std::swap(m_moves[kept], move);
++            }
++            ++kept;
++        }
++        m_count = kept;
++        if (m_count == 0) {
+             m_position = m_target;
+             m_velocity = 0.0;
+             m_active = false;
+             return;
+         }
+-        m_elapsed += elapsed_seconds;
+-        if (m_elapsed < m_brake_time) {
+-            const double brake = m_elapsed / m_brake_time;
+-            m_position =
+-                brake_position(m_start, m_brake_velocity * m_elapsed * (1.0 - (.5 * brake)));
+-            m_velocity = m_brake_velocity * (1.0 - brake);
+-            return;
++        m_glide_elapsed += elapsed_seconds;
++        if (m_glide_elapsed > 0.0 && m_glide_elapsed < m_glide_time) {
++            const double left = 1.0 - (m_glide_elapsed / m_glide_time);
++            position += m_glide * m_glide_elapsed * left * left * left;
++            velocity += m_glide * left * left * ((4.0 * left) - 3.0);
+         }
+-        const double start = brake_position(m_start, m_brake_velocity * .5 * m_brake_time);
+-        const double span = m_duration - m_brake_time;
+-        const double time = (m_elapsed - m_brake_time) / span;
+-        const auto sample = [&](double unit) {
+-            if (!m_retargeted) {
+-                return (*m_curve)(unit);
+-            }
+-            const double softened = soften_ends(unit);
+-            return *m_bounded_curve ? (*m_curve)(softened) : softened;
+-        };
+-        constexpr double step = 0.0001;
+-        const double lower = std::max(0.0, time - step);
+-        const double upper = std::min(1.0, time + step);
+-        const double value = sample(time);
+-        const double slope =
+-            upper > lower ? (sample(upper) - sample(lower)) / (upper - lower) : 0.0;
+-        const double raw = std::lerp(start, m_target, value);
+-        // Preserve existing native Bezier overshoot behavior on outbound turns.
+-        // Returns must stay between the turnaround and target, even for overshooting curves.
+-        m_position = m_retargeted ? std::lerp(start, m_target, std::clamp(value, 0.0, 1.0))
+-                                  : std::clamp(raw, 0.0, 1.0);
+-        m_velocity = (value < 0.0 || value > 1.0 || (m_retargeted && time == 0.0))
++        const double low = std::min(0.0, m_target);
++        const double high = std::max(1.0, m_target);
++        m_position = std::clamp(position, low, high);
++        m_velocity = (m_position == low && velocity < 0.0) || (m_position == high && velocity > 0.0)
+                          ? 0.0
+-                         : (m_target - start) * slope / span;
+-        if ((m_position == 0.0 && m_velocity < 0.0) || (m_position == 1.0 && m_velocity > 0.0)) {
+-            m_velocity = 0.0;
+-        }
++                         : velocity;
+     }
+ 
+     void Transition::cancel() {
+         m_active = false;
++        m_count = 0;
+         m_position = m_target;
+         m_velocity = 0.0;
+     }
+@@ -180,7 +245,7 @@ namespace hyprimate::workspace {
+     }
+ 
+     bool Transition::target_destination() const {
+-        return m_target == 1.0;
++        return m_target > .5;
+     }
+ 
+     Direction Transition::direction() const {
+diff --git a/src/workspace/WorkspaceTransition.hpp b/src/workspace/WorkspaceTransition.hpp
+index 5e34be0..08dd735 100644
+--- a/src/workspace/WorkspaceTransition.hpp
++++ b/src/workspace/WorkspaceTransition.hpp
+@@ -1,5 +1,7 @@
+ #pragma once
+ 
++#include <array>
++#include <cstddef>
+ #include <functional>
+ #include <memory>
+ #include <optional>
+@@ -33,10 +35,23 @@ namespace hyprimate::workspace {
+             Direction direction, double duration_seconds, Curve curve = [](double time) {
+                 return time * time * (3.0 - (2.0 * time));
+             });
+-        void retarget(bool destination,
++        // Apogee: sends the running turn to another place on the same line of workspaces: 0 is the
++        // source, 1 the destination, 2 and -1 the workspaces after and before them. The movement
++        // on screen is never cut. Further the same way, a new curve is laid over what is left of
++        // the old one; the other way, the present speed fades while the new curve sets off.
++        // `distance` is the share of a full path still to go, when the style measures it itself.
++        void aim(double target,
+             double nominal_seconds,
+             WorkspaceMotion presented,
+-            WorkspaceTravel travel = nullptr);
++            std::optional<double> distance = {},
++            const Curve &curve = {});
++        // The latest aim() was asked for this much later than the frame before it.
++        void hold(double seconds);
++        // The pair on screen changes under the same movement: past the destination, back past the
++        // source, or around the destination, which becomes the source of a turn the other way.
++        void step_forward();
++        void step_back();
++        void turn_around();
+         void advance(double elapsed_seconds);
+         void cancel();
+ 
+@@ -47,23 +62,40 @@ namespace hyprimate::workspace {
+         }
+         [[nodiscard]] double velocity() const;
+         [[nodiscard]] bool target_destination() const;
++        [[nodiscard]] double target() const {
++            return m_target;
++        }
+         [[nodiscard]] Direction direction() const;
+ 
+       private:
++        // One curve on its way. A speculative sample may outlive the turn that selected the curve.
++        // Copying the timeline must not copy/allocate a callable every frame.
++        struct Move {
++            double span = 0.0;
++            double elapsed = 0.0;
++            double duration = 0.0;
++            std::shared_ptr<const Curve> curve;
++            bool first = false;  // the turn's own curve, with whatever overshoot it has
++            bool soften = false;  // the curve starts with a kick: ease its joins
++            bool bounded = false;  // rises from 0 to 1 and never beyond
++        };
++        struct Point {
++            double value = 0.0;
++            double slope = 0.0;
++        };
++        static Point sample(const Move &move);
++        void mirror(double about);
++
+         Direction m_direction = Direction::Forward;
+-        double m_duration = 0.0;
+-        double m_elapsed = 0.0;
+-        double m_start = 0.0;
+-        double m_brake_time = 0.0;
+-        double m_brake_velocity = 0.0;
+-        std::optional<bool> m_bounded_curve;
+-        bool m_retargeted = false;
++        std::array<Move, 6> m_moves;
++        std::size_t m_count = 0;
++        double m_base = 0.0;  // where the finished moves have brought it
++        double m_glide = 0.0;  // speed left from before a change of heading
++        double m_glide_elapsed = 0.0;
++        double m_glide_time = 0.0;
+         double m_target = 1.0;
+         double m_position = 0.0;
+         double m_velocity = 0.0;
+-        // A speculative sample may outlive the turn that selected this curve.
+-        // Copying the timeline must not copy/allocate a callable every frame.
+-        std::shared_ptr<const Curve> m_curve;
+         bool m_active = false;
+     };
+ 
+diff --git a/src/workspace/WorkspaceTurn.cpp b/src/workspace/WorkspaceTurn.cpp
+index ed2da50..e8112e0 100644
+--- a/src/workspace/WorkspaceTurn.cpp
++++ b/src/workspace/WorkspaceTurn.cpp
+@@ -5,6 +5,11 @@
+ #include "workspace/WorkspaceTurn.hpp"
+ 
+ namespace hyprimate::workspace {
++
++    namespace {
++        // Share of the way at which the neighbour is only a strip along the edge of the screen.
++        constexpr double SLIVER = .03;
++    }  // namespace
+     namespace {
+         // Issued on the compositor thread; a removed/recreated turn cannot reuse a live ticket.
+         std::uint64_t next_ticket() {
+@@ -100,14 +105,14 @@ namespace hyprimate::workspace {
+             return std::nullopt;
+         }
+         const Composition *from = &before;
+-        if (m_active && !m_presented) {
++        if (m_active && !m_presented && !m_rolling) {
+             from = &m_source;
+         } else if (m_active && after.identity != m_source.identity &&
+                    after.identity != m_destination.identity) {
+             from = m_transition.target_destination() ? &m_destination : &m_source;
+         }
+         const bool retargetValue =
+-            m_active && m_presented &&
++            m_active && (m_presented || m_rolling) &&
+             (after.identity == m_source.identity || after.identity == m_destination.identity);
+         // A reversal traverses the original pair, not the last (possibly queued) native
+         // workspace.
+@@ -130,9 +135,10 @@ namespace hyprimate::workspace {
+             m_source = before;
+             m_destination = after;
+             m_active = m_transition.begin(direction, durationValue, m_curve);
++            m_rolling = false;
+             start_presentation_clock(durationValue);
+             m_destination_ready = false;
+-        } else if (!m_presented) {
++        } else if (!m_presented && !m_rolling) {
+             if (after.identity == m_source.identity) {
+                 cancel();
+                 return std::nullopt;
+@@ -142,15 +148,49 @@ namespace hyprimate::workspace {
+             m_transition.begin(direction, durationValue, m_curve);
+             start_presentation_clock(durationValue);
+             m_destination_ready = false;
+-        } else if (after.identity == m_source.identity ||
+-                   after.identity == m_destination.identity) {
+-            m_pending.reset();
+-            const bool destination = after.identity == m_destination.identity;
+-            if (destination != m_transition.target_destination()) {
++        } else {
++            // Apogee: a change of mind bends the movement at once, wherever it is. Nothing waits
++            // for the pair on screen to land first.
++            const auto presented = m_presented ? m_last_presented : m_transition.motion();
++            const double landing = m_transition.target_destination() ? 1.0 : 0.0;
++            double target = landing;
++            m_turning = false;
++            if (after.identity == m_source.identity || after.identity == m_destination.identity) {
++                m_pending.reset();
++                target = after.identity == m_destination.identity ? 1.0 : 0.0;
++            } else {
++                const auto &other = landing == 1.0 ? m_source : m_destination;
++                const bool onward = (direction == m_transition.direction()) == (landing == 1.0);
++                const bool behind =
++                    native_direction ||
++                    direction_between(
++                        other.numbered, after.numbered, other.special, after.special) == direction;
++                if (onward) {
++                    target = landing == 1.0 ? 2.0 : -1.0;
++                } else if (behind && std::abs(presented.position - landing) >= SLIVER) {
++                    target = landing == 1.0 ? -1.0 : 2.0;  // back past the workspace it came from
++                } else {
++                    m_turning = true;
++                }
++                m_pending = after;
++                m_pending_direction = direction;
++            }
++            // Requests between two frames count as one: only the last of them was ever going to
++            // show.
++            if (m_retarget_time) {
++                m_transition = m_shown;
++                m_retarget_time.reset();
++            } else {
++                m_shown = m_transition;
++            }
++            if (target != m_transition.target()) {
+                 const double started = m_port->now();
++                const auto travel = m_port->travel();
++                const auto distance = travel != nullptr && !m_pending
++                                          ? std::optional{travel(presented.position, target == 1.0)}
++                                          : std::nullopt;
+                 if (!sample_transition(revision, [&](Transition &next) {
+-                        next.retarget(
+-                            destination, durationValue, m_last_presented, m_port->travel());
++                        next.aim(target, durationValue, presented, distance, m_curve);
+                     })) {
+                     if (m_revision == revision) {
+                         cancel("curve-sample");
+@@ -159,9 +199,6 @@ namespace hyprimate::workspace {
+                 }
+                 m_retarget_time = started;
+             }
+-        } else {
+-            m_pending = after;
+-            m_pending_direction = direction;
+         }
+         m_staged = false;
+         m_port->damage();
+@@ -200,35 +237,41 @@ namespace hyprimate::workspace {
+             // Keep normal cadence; if a render ran long, only the idle portion
+             // may trip the stall guard.
+             if (elapsed > gap) elapsed -= std::clamp(completed_render, 0.0, elapsed);
+-            const double step = m_retarget_time
+-                                    ? std::clamp(m_port->now() - *m_retarget_time, 0.0, elapsed)
+-                                    : elapsed;
++            const double late =
++                m_retarget_time
++                    ? std::max(elapsed - std::max(m_port->now() - *m_retarget_time, 0.0), 0.0)
++                    : 0.0;
+             m_retarget_time.reset();
+-            if (step > gap) {
++            if (elapsed - late > gap) {
+                 return finish("clock-stall");
+             }
+-            if (!sample_transition(revision, [&](Transition &next) { next.advance(step); })) {
++            if (!sample_transition(revision, [&](Transition &next) {
++                    next.hold(late);
++                    next.advance(elapsed);
++                })) {
+                 if (m_revision != revision) {
+                     return FrameOutcome::Superseded;
+                 }
+                 return finish("curve-sample");
+             }
+-            m_elapsed += step;
+-            // Sampled completion is provisional until the endpoint was actually
+-            // drawn. A request between pre-render and draw still uses the last visible frame.
+-            if (!m_transition.active() && m_last_presented.position == m_transition.progress() &&
+-                m_last_presented.velocity == 0.0) {
+-                m_port->landed();
+-                if (m_revision != revision) {
+-                    return FrameOutcome::Superseded;
+-                }
+-                if (!m_pending) {
+-                    return finish({});
+-                }
+-                {
+-                    const auto &landed =
+-                        m_transition.target_destination() ? m_destination : m_source;
+-                    auto next = m_port->next_pair(landed.endpoint(), m_pending->endpoint());
++            m_elapsed += elapsed;
++            if (m_pending) {
++                // Apogee: the pictures change under a movement that never stops. The workspace just
++                // passed fills the screen, so the next pair goes on from the very same picture.
++                const double position = m_transition.progress();
++                const double landing = m_transition.target_destination() ? 1.0 : 0.0;
++                const bool forward = m_transition.target() > 1.0 && position >= 1.0;
++                const bool back = m_transition.target() < 0.0 && position <= 0.0;
++                // Turning on the spot: what is left of the neighbour is a sliver at the edge.
++                const bool around = m_turning && std::abs(position - landing) < SLIVER;
++                if (forward || back || around) {
++                    m_port->landed();
++                    if (m_revision != revision) {
++                        return FrameOutcome::Superseded;
++                    }
++                    const bool arrived = forward || (around && landing == 1.0);
++                    const auto &passed = arrived ? m_destination : m_source;
++                    auto next = m_port->next_pair(passed.endpoint(), m_pending->endpoint());
+                     if (m_revision != revision) {
+                         return FrameOutcome::Superseded;
+                     }
+@@ -240,20 +283,43 @@ namespace hyprimate::workspace {
+                         m_duration = duration;
+                         m_curve = std::move(curve);
+                     }
++                    if (!sample_transition(revision, [&](Transition &pair) {
++                            if (forward) {
++                                pair.step_forward();
++                            } else if (back) {
++                                pair.step_back();
++                            } else {
++                                if (arrived) {
++                                    pair.turn_around();
++                                }
++                                pair.aim(1.0, m_duration, pair.motion(), {}, m_curve);
++                            }
++                        })) {
++                        if (m_revision != revision) {
++                            return FrameOutcome::Superseded;
++                        }
++                        return finish("curve-sample");
++                    }
++                    if (arrived) {
++                        m_port->swap_slots();
++                        std::swap(m_source_blend, m_destination_blend);
++                        m_source = m_destination;
++                    }
++                    reset_blend(CaptureKind::SourceIsolated);
++                    reset_blend(CaptureKind::DestinationLive);
++                    m_destination = *m_pending;
++                    m_pending.reset();
++                    m_presented = m_turning = false;
++                    m_rolling = true;
++                    m_destination_ready = false;
++                    start_presentation_clock(m_duration);
+                 }
+-                if (m_transition.target_destination()) {
+-                    m_port->swap_slots();
+-                    std::swap(m_source_blend, m_destination_blend);
+-                    m_source = m_destination;
+-                }
+-                reset_blend(CaptureKind::SourceIsolated);
+-                reset_blend(CaptureKind::DestinationLive);
+-                m_destination = *m_pending;
+-                m_pending.reset();
+-                m_presented = false;
+-                m_destination_ready = false;
+-                m_transition.begin(m_pending_direction, m_duration, m_curve);
+-                start_presentation_clock(m_duration);
++            } else if (!m_transition.active() && m_last_presented.velocity == 0.0 &&
++                       m_last_presented.position == m_transition.progress()) {
++                // Sampled completion is provisional until the endpoint was actually
++                // drawn. A request between pre-render and draw still uses the last visible frame.
++                m_port->landed();
++                return m_revision == revision ? finish({}) : FrameOutcome::Superseded;
+             }
+         }
+         bool captured = true;
+@@ -263,6 +329,15 @@ namespace hyprimate::workspace {
+             if (m_revision != revision) {
+                 return FrameOutcome::Superseded;
+             }
++            // Apogee: on the way back the other picture stays on screen too, with the wallpaper
++            // under both of them. Left alone it froze, and the wallpaper jumped on landing.
++            if (captured && m_presented && m_destination_ready &&
++                should_refresh(CaptureKind::DestinationLive)) {
++                captured = refresh_inactive_destination();
++                if (m_revision != revision) {
++                    return FrameOutcome::Superseded;
++                }
++            }
+         } else if (current.identity == m_destination.identity) {
+             if (m_presented && liveSource) {
+                 captured = refresh_inactive_source();
+@@ -278,6 +353,17 @@ namespace hyprimate::workspace {
+                 }
+                 m_destination_ready = captured;
+             }
++        } else if (m_pending && m_presented && m_destination_ready) {
++            // Apogee: the compositor is already on a third workspace. Both pictures on screen still
++            // have to follow the wallpaper and the clients, or everything stops until the landing.
++            captured = !liveSource || refresh_inactive_source();
++            if (captured && m_revision == revision &&
++                should_refresh(CaptureKind::DestinationLive)) {
++                captured = refresh_inactive_destination();
++            }
++            if (m_revision != revision) {
++                return FrameOutcome::Superseded;
++            }
+         }
+         if (!captured || !m_destination_ready) {
+             return finish(captured ? "destination-not-ready" : "frame-capture");
+@@ -543,6 +629,7 @@ namespace hyprimate::workspace {
+         const auto revision = m_revision;
+         const bool wasActive = m_active;
+         m_active = m_presented = m_destination_ready = m_staged = false;
++        m_rolling = m_turning = false;
+         m_pending.reset();
+         m_transition.cancel();
+         m_retarget_time.reset();
+@@ -720,6 +807,28 @@ namespace hyprimate::workspace {
+         return true;
+     }
+ 
++    bool WorkspaceTurn::refresh_inactive_destination() {
++        if (!m_port->layered()) {
++            return true;
++        }
++        const auto facts = m_port->inactive_source_facts(m_destination);
++        const auto revision = m_revision;
++        if (!facts.monitor || !m_port->scene_safe()) {
++            return false;
++        }
++        if (!facts.source || m_destination.special || facts.active_special ||
++            (!m_port->native_hud() && facts.popup)) {
++            return true;
++        }
++        const auto destination = m_destination;
++        if (!begin_refresh(CaptureKind::DestinationLive) || m_revision != revision ||
++            !m_port->capture_inactive_destination(destination) || m_revision != revision) {
++            return false;
++        }
++        m_destination_blend.cached = false;
++        return true;
++    }
++
+     std::shared_ptr<WorkspaceTurn> WorkspaceTurns::get(
+         std::uint64_t monitor, IWorkspaceTurnPort &port) {
+         if (auto existing = pin(monitor)) {
+diff --git a/src/workspace/WorkspaceTurn.hpp b/src/workspace/WorkspaceTurn.hpp
+index f7a8194..673b0b2 100644
+--- a/src/workspace/WorkspaceTurn.hpp
++++ b/src/workspace/WorkspaceTurn.hpp
+@@ -177,6 +177,11 @@ namespace hyprimate::workspace {
+         [[nodiscard]] virtual bool clone_capture(CaptureKind kind) = 0;
+         virtual void release_blend(CaptureKind kind) = 0;
+         [[nodiscard]] virtual bool capture_inactive_source(const Composition &composition) = 0;
++        // The same for the arriving workspace, once an even later one has been asked for.
++        [[nodiscard]] virtual bool capture_inactive_destination(
++            const Composition & /*composition*/) {
++            return true;
++        }
+         [[nodiscard]] virtual bool capture(CaptureKind kind, const Composition &composition) = 0;
+         virtual void swap_slots() = 0;
+         virtual void damage() = 0;
+@@ -344,6 +349,7 @@ namespace hyprimate::workspace {
+         bool begin_refresh(CaptureKind kind);
+         bool capture(CaptureKind kind, const Composition &composition);
+         bool refresh_inactive_source();
++        bool refresh_inactive_destination();
+ 
+         WorkspaceInventory m_inventory;
+         BlendState m_source_blend;
+@@ -356,7 +362,10 @@ namespace hyprimate::workspace {
+         Composition m_destination{};
+         std::optional<Composition> m_pending;
+         Direction m_pending_direction = Direction::Forward;
++        bool m_rolling = false;  // this pair took over a running movement
++        bool m_turning = false;  // the waiting workspace lies the other way from the landing one
+         Transition m_transition;
++        Transition m_shown;  // the same before the requests that came after the last frame
+         WorkspaceMotion m_last_presented;
+         std::optional<double> m_retarget_time;
+         Transition::Curve m_curve;
+diff --git a/src/workspace/planet_hop/PlanetScene.cpp b/src/workspace/planet_hop/PlanetScene.cpp
+index 3b7120b..0ca363f 100644
+--- a/src/workspace/planet_hop/PlanetScene.cpp
++++ b/src/workspace/planet_hop/PlanetScene.cpp
+@@ -27,9 +27,10 @@ namespace hyprimate::workspace::planet_hop {
+         }
+         double travel_progress(double position, bool solar) {
+             // Solar travel waits for full clearance and ends before descent.
+-            const double end = solar ? .68 : .90;
+-            const double start = solar ? .32 : .10;
+-            const double span = solar ? .36 : .80;
++            // Apogee: the direct leg crosses while the camera is still pulling back and coming down.
++            const double end = solar ? .68 : .84;
++            const double start = solar ? .32 : .16;
++            const double span = solar ? .36 : .68;
+             return position >= end ? 1 : smooth(unit((position - start) / span));
+         }
+         double endpoint_envelope(double position) {
+@@ -272,10 +273,14 @@ namespace hyprimate::workspace::planet_hop {
+         const Vec3 centerValue = center;
+         const Vec3 delta = hyprimate::vec_add(
+             journey.destination_center, hyprimate::vec_scale(journey.source_center, -1));
+-        const double reveal = smooth(unit((position - .09) / .23));
++        // Apogee: the direct leg has no cruise. The author's camera held still over two small
++        // globes for a third of the time, which looked like a stall between two jerks.
++        const double lift = solar ? .09 : .03;
++        const double climb = solar ? .23 : .46;
++        const double reveal = smooth(unit((position - lift) / climb));
+         // Evaluate from the landing endpoint rather than subtracting a nearly-one
+         // polynomial: tiny cancellation errors become visible on very long world legs.
+-        const double approach = smooth(unit((1 - position - .09) / .23));
++        const double approach = smooth(unit((1 - position - lift) / climb));
+         // Hold flight altitude while crossing the direct leg (.32-.68), so the outgoing
+         // sphere recedes while the incoming sphere grows. Only then descend onto the endpoint.
+         const double fit = std::max(journey.neighborhood_width / aspectValue,
+@@ -286,8 +291,12 @@ namespace hyprimate::workspace::planet_hop {
+         const double localAltitude =
+             ((6 * radiusValue) + (2 * std::abs(options.elevation)) + (3 * spacing(options))) *
+             std::max(1.0, 1 / aspectValue);
++        // Apogee: on the direct leg ease the size on screen, not the distance. Eased distance shrank
++        // the desk in a few frames and then hardly changed anything.
++        const double cruise = .62 * ((2 * radiusValue) + fit);
+         const double pullback =
+-            reveal * approach * (solar ? localAltitude : (2 * radiusValue) + fit);
++            solar ? reveal * approach * localAltitude
++                  : 1 / std::lerp(1 / FOCAL, 1 / (FOCAL + cruise), reveal * approach) - FOCAL;
+         // A bounded sideways orbital arc makes small solar hops genuinely spatial,
+         // while preserving exact native endpoint projection and reversible evaluation.
+         const Vec3 lateral = hyprimate::vec_normalized(
+@@ -303,7 +312,7 @@ namespace hyprimate::workspace::planet_hop {
+             const double distance = hyprimate::vec_length(
+                 hyprimate::vec_add(camera, hyprimate::vec_scale(relative, -1)));
+             const double coverage = FOCAL / std::max(.001, distance - radiusValue);
+-            return std::max(smooth(unit((1 - coverage) / .18)), smooth(unit(age / .15)));
++            return std::max(smooth(unit((1 - coverage) / .18)), smooth(unit(age / (solar ? .15 : .24))));
+         };
+         const double sourceCurvature = curvature(journey.source_center, position);
+         const double destinationCurvature = curvature(journey.destination_center, 1 - position);
+diff --git a/src/workspace/tests/FakeWorkspacePort.hpp b/src/workspace/tests/FakeWorkspacePort.hpp
+index 751a718..10bfb9b 100644
+--- a/src/workspace/tests/FakeWorkspacePort.hpp
++++ b/src/workspace/tests/FakeWorkspacePort.hpp
+@@ -150,6 +150,10 @@ namespace hyprimate::workspace::test {
+             inactive_source = value.identity;
+             return inactive_capture_succeeds && (!capture_scene.enabled || capture_scene.run());
+         }
++        bool capture_inactive_destination(const Composition &value) {
++            inactive_destination = value.identity;
++            return inactive_capture_succeeds;
++        }
+         bool capture(CaptureKind kind, const Composition &value) {
+             captures.push_back({.kind = kind, .composition = value});
+             if (!capture_succeeds || (capture_scene.enabled && !capture_scene.run())) {
+@@ -204,6 +208,7 @@ namespace hyprimate::workspace::test {
+         double boundary = 1.0;
+         bool snapshot_endpoints = false;
+         std::int64_t inactive_source = 0;
++        std::int64_t inactive_destination = 0;
+         bool buffers_ready = true;
+         bool capture_succeeds = true;
+         int swaps = 0;
+@@ -323,6 +328,9 @@ namespace hyprimate::workspace::test {
+         bool capture_inactive_source(const Composition &composition) override {
+             return FakeWorkspacePort::capture_inactive_source(to_fake(composition));
+         }
++        bool capture_inactive_destination(const Composition &composition) override {
++            return FakeWorkspacePort::capture_inactive_destination(to_fake(composition));
++        }
+         bool capture(CaptureKind kind, const Composition &composition) override {
+             return FakeWorkspacePort::capture(kind, to_fake(composition));
+         }
+diff --git a/src/workspace/tests/WorkspaceTransitionTests.cpp b/src/workspace/tests/WorkspaceTransitionTests.cpp
+index 48f240c..d3fcd6b 100644
+--- a/src/workspace/tests/WorkspaceTransitionTests.cpp
++++ b/src/workspace/tests/WorkspaceTransitionTests.cpp
+@@ -23,77 +23,140 @@ namespace {
+         }
+     }
+ 
+-    void short_return_uses_travel_distance() {
+-        Transition motion;
+-        CHECK(motion.begin(Direction::Forward, .8, [](double time) { return time; }));
+-        motion.advance(.0048);
+-        CHECK(std::abs(motion.progress() - .006) < 1e-12);
+-        motion.retarget(false, .8, motion.motion());
+-        motion.advance(.0047);
+-        CHECK(motion.active());
+-        motion.advance(.0002);
+-        CHECK(!motion.active());
+-        CHECK(motion.progress() == 0);
+-    }
+-
+-    void linear_returns_scale_with_angular_displacement() {
++    // Apogee: a short way back takes less time, but at least two fifths of a full turn.
++    void short_return_is_shorter_and_never_abrupt() {
+         constexpr std::array positions{0., .001, .006, .05, .25, .50, .90, .95, .99, 1.};
+-        constexpr std::array seconds{0., .0008, .0048, .04, .20, .40, .72, .76, .792, .80};
+-        for (std::size_t i = 0; i < positions.size(); ++i) {
++        for (const double position : positions) {
+             Transition motion;
+             CHECK(motion.begin(Direction::Backward, .8, [](double time) { return time; }));
+-            if (seconds[i] != 0) {
+-                motion.advance(seconds[i]);
++            if (position != 0) {
++                motion.advance(.8 * position);
+             }
+             const auto outbound = motion.motion();
+-            CHECK(std::abs(outbound.position - positions[i]) < 1e-12);
+-            motion.retarget(false, .8, outbound);
++            CHECK(std::abs(outbound.position - position) < 1e-12);
++            motion.aim(0.0, .8, outbound);
+             CHECK(motion.motion().position == outbound.position);
+             CHECK(motion.motion().velocity == outbound.velocity);
+             CHECK(motion.direction() == Direction::Backward);
+-            if (seconds[i] == 0) {
++            if (position == 0) {
+                 CHECK(!motion.active());
+                 continue;
+             }
+-            constexpr int frames = 128;
++            const double whole = .8 * (.4 + (.6 * position));
++            constexpr int frames = 512;
+             double previous = outbound.position;
++            double speed = outbound.velocity;
+             bool heading_back = false;
+             for (int frame = 1; frame < frames; ++frame) {
+-                motion.advance(seconds[i] / frames);
++                motion.advance(whole / frames);
+                 const double positionValue = motion.progress();
+-                CHECK(motion.active() && positionValue > 0 && positionValue <= 1);
++                CHECK(motion.active() && positionValue >= 0 && positionValue <= 1);
+                 CHECK(outbound.position == 1 || positionValue < 1);  // No wrong-endpoint flash.
+                 CHECK(!heading_back || positionValue <= previous);
++                // This curve arrives at full speed: close to an endpoint there is little room to
++                // brake.
++                CHECK(std::abs(motion.velocity() - speed) <
++                      (position < .2 || position > .9 ? .7 : .12));
+                 heading_back = heading_back || positionValue < previous;
+                 previous = positionValue;
++                speed = motion.velocity();
+             }
+             CHECK(heading_back);
+-            motion.advance((seconds[i] / frames) + 1e-12);
++            motion.advance((whole / frames) + 1e-12);
+             CHECK(!motion.active() && motion.progress() == 0 && motion.velocity() == 0);
+         }
+     }
+ 
+-    void eased_return_uses_visual_not_elapsed_progress() {
++    // Apogee: a further workspace adds its own curve on top; nothing on screen speeds up at once.
++    void further_target_is_laid_over_the_running_turn() {
++        const auto ease = [](double time) { return time * time * (3.0 - (2.0 * time)); };
++        for (const double asked : {.05, .3, .6, .9, .999}) {
++            Transition motion;
++            CHECK(motion.begin(Direction::Forward, 1.0, ease));
++            motion.advance(asked);
++            const auto before = motion.motion();
++            motion.aim(2.0, 1.0, before);
++            CHECK(motion.progress() == before.position && motion.velocity() == before.velocity);
++            constexpr double tick = .001;
++            double speed = before.velocity, last = before.position, spent = 0;
++            bool passed = false;
++            while (motion.active()) {
++                motion.advance(tick);
++                spent += tick;
++                if (!passed && motion.progress() >= 1.0) {
++                    const double at = motion.progress(), v = motion.velocity();
++                    motion.step_forward();
++                    CHECK(std::abs(motion.progress() - (at - 1.0)) < 1e-12 &&
++                          motion.velocity() == v && motion.target() == 1.0);
++                    last -= 1.0;
++                    passed = true;
++                }
++                CHECK(motion.progress() >= last - 1e-12);
++                CHECK(std::abs(motion.velocity() - speed) < .02);
++                last = motion.progress();
++                speed = motion.velocity();
++            }
++            CHECK(passed && last == 1.0 && std::abs(spent - 1.0) < 2 * tick);
++        }
++    }
++
++    // Apogee: a curve without a landing of its own (a style eases inside) must not stop dead
++    // halfway.
++    void linear_turn_hands_its_speed_over() {
+         Transition motion;
+-        CHECK(motion.begin(Direction::Forward, .8, [](double time) { return time * time; }));
+-        motion.advance(.008);
+-        CHECK(std::abs(motion.progress() - .0001) < 1e-12);
+-        motion.retarget(false, .8, motion.motion());
+-        motion.advance(.000079);
+-        CHECK(motion.active() && motion.progress() > 0);
+-        motion.advance(.000002);
+-        CHECK(!motion.active() && motion.progress() == 0);
++        CHECK(motion.begin(Direction::Forward, 1.0, [](double time) { return time; }));
++        motion.advance(.5);
++        motion.aim(2.0, 1.0, motion.motion());
++        double speed = motion.velocity(), last = motion.progress();
++        for (int i = 0; i < 1100 && motion.active(); ++i) {
++            motion.advance(.001);
++            CHECK(motion.progress() >= last && std::abs(motion.velocity() - speed) < .05);
++            speed = motion.velocity();
++            last = motion.progress();
++        }
++        CHECK(!motion.active() && motion.progress() == 2.0);
++    }
++
++    void going_back_past_the_source_and_turning_around() {
++        const auto ease = [](double time) { return time * time * (3.0 - (2.0 * time)); };
++        Transition motion;
++        CHECK(motion.begin(Direction::Forward, 1.0, ease));
++        motion.advance(.4);
++        motion.aim(-1.0, 1.0, motion.motion());
++        while (motion.active() && motion.progress() > 0.0) {
++            motion.advance(.001);
++        }
++        const auto passing = motion.motion();
++        CHECK(passing.velocity < 0.0);
++        motion.step_back();
++        CHECK(motion.direction() == Direction::Backward && motion.target() == 1.0);
++        CHECK(motion.progress() == -passing.position && motion.velocity() == -passing.velocity);
++        motion.advance(1.0);
++        CHECK(!motion.active() && motion.progress() == 1.0);
++
++        CHECK(motion.begin(Direction::Forward, 1.0, ease));
++        motion.advance(.95);
++        const auto tail = motion.motion();
++        motion.turn_around();
++        CHECK(std::abs(motion.progress() - (1.0 - tail.position)) < 1e-12);
++        motion.aim(1.0, 1.0, motion.motion());
++        for (int i = 0; i < 1100 && motion.active(); ++i) {
++            motion.advance(.001);
++            CHECK(motion.progress() > 0.0);  // the workspace left behind never shows up again
++        }
++        CHECK(!motion.active() && motion.progress() == 1.0);
++        CHECK(motion.direction() == Direction::Backward);
+     }
+ 
+     void second_reversal_preserves_motion_in_both_directions() {
+         Transition motion;
+         CHECK(motion.begin(Direction::Forward, .8, [](double time) { return time; }));
+         motion.advance(.2);
+-        motion.retarget(false, .8, motion.motion());
++        motion.aim(0.0, .8, motion.motion());
+         motion.advance(.08);
+         const auto returnValue = motion.motion();
+         CHECK(returnValue.position > 0 && returnValue.velocity < 0);
+-        motion.retarget(true, .8, returnValue);
++        motion.aim(1.0, .8, returnValue);
+         CHECK(motion.motion().position == returnValue.position &&
+               motion.velocity() == returnValue.velocity);
+         constexpr double step = 1e-7;
+@@ -103,7 +166,7 @@ namespace {
+         motion.advance(.2);
+         const auto forward = motion.motion();
+         CHECK(forward.velocity > 0);
+-        motion.retarget(false, .8, forward);
++        motion.aim(0.0, .8, forward);
+         motion.advance(step);
+         CHECK(
+             std::abs(((motion.progress() - forward.position) / step) - forward.velocity) < .00001);
+@@ -116,10 +179,10 @@ namespace {
+         CHECK(motion.begin(
+             Direction::Forward, .8, [](double time) { return time + (3 * time * (1 - time)); }));
+         motion.advance(.08);
+-        motion.retarget(false, .8, motion.motion());
++        motion.aim(0.0, .8, motion.motion());
+         motion.advance(.18);
+         CHECK(motion.active() && motion.progress() > 0);
+-        motion.advance(.12);
++        motion.advance(.8);
+         CHECK(!motion.active() && motion.progress() == 0);
+     }
+ 
+@@ -127,9 +190,10 @@ namespace {
+ 
+ int main() {
+     positive_durations_are_not_clamped();
+-    short_return_uses_travel_distance();
+-    linear_returns_scale_with_angular_displacement();
+-    eased_return_uses_visual_not_elapsed_progress();
++    short_return_is_shorter_and_never_abrupt();
++    further_target_is_laid_over_the_running_turn();
++    linear_turn_hands_its_speed_over();
++    going_back_past_the_source_and_turning_around();
+     second_reversal_preserves_motion_in_both_directions();
+     overshooting_configuration_does_not_land_early_on_return();
+     Transition first;
+@@ -157,7 +221,7 @@ int main() {
+     CHECK(std::abs(uniform.progress() - 0.25) < 1e-6);
+     const double beforeReverse = uniform.progress();
+     const double beforeVelocity = uniform.velocity();
+-    uniform.retarget(false, 1.0, uniform.motion());
++    uniform.aim(0.0, 1.0, uniform.motion());
+     CHECK(uniform.progress() == beforeReverse);
+     CHECK(uniform.velocity() == beforeVelocity);
+     uniform.advance(0.001);
+@@ -176,7 +240,7 @@ int main() {
+     CHECK(second.progress() == 0.0);
+     const double position = first.progress();
+     const double velocityValue = first.velocity();
+-    first.retarget(false, 0.6, first.motion());
++    first.aim(0.0, 0.6, first.motion());
+     CHECK(first.progress() == position);
+     CHECK(first.velocity() == velocityValue);
+     first.advance(0.001);
+@@ -192,11 +256,11 @@ int main() {
+ 
+     CHECK(first.begin(Direction::Forward, 0.6));
+     first.advance(0.2);
+-    first.retarget(false, 0.6, first.motion());
++    first.aim(0.0, 0.6, first.motion());
+     first.advance(0.2);
+     const double reversedPosition = first.progress();
+     const double reversedVelocity = first.velocity();
+-    first.retarget(true, 0.6, first.motion());
++    first.aim(1.0, 0.6, first.motion());
+     CHECK(first.progress() == reversedPosition);
+     CHECK(first.velocity() == reversedVelocity);
+     for (int i = 0; i < 100 && first.active(); ++i) {
+diff --git a/src/workspace/tests/WorkspaceTurnTests.cpp b/src/workspace/tests/WorkspaceTurnTests.cpp
+index 6761bcc..213598e 100644
+--- a/src/workspace/tests/WorkspaceTurnTests.cpp
++++ b/src/workspace/tests/WorkspaceTurnTests.cpp
+@@ -1,6 +1,7 @@
+ #include <array>
+ #include <cmath>
+ #include <cstdio>
++#include <cstdlib>
+ #include <exception>
+ #include <functional>
+ #include <memory>
+@@ -405,12 +406,12 @@ namespace {
+         CHECK(std::abs(fixture.turn.progress() - .006) < 1e-12);
+         fixture.port.advance(.0005);
+         fixture.turn.frame(fixture.a, .0505);
+-        CHECK(fixture.turn.progress() > .006);  // The first return frame is still braking.
+-        CHECK(fixture.turn.progress() < .007);
++        CHECK(fixture.turn.progress() > .006);  // The first return frame still moves on a little,
++        CHECK(fixture.turn.progress() < .03);  // by one frame of the old speed, not by the stall.
+         fixture.turn.presented(true);
+-        fixture.frame(fixture.a, .0044);
+-        CHECK(fixture.turn.progress() == 0);
+-        fixture.frame(fixture.a, 0.0);
++        for (int i = 0; i < 8; ++i) {
++            fixture.frame(fixture.a, .1);
++        }
+         CHECK(!fixture.turn.active() && fixture.port.landings == 1);
+     }
+ 
+@@ -456,9 +457,10 @@ namespace {
+             fixture.frame(fixture.d, 0.05);
+         }
+         CHECK(fixture.turn.active());
+-        CHECK(fixture.port.source.identity == fixture.a.identity);
++        // Apogee: 1, 2, back to 1, then 4: the turn bends once more and goes on past 2.
++        CHECK(fixture.port.source.identity == fixture.b.identity);
+         CHECK(fixture.port.destination.identity == fixture.d.identity);
+-        CHECK(fixture.port.swaps == 0);  // reversal finishes at the source
++        CHECK(fixture.port.swaps == 1);
+     }
+ 
+     struct PairRig {
+@@ -792,14 +794,12 @@ namespace {
+         CHECK(fresh.identity != old_id);
+         fixture.turn.begin(fixture.b, fresh, 1.0, SQUARE);
+         fixture.frame(fresh, 0.1);
+-        CHECK(std::abs(fixture.turn.progress() - 0.2) < 0.000001);
+         for (int i = 0; i < 30 && fixture.port.swaps == 0; ++i) {
+             fixture.frame(fresh, 0.05);
+         }
+         CHECK(fixture.port.swaps == 1);  // new identity is pending, not a reversal
+-        fixture.turn.presented(true);
+-        fixture.frame(fresh, 0.2);
+-        CHECK(std::abs(fixture.turn.progress() - 0.04) < 0.000001);
++        CHECK(fixture.turn.source().identity == fixture.b.identity);
++        CHECK(fixture.turn.destination().identity == fresh.identity);
+     }
+ 
+     void drawing_and_fallback() {
+@@ -1600,6 +1600,143 @@ namespace {
+         CHECK(draws == 3);
+     }
+ 
++    // Apogee: whatever is asked for, and whenever, the picture moves on from where it is with the
++    // speed it has, and arrives one turn after the last request.
++    void every_change_of_mind_keeps_the_movement() {
++        const auto ease = [](double time) {  // starts and ends at rest, with a long tail
++            const double left = 1.0 - (time * time * (3.0 - (2.0 * time)));
++            return 1.0 - (left * left);
++        };
++        constexpr double tick = .0025;
++        // 2 to 3, then: on to 4, back to 2, back past it to 1. And the same after a return.
++        for (const int wish : {4, 2, 1}) {
++            for (const bool again : {false, true}) {
++                for (double asked = .01; asked < 1.0; asked += .03) {
++                    Fixture fixture;
++                    const std::array desks{fixture.a, fixture.b, fixture.c, fixture.d};
++                    CHECK(fixture.turn.stage(fixture.b));
++                    fixture.turn.begin(fixture.b, fixture.c, 1.0, ease);
++                    fixture.frame(fixture.c, 0.0);
++                    fixture.turn.presented(true);
++                    const auto *current = &desks[2];
++                    double line = 2.0;  // place on the line of workspaces, whatever pair shows it
++                    double pace = 0.0, jolt = 0.0, spent = 0.0;
++                    auto generation = fixture.port.landings;
++                    const auto place = [&] {
++                        const auto side =
++                            fixture.turn.direction() == Direction::Forward ? 1.0 : -1.0;
++                        return static_cast<double>(*fixture.turn.source().numbered) +
++                               (side * fixture.turn.progress());
++                    };
++                    const auto run = [&](double limit) {
++                        for (double time = 0.0; time < limit && fixture.turn.active();
++                            time += tick) {
++                            fixture.frame(*current, tick);
++                            if (!fixture.turn.active()) break;
++                            if (!fixture.turn.presented_once()) fixture.turn.presented(true);
++                            const double now = place();
++                            const double speed = (now - line) / tick;
++                            if (generation == fixture.port.landings) {
++                                jolt = std::max(jolt, std::abs(speed - pace));
++                                pace = speed;
++                            } else {  // 3 to 1 in the tail is one swing, not two: numbers skip
++                                      // there
++                                generation = fixture.port.landings;
++                                pace = fixture.turn.presented_once() ? speed : pace;
++                                jolt = std::max(jolt, std::abs(speed) > 9.0 ? 99.0 : 0.0);
++                            }
++                            line = now;
++                            spent += tick;
++                        }
++                    };
++                    run(asked);
++                    const auto ask = [&](int desk) {
++                        const auto *from = current;
++                        current = &desks[desk - 1];
++                        const double before = fixture.turn.progress();
++                        fixture.turn.begin(*from, *current, 1.0, ease);
++                        CHECK(!fixture.turn.active() || fixture.turn.progress() == before);
++                    };
++                    if (again) {
++                        ask(2);
++                        run(.12);
++                        if (!fixture.turn.active()) continue;
++                        if (wish == 2) {
++                            ask(3);
++                            run(.12);
++                        }
++                    }
++                    if (!fixture.turn.active()) continue;
++                    ask(wish);
++                    spent = 0.0;
++                    run(3.0);
++                    CHECK(!fixture.turn.active());
++                    CHECK(spent < 1.05);
++                    CHECK(jolt < .35);
++                    if (std::getenv("SHOW"))
++                        std::printf(
++                            "%d %d %.2f jolt %.3f time %.3f\n", wish, again, asked, jolt, spent);
++                    CHECK(fixture.port.diagnostics.empty());
++                    CHECK(fixture.turn.destination().identity == current->identity ||
++                          fixture.turn.source().identity == current->identity);
++                }
++            }
++        }
++    }
++
++    // Apogee: 2 to 5, then 3: it lies between them, so 5 is reached first and 3 comes from its
++    // side.
++    void workspace_between_waits_for_the_landing() {
++        Fixture fixture;
++        CHECK(fixture.turn.stage(fixture.a));
++        fixture.turn.begin(fixture.a, fixture.d, 1.0, LINEAR);
++        fixture.frame(fixture.d, 0.0);
++        fixture.turn.presented(true);
++        fixture.frame(fixture.d, .2);
++        fixture.turn.begin(fixture.d, fixture.b, 1.0, LINEAR);
++        fixture.frame(fixture.b, .2);
++        CHECK(fixture.port.swaps == 0 && std::abs(fixture.turn.progress() - .4) < 1e-9);
++        for (int i = 0; i < 100 && fixture.port.swaps == 0; ++i) {
++            fixture.frame(fixture.b, .01);
++        }
++        CHECK(fixture.turn.source().identity == fixture.d.identity);
++        CHECK(fixture.turn.destination().identity == fixture.b.identity);
++        CHECK(fixture.turn.direction() == Direction::Backward);
++        CHECK(fixture.turn.progress() > 0.0 && fixture.turn.progress() < .031);
++    }
++
++    void waiting_for_a_third_workspace_keeps_both_pictures_live() {
++        Fixture fixture;
++        fixture.start();
++        fixture.present();
++        fixture.port.hud_enabled = true;
++        fixture.frame(fixture.b, .01);
++        CHECK(fixture.port.inactive_destination == 0);
++        fixture.turn.begin(fixture.b, fixture.c, 1.0, LINEAR);
++        fixture.port.inactive_source = 0;
++        fixture.frame(fixture.c, .01);
++        CHECK(fixture.turn.active() && fixture.port.swaps == 0);
++        CHECK(fixture.port.inactive_source == fixture.a.identity);
++        CHECK(fixture.port.inactive_destination == fixture.b.identity);
++        fixture.port.inactive_capture_succeeds = false;
++        fixture.frame(fixture.c, .001);
++        CHECK(!fixture.turn.active());
++    }
++
++    void the_way_back_keeps_both_pictures_live() {
++        Fixture fixture;
++        fixture.start();
++        fixture.present();
++        fixture.port.hud_enabled = true;
++        fixture.frame(fixture.b, .2);
++        fixture.turn.begin(fixture.b, fixture.a, 1.0, LINEAR);
++        fixture.port.inactive_destination = 0;
++        const auto captured = fixture.port.captures.size();
++        fixture.frame(fixture.a, .01);
++        CHECK(fixture.port.captures.size() == captured + 1);
++        CHECK(fixture.port.inactive_destination == fixture.b.identity);
++    }
++
+     void package_presentation_restarts_for_a_queued_pair() {
+         Fixture fixture;
+         using Turn = decltype(fixture.turn);
+@@ -1620,20 +1757,23 @@ namespace {
+         const auto generation = sample.generation;
+         fixture.turn.begin(fixture.b, fixture.c, .75, LINEAR);
+         fixture.port.next_pair_timing = std::pair<double, Transition::Curve>{.5, SQUARE};
+-        for (int i = 0; i < 5; ++i) {
+-            fixture.frame(fixture.c, .20, false);
+-            CHECK(draw() == Presentation::Displayed);
+-            CHECK(sample.generation == generation && sample.duration == 1.0);
++        fixture.frame(fixture.c, .20, false);
++        CHECK(draw() == Presentation::Displayed);
++        CHECK(sample.generation == generation && sample.duration == 1.0);
++        auto shown = Presentation::Displayed;
++        for (int i = 0; i < 40 && shown == Presentation::Displayed; ++i) {
++            fixture.frame(fixture.c, .02, false);
++            shown = draw();
+         }
+-        CHECK(sample.progress == 1.0);
+-        fixture.frame(fixture.c, .05, false);
+-        CHECK(draw() == Presentation::FirstDisplay);
++        CHECK(shown == Presentation::FirstDisplay);
+         CHECK(fixture.turn.source().identity == fixture.b.identity);
+         CHECK(fixture.turn.destination().identity == fixture.c.identity);
+-        CHECK(sample.generation != generation && sample.tick == 1 && sample.progress == 0);
++        CHECK(sample.generation != generation && sample.tick == 1);
++        const double first = sample.progress;
++        CHECK(first > 0 && first < .3);  // Apogee: it carries on instead of starting from rest
+         CHECK(sample.elapsed == 0 && sample.delta == 0 && sample.duration == .5);
+         fixture.frame(fixture.c, .125, false);
+-        CHECK(draw() == Presentation::Displayed && sample.progress == .0625);
++        CHECK(draw() == Presentation::Displayed && sample.progress > first);
+     }
+ 
+     // L-05: queued_sample() must expose the exact sample draw_queued() commits
+@@ -1771,6 +1911,10 @@ int main() {
+         capture_and_curve_callbacks_cannot_revive_cancelled_turns();
+         queued_ticket_is_claimed_before_callbacks();
+         package_presentation_preserves_reversal_and_rejects_stale_tickets();
++        every_change_of_mind_keeps_the_movement();
++        workspace_between_waits_for_the_landing();
++        waiting_for_a_third_workspace_keeps_both_pictures_live();
++        the_way_back_keeps_both_pictures_live();
+         package_presentation_restarts_for_a_queued_pair();
+         queued_sample_is_exact_and_nonconsuming();
+         blend_handoff_and_failures();
 diff --git a/tests/EdgeTransitionTests.cpp b/tests/EdgeTransitionTests.cpp
 index a1cb07c..7718383 100644
 --- a/tests/EdgeTransitionTests.cpp
@@ -5405,3 +7583,15 @@ index c745d0c..1880cd9 100644
      }
  
      {
+diff --git a/tests/nested/hyprland.lua b/tests/nested/hyprland.lua
+index 449e7f4..590217f 100644
+--- a/tests/nested/hyprland.lua
++++ b/tests/nested/hyprland.lua
+@@ -103,6 +103,7 @@ hl.window_rule({ name = "suppress-maximize-events", match = { class = ".*" }, su
+ --                         variant = "solid",
+ --                         duration = 600,
+ --                         curve = "default",
++--                         void_color = 0xff1e252c,
+ --                         solid = {
+ --                             cube_tilt = 0,
+ --                             zoom = 0.25,

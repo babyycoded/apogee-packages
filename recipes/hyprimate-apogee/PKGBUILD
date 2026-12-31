@@ -5,7 +5,7 @@
 # stays silent, ui/motion moves windows and workspaces, and all options remain in the settings but play as Funnel and Slide.
 pkgname=hyprimate-apogee
 pkgver=0.1.0.20261226
-pkgrel=2
+pkgrel=5
 pkgdesc='Window and workspace effects for Hyprland (Hyprimate with Apogee changes)'
 arch=('x86_64')
 url='https://github.com/JustinBacher/hyprimate'
